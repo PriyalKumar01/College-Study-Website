@@ -199,14 +199,33 @@ export const CloudflareSyncModal: React.FC<CloudflareSyncModalProps> = ({
 
         {/* Results Summary */}
         {!isSyncing && result && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Sync Completed Successfully</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {result.synced} notes moved to Cloudflare R2. Supabase storage copies were safely cleaned up to prevent egress charges.
-            </p>
+          <div className="space-y-2">
+            {result.synced > 0 && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-1">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Sync Completed ({result.synced} Files)</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {result.synced} notes moved to Cloudflare R2. Supabase storage copies safely cleaned up to prevent egress limits.
+                </p>
+              </div>
+            )}
+            {result.failed > 0 && (
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 space-y-2">
+                <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-bold text-sm">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>{result.failed} File(s) Failed to Sync</span>
+                </div>
+                <div className="max-h-28 overflow-y-auto space-y-1 text-xs text-rose-600 dark:text-rose-400">
+                  {result.details.filter(d => d.status === 'failed').map(d => (
+                    <div key={d.id} className="truncate">
+                      • <span className="font-semibold">{d.title}:</span> {d.error || 'Sync error'}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

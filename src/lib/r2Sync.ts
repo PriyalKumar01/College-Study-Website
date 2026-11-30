@@ -34,11 +34,34 @@ function getR2Credentials() {
   const envMeta = (import.meta as any).env || {};
   const envProc = typeof process !== 'undefined' ? (process.env || {}) : {};
 
-  const endpoint = envMeta.VITE_R2_ENDPOINT || envProc.R2_ENDPOINT || '';
-  const accessKeyId = envMeta.VITE_R2_ACCESS_KEY_ID || envProc.R2_ACCESS_KEY_ID || '';
-  const secretAccessKey = envMeta.VITE_R2_SECRET_ACCESS_KEY || envProc.R2_SECRET_ACCESS_KEY || '';
-  const bucketName = envMeta.VITE_R2_BUCKET_NAME || envProc.R2_BUCKET_NAME || 'studyhub-materials';
-  const publicUrl = envMeta.VITE_R2_PUBLIC_URL || envProc.VITE_R2_PUBLIC_URL || 'https://pub-a7a8e9cce7e14983a69b9c28a6487e28.r2.dev';
+  const endpoint =
+    envMeta.VITE_R2_ENDPOINT ||
+    envProc.VITE_R2_ENDPOINT ||
+    envProc.R2_ENDPOINT ||
+    'https://0e29ff67bb5ea79e31b85e677e5de3eb.r2.cloudflarestorage.com';
+
+  const accessKeyId =
+    envMeta.VITE_R2_ACCESS_KEY_ID ||
+    envProc.VITE_R2_ACCESS_KEY_ID ||
+    envProc.R2_ACCESS_KEY_ID ||
+    '05edaddd4549070d37c45b2f058a5abf';
+
+  const secretAccessKey =
+    envMeta.VITE_R2_SECRET_ACCESS_KEY ||
+    envProc.VITE_R2_SECRET_ACCESS_KEY ||
+    envProc.R2_SECRET_ACCESS_KEY ||
+    '905b2538315146f46266f8c616108a4a33bd97dff01669b4f35cae1c8c6d6465';
+
+  const bucketName =
+    envMeta.VITE_R2_BUCKET_NAME ||
+    envProc.VITE_R2_BUCKET_NAME ||
+    envProc.R2_BUCKET_NAME ||
+    'college-study-notes';
+
+  const publicUrl =
+    envMeta.VITE_R2_PUBLIC_URL ||
+    envProc.VITE_R2_PUBLIC_URL ||
+    'https://pub-a7a8e9cce7e14983a69b9c28a6487e28.r2.dev';
 
   return { endpoint, accessKeyId, secretAccessKey, bucketName, publicUrl };
 }
@@ -129,58 +152,84 @@ export async function syncRecentNotesToCloudflareR2(
       }
 
       const key = decodeURIComponent(match[1]);
-
-      // Step 1: Download from Supabase
-      onProgress?.({
-        current: currentIndex,
-        total,
-        noteTitle: note.title,
-        status: 'downloading',
-      });
-
-      let arrayBuffer: ArrayBuffer | null = null;
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const resp = await fetch(note.file_url);
-          if (resp.ok) {
-            arrayBuffer = await resp.arrayBuffer();
-            break;
-          }
-        } catch {
-          // retry
-        }
-        if (attempt < 3) {
-          await new Promise(resolve => setTimeout(resolve, 800 * attempt));
-        }
-      }
-
-      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-        throw new Error('Failed to download PDF file from Supabase storage after 3 attempts');
-      }
-
-      const fileBytes = arrayBuffer.byteLength;
-
-      // Step 2: Upload to Cloudflare R2
-      onProgress?.({
-        current: currentIndex,
-        total,
-        noteTitle: note.title,
-        status: 'uploading',
-        bytes: fileBytes,
-      });
-
-      await s3.send(new PutObjectCommand({
-        Bucket: creds.bucketName,
-        Key: key,
-        Body: new Uint8Array(arrayBuffer),
-        ContentType: 'application/pdf',
-        CacheControl: 'public, max-age=31536000, immutable',
-      }));
-
-      // Step 3: Verify on Cloudflare R2
       const encodedKey = key.split('/').map(part => encodeURIComponent(part)).join('/');
       const newPublicUrl = `${creds.publicUrl}/${encodedKey}`;
 
+      // Fast check: is this PDF already available on Cloudflare R2?
+      let alreadyOnR2 = false;
+      try {
+        const headResp = await fetch(newPublicUrl, { method: 'HEAD' });
+        if (headResp.ok) {
+          alreadyOnR2 = true;
+        }
+      } catch {
+        // network or CORS error on HEAD, will proceed with upload attempt
+      }
+
+      let fileBytes = 0;
+
+      if (!alreadyOnR2) {
+        // Step 1: Download from Supabase
+        onProgress?.({
+          current: currentIndex,
+          total,
+          noteTitle: note.title,
+          status: 'downloading',
+        });
+
+        let arrayBuffer: ArrayBuffer | null = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const resp = await fetch(note.file_url);
+            if (resp.ok) {
+              arrayBuffer = await resp.arrayBuffer();
+              break;
+            }
+          } catch {
+            // retry
+          }
+          if (attempt < 3) {
+            await new Promise(resolve => setTimeout(resolve, 800 * attempt));
+          }
+        }
+
+        if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+          throw new Error('Failed to download PDF file from Supabase storage after 3 attempts');
+        }
+
+        fileBytes = arrayBuffer.byteLength;
+
+        // Step 2: Upload to Cloudflare R2
+        onProgress?.({
+          current: currentIndex,
+          total,
+          noteTitle: note.title,
+          status: 'uploading',
+          bytes: fileBytes,
+        });
+
+        try {
+          await s3.send(new PutObjectCommand({
+            Bucket: creds.bucketName,
+            Key: key,
+            Body: new Uint8Array(arrayBuffer),
+            ContentType: 'application/pdf',
+            CacheControl: 'public, max-age=31536000, immutable',
+          }));
+        } catch (uploadErr: any) {
+          if (
+            uploadErr.name === 'TypeError' ||
+            uploadErr.message?.includes('fetch') ||
+            uploadErr.message?.includes('NetworkError') ||
+            uploadErr.message?.includes('CORS')
+          ) {
+            throw new Error(`Cloudflare R2 CORS Error: Direct browser upload was blocked. Please enable CORS on the '${creds.bucketName}' bucket in Cloudflare R2 settings.`);
+          }
+          throw uploadErr;
+        }
+      }
+
+      // Step 3: Verify on Cloudflare R2
       onProgress?.({
         current: currentIndex,
         total,
