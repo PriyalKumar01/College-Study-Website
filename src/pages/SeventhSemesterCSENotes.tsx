@@ -319,7 +319,7 @@ const SeventhSemesterCSENotes = () => {
                           Community
                         </span>
                       )}
-                      <p className="text-sm font-semibold text-foreground leading-snug">{note.title}</p>
+                      <p className="text-sm font-semibold text-foreground leading-snug pr-24 sm:pr-28">{note.title}</p>
                     </div>
                     <div className="flex gap-2 pt-2 border-t border-border mt-auto">
                       <button
