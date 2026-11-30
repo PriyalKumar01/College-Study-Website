@@ -5226,9 +5226,71 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "PL",
         "PT"
       ],
-      "notes": [],
+      "notes": [
+        {
+          "title": "Entrepreneurship Notes (UPTO MID SEM-1)",
+          "url": "https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk",
+          "recommended": true
+        },
+        {
+          "title": "Full Entrepreneurship Notes (BEST)",
+          "url": "https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing",
+          "recommended": true
+        },
+        {
+          "title": "Entrepreneurship Extra GPT Notes",
+          "url": "https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk",
+          "recommended": false
+        },
+        {
+          "title": "Imp. Numerical PDF",
+          "url": "https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk",
+          "recommended": true
+        }
+      ],
       "playlists": {
-        "detailed": [],
+        "detailed": [
+          {
+            "title": "Financing Decision -Capital Structure",
+            "url": "https://youtu.be/xO20sAjwbq4?si=EmbYJhfQGf8OBd16",
+            "recommended": true
+          },
+          {
+            "title": "Investment Decision -Capital Budget",
+            "url": "https://youtu.be/KAITRH_Ohss?si=l9ggbusQWH0rbxOL",
+            "recommended": true
+          },
+          {
+            "title": "EBIT/EPS Numerical -Capital Structure",
+            "url": "https://youtu.be/jG0pd7bFMbM?si=dT3qHXuoukRM9cfY",
+            "recommended": true
+          },
+          {
+            "title": "ARR Numerical -Capital Structure",
+            "url": "https://youtu.be/duAS8l4GcgM?si=gWTqjks_LLGCsBmF",
+            "recommended": true
+          },
+          {
+            "title": "IRR Numerical -Capital Structure",
+            "url": "https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9",
+            "recommended": true
+          },
+          {
+            "title": "NPV Numerical -Capital Structure",
+            "url": "https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1",
+            "recommended": true
+          },
+          {
+            "title": "Working Capital Management -Concepts",
+            "url": "https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg",
+            "recommended": true
+          },
+          {
+            "title": "Working Capital Management -Numericals",
+            "url": "https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2",
+            "recommended": true
+          }
+        ],
         "oneshot": []
       }
     },
@@ -8150,7 +8212,19 @@ export function getUnifiedSubjectNotes(semesterNum: string | number, subjectName
   const semList = SEMESTER_SUBJECTS_CATALOG[semStr] || [];
   const targetKey = getSubjectCanonicalKey(subjectName);
   
-  const catalogItem = semList.find(s => s.key === targetKey || s.name.toLowerCase() === subjectName.toLowerCase());
+  let catalogItem = semList.find(s => s.key === targetKey || s.name.toLowerCase() === subjectName.toLowerCase());
+
+  // If subject notes not found in local semester, scan all semesters in catalog (guarantees cross-semester mapped subjects like ED/Entrepreneurship are never 0)
+  if (!catalogItem || !catalogItem.notes || catalogItem.notes.length === 0) {
+    for (const key of Object.keys(SEMESTER_SUBJECTS_CATALOG)) {
+      const match = SEMESTER_SUBJECTS_CATALOG[key].find(s => s.key === targetKey || s.name.toLowerCase() === subjectName.toLowerCase());
+      if (match && match.notes && match.notes.length > 0) {
+        catalogItem = match;
+        break;
+      }
+    }
+  }
+
   if (!catalogItem || !catalogItem.notes || catalogItem.notes.length === 0) {
     return localNotes;
   }
