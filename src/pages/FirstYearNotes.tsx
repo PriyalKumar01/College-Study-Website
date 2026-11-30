@@ -1179,7 +1179,7 @@ const FirstYearNotes = () => {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-14">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
                       <PdfCardBadge />
                       {note.isCommunity && (
                         <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
@@ -1614,7 +1614,7 @@ const FirstYearNotes = () => {
                 >
                   <div className="border border-border bg-card hover:border-amber-400/80 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
-                    <div className="flex items-center gap-2 mb-3 pr-14">
+                    <div className="flex items-center gap-2 mb-3 pr-24 sm:pr-28">
                       <PdfCardBadge />
                       <span className="text-[10px] font-bold tracking-wider uppercase bg-muted text-muted-foreground px-2 py-0.5 rounded">
                         Assignment 📝
@@ -1731,7 +1731,7 @@ const FirstYearNotes = () => {
                                 <div className="border border-border bg-card hover:border-indigo-400/80 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col h-full relative">
                                   <RecommendationBadge note={note} />
                                   
-                                  <div className="flex items-center gap-2 mb-2.5 pr-14">
+                                  <div className="flex items-center gap-2 mb-2.5 pr-24 sm:pr-28">
                                       <PdfCardBadge />
                                       <span className="text-[10px] font-bold tracking-wider uppercase bg-red-500/10 text-red-600 dark:text-red-400 px-2 py-0.5 rounded border border-red-500/20">
                                         PYQ Paper ❓
