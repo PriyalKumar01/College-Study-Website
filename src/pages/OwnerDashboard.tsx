@@ -23,7 +23,7 @@ import {
 import {
   CheckCircle, XCircle, User, Calendar, BookOpen, ShieldAlert,
   Eye, Trash2, Crown, UserPlus, UserMinus, Search, Loader2, FileText, Download, GraduationCap, ExternalLink, Bell, Send, Pencil, Trophy, Coins, Link, Lock, Sparkles, Clock, RefreshCw, RotateCcw, Code2, AlertTriangle, Database, X,
-  UserCheck, MessageSquare, Phone, ShieldCheck
+  UserCheck, MessageSquare, Phone, ShieldCheck, Cloud, CloudUpload
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -35,6 +35,8 @@ import SubmitScholarshipForm from '@/components/admin/SubmitScholarshipForm';
 import { clearCachePrefix, removeCachedData } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { fetchAllReportedIssues, markIssueAsFixed, deleteReportedIssue, ReportedIssue } from '@/lib/reportedIssuesService';
+import CloudflareSyncModal from '@/components/admin/CloudflareSyncModal';
+import { getPendingR2SyncNotes } from '@/lib/r2Sync';
 
 // ── Complete list of branches for Contributor management (15 B.Tech branches + core) ─────────
 const ALL_BRANCHES = [
@@ -1037,6 +1039,8 @@ const OwnerDashboard = () => {
 
   const [pendingMaterials, setPendingMaterials] = useState<Material[]>([]);
   const [allMaterials, setAllMaterials] = useState<Material[]>([]);
+  const [showR2SyncModal, setShowR2SyncModal] = useState(false);
+  const [pendingR2Count, setPendingR2Count] = useState(0);
   const [adminRoles, setAdminRoles] = useState<AdminRole[]>([]);
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1587,7 +1591,8 @@ const OwnerDashboard = () => {
       fetchCampaignStats(),
       fetchTotalStudents(),
       fetchCollegeStats(),
-      fetchDashboardStats()
+      fetchDashboardStats(),
+      getPendingR2SyncNotes().then(n => setPendingR2Count(n.length)).catch(() => {})
     ]);
     setLoading(false);
   };
@@ -2531,6 +2536,18 @@ const OwnerDashboard = () => {
               </p>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
+              <Button
+                onClick={() => setShowR2SyncModal(true)}
+                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-md rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer relative"
+              >
+                <Cloud className="w-4 h-4" />
+                <span>Cloudflare Sync</span>
+                {pendingR2Count > 0 && (
+                  <span className="ml-0.5 px-1.5 py-0.2 text-[10px] font-black rounded-full bg-amber-400 text-slate-900 animate-pulse">
+                    {pendingR2Count}
+                  </span>
+                )}
+              </Button>
               <Button
                 onClick={() => navigate('/admin/knowledge-base')}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-md rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
@@ -4038,6 +4055,19 @@ const OwnerDashboard = () => {
                   </button>
                 ))}
               </div>
+              <Button
+                onClick={() => setShowR2SyncModal(true)}
+                size="sm"
+                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 h-9 px-3 rounded-xl shadow-xs cursor-pointer shrink-0"
+              >
+                <Cloud className="w-3.5 h-3.5" />
+                <span>Cloudflare Sync</span>
+                {pendingR2Count > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">
+                    {pendingR2Count}
+                  </span>
+                )}
+              </Button>
             </div>
 
             {filteredMaterials.length === 0 ? (
@@ -4876,6 +4906,16 @@ const OwnerDashboard = () => {
       )}
     </DialogContent>
   </Dialog>
+
+        {/* Cloudflare R2 Sync Modal */}
+        <CloudflareSyncModal
+          open={showR2SyncModal}
+          onOpenChange={setShowR2SyncModal}
+          onSyncCompleted={() => {
+            fetchAllMaterials();
+            getPendingR2SyncNotes().then(notes => setPendingR2Count(notes.length));
+          }}
+        />
 
       </div>
     </div>
