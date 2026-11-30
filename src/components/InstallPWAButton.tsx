@@ -8,44 +8,35 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
-
 interface InstallPWAButtonProps {
   variant?: 'desktop-navbar' | 'mobile-header' | 'drawer-full';
 }
-
 export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButtonProps) => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-
   useEffect(() => {
     // Check if already in standalone mode (installed)
     if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone) {
       setIsInstalled(true);
     }
-
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
-
     window.addEventListener('beforeinstallprompt', handler);
-
     window.addEventListener('appinstalled', () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
     });
-
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
     };
   }, []);
-
   const handleInstallClick = async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
@@ -59,24 +50,21 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
       setShowInstructions(true);
     }
   };
-
   if (isInstalled) {
     return null;
   }
-
   if (variant === 'mobile-header') {
     return (
       <>
         <button
           onClick={handleInstallClick}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold
+          className="h-8 w-8 rounded-lg flex items-center justify-center
             bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200
-            hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 transition-all shadow-sm active:scale-95"
-          title="Download App"
+            hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
+          title="Download & Install App"
           aria-label="Download App"
         >
-          <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
-          <span>App</span>
+          <Download className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
         </button>
 
         {/* Dialog */}
@@ -91,7 +79,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                 Install the app directly on your phone or PC for lightning-fast offline notes access.
               </DialogDescription>
             </DialogHeader>
-
             <div className="space-y-3 mt-2">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
@@ -101,7 +88,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                   Tap browser menu <strong>⋮ (3 dots)</strong> & select <strong>&quot;Install app&quot;</strong> or <strong>&quot;Add to Home screen&quot;</strong>.
                 </p>
               </div>
-
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                   🍎 iPhone / iPad (Safari)
@@ -111,7 +97,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                 </p>
               </div>
             </div>
-
             <button
               onClick={() => setShowInstructions(false)}
               className="w-full mt-2 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
@@ -123,7 +108,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
       </>
     );
   }
-
   if (variant === 'drawer-full') {
     return (
       <>
@@ -136,7 +120,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
           <Download className="w-4 h-4 text-indigo-300 animate-bounce" />
           <span>Download & Install Mobile App</span>
         </button>
-
         {/* Dialog */}
         <Dialog open={showInstructions} onOpenChange={setShowInstructions}>
           <DialogContent className="sm:max-w-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-slate-900 dark:text-slate-100">
@@ -149,7 +132,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                 Install the app directly on your phone or PC for lightning-fast offline notes access.
               </DialogDescription>
             </DialogHeader>
-
             <div className="space-y-3 mt-2">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
@@ -159,7 +141,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                   Tap browser menu <strong>⋮ (3 dots)</strong> & select <strong>&quot;Install app&quot;</strong> or <strong>&quot;Add to Home screen&quot;</strong>.
                 </p>
               </div>
-
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                   🍎 iPhone / iPad (Safari)
@@ -169,7 +150,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                 </p>
               </div>
             </div>
-
             <button
               onClick={() => setShowInstructions(false)}
               className="w-full mt-2 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
@@ -181,7 +161,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
       </>
     );
   }
-
   // Desktop Navbar Variant (Executive clean design)
   return (
     <>
@@ -196,7 +175,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
         <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-y-0.5 transition-all" />
         <span className="tracking-wide">Download App</span>
       </button>
-
       {/* Instructions Dialog for iOS and unsupported browsers */}
       <Dialog open={showInstructions} onOpenChange={setShowInstructions}>
         <DialogContent className="sm:max-w-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-slate-900 dark:text-slate-100">
@@ -209,7 +187,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
               Install the app directly on your phone or PC for lightning-fast offline notes access.
             </DialogDescription>
           </DialogHeader>
-
           <div className="space-y-3 mt-2">
             {/* Android / Chrome */}
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
@@ -220,7 +197,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
                 Tap browser menu <strong>⋮ (3 dots)</strong> at top right & select <strong>&quot;Install app&quot;</strong> or <strong>&quot;Add to Home screen&quot;</strong>.
               </p>
             </div>
-
             {/* iOS / Safari */}
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-left">
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
@@ -231,7 +207,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
               </p>
             </div>
           </div>
-
           <button
             onClick={() => setShowInstructions(false)}
             className="w-full mt-2 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
@@ -243,7 +218,6 @@ export const InstallPWAButton = ({ variant = 'desktop-navbar' }: InstallPWAButto
     </>
   );
 };
-
 export default InstallPWAButton;
 // Reviewed: academic catalog & interface consistency check (v2.0.34)
 // Reviewed: academic catalog & interface consistency check (v2.1.309)
