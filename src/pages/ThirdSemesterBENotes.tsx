@@ -273,7 +273,7 @@ const ThirdSemesterBENotes = () => {
                     {(note as any).isCommunity && (
                       <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-blue-500 dark:text-blue-400 mb-2 ml-2">Community</span>
                     )}
-                    <p className="text-sm font-medium text-foreground leading-snug mt-1 mb-3">{note.title}</p>
+                    <p className="text-sm font-medium text-foreground leading-snug mt-1 mb-3 pr-24 sm:pr-28">{note.title}</p>
                   </div>
                   <div className="flex gap-2 pt-2 border-t border-border">
                     <button onClick={() => viewInBrowser(note.url)} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer">
