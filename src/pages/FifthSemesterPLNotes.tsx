@@ -104,10 +104,27 @@ const FifthSemesterPLNotes = () => {
     {
       id: 'entrepreneurship',
       name: 'Entrepreneurship',
-      icon: '💼',
+      icon: '💡',
       color: 'bg-yellow-500',
-      playlists: { detailed: [], oneshot: [] },
-      notes: []
+      playlists: {
+        detailed: [
+          { title: 'Financing Decision -Capital Structure', url: 'https://youtu.be/xO20sAjwbq4?si=EmbYJhfQGf8OBd16', recommended: true },
+          { title: 'Investment Decision -Capital Budget', url: 'https://youtu.be/KAITRH_Ohss?si=l9ggbusQWH0rbxOL', recommended: true },
+          { title: 'EBIT/EPS Numerical -Capital Structure', url: 'https://youtu.be/jG0pd7bFMbM?si=dT3qHXuoukRM9cfY', recommended: true },
+          { title: 'ARR Numerical -Capital Structure', url: 'https://youtu.be/duAS8l4GcgM?si=gWTqjks_LLGCsBmF', recommended: true },
+          { title: 'IRR Numerical -Capital Structure', url: 'https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9', recommended: true },
+          { title: 'NPV Numerical -Capital Structure', url: 'https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1', recommended: true },
+          { title: 'Working Capital Management -Concepts', url: 'https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg', recommended: true },
+          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2', recommended: true },
+        ],
+        oneshot: []
+      },
+      notes: [
+        { title: 'Entrepreneurship Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk', recommended: true },
+        { title: 'Full Entrepreneurship Notes (BEST)', url: 'https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing', recommended: true },
+        { title: 'Entrepreneurship Extra GPT Notes', url: 'https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk' },
+        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true },
+      ]
     },
     {
       id: 'pyqs',
@@ -119,23 +136,26 @@ const FifthSemesterPLNotes = () => {
     }
   ];
 
-  const subjects: any[] = staticSubjects.map(sub => ({
-    ...sub,
-    notes: [
-      ...sub.notes,
-      ...(communityNotes || [])
-        .filter(cn => matchesSubject(cn.subject, sub.name, sub.id))
-        .map(cn => ({
-          id: cn.id,
-          title: cn.title,
-          url: cn.file_url,
-          isCommunity: true,
-          fileName: cn.file_name,
-          uploadedBy: cn.uploaded_by,
-          userName: cn.user_name
-        }))
-    ]
-  }));
+  const subjects: any[] = staticSubjects.map(sub => {
+    const unifiedStaticNotes = getUnifiedSubjectNotes(5, sub.name, sub.notes);
+    return {
+      ...sub,
+      notes: [
+        ...unifiedStaticNotes,
+        ...(communityNotes || [])
+          .filter(cn => matchesSubject(cn.subject, sub.name, sub.id))
+          .map(cn => ({
+            id: cn.id,
+            title: cn.title,
+            url: cn.file_url,
+            isCommunity: true,
+            fileName: cn.file_name,
+            uploadedBy: cn.uploaded_by,
+            userName: cn.user_name
+          }))
+      ]
+    };
+  });
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
