@@ -60,7 +60,7 @@ export const SessionPyqAccordion: React.FC<SessionPyqAccordionProps> = ({
   notes,
   isOwner = false,
   onDelete,
-  defaultExpanded = true,
+  defaultExpanded = false,
   className = '',
 }) => {
   const [expandedYears, setExpandedYears] = useState<Record<string, boolean>>({});
@@ -187,31 +187,34 @@ export const SessionPyqAccordion: React.FC<SessionPyqAccordionProps> = ({
               <button
                 type="button"
                 onClick={() => toggleYear(group.year)}
-                className="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-muted/30 transition-colors cursor-pointer"
+                className="w-full px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-3 text-left hover:bg-muted/30 transition-colors cursor-pointer select-none"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <Calendar className="h-4 w-4" />
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                    <Calendar className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold text-foreground text-xs sm:text-sm truncate sm:whitespace-normal">
                       {group.label}
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                        {group.count} {group.count === 1 ? 'Paper' : 'Papers'}
-                      </span>
                     </h3>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <span className="text-xs font-semibold hidden sm:inline">
+                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/25 whitespace-nowrap shadow-2xs">
+                    <span>{group.count}</span>
+                    <span>{group.count === 1 ? 'Paper' : 'Papers'}</span>
+                  </span>
+                  <span className="text-xs font-semibold text-muted-foreground hidden sm:inline">
                     {isOpen ? 'Hide papers' : 'View papers'}
                   </span>
-                  {isOpen ? (
-                    <ChevronUp className="h-4 w-4 transition-transform duration-200" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 transition-transform duration-200" />
-                  )}
+                  <div className="w-6 h-6 rounded-lg bg-muted/60 flex items-center justify-center text-muted-foreground">
+                    {isOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5 transition-transform duration-200" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200" />
+                    )}
+                  </div>
                 </div>
               </button>
 
