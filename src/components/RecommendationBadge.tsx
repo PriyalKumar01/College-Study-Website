@@ -64,12 +64,12 @@ export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
   if (!isOwner) {
     if (!recommended) return null;
     return (
-      <div className={`absolute top-3 right-3 z-10 ${className}`}>
+      <div className={`absolute top-3 right-3 z-10 shrink-0 ${className}`}>
         <button
           type="button"
           onClick={handleBadgeClick}
           title="★ Best - Recommended by Mentor (Click for info)"
-          className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs px-2 py-0.5 rounded-full transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs px-2 py-0.5 rounded-full transition-all cursor-pointer whitespace-nowrap"
         >
           ★ Best
         </button>
@@ -79,11 +79,11 @@ export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
 
   // For Owner: show compact "★ Best" badge + interactive star toggle
   return (
-    <div className={`absolute top-3 right-3 z-20 flex items-center gap-1 ${className}`}>
+    <div className={`absolute top-3 right-3 z-20 flex items-center gap-1 shrink-0 ${className}`}>
       {recommended && (
         <span
           title="Marked as Best Note for all students"
-          className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-xs px-2 py-0.5 rounded-full select-none"
+          className="inline-flex items-center gap-1 text-[10px] font-extrabold tracking-tight bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-xs px-2 py-0.5 rounded-full select-none whitespace-nowrap"
         >
           ★ Best
         </span>
@@ -97,7 +97,7 @@ export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
             ? 'Best Note (Click to toggle · Double-click to remove)'
             : 'Click to mark as Best for all students'
         }
-        className={`p-1 rounded-md transition-all duration-150 cursor-pointer ${
+        className={`p-1 rounded-md transition-all duration-150 cursor-pointer shrink-0 ${
           recommended
             ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400 hover:scale-110 shadow-xs'
             : 'bg-muted/80 text-muted-foreground/60 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/30 hover:scale-105'
