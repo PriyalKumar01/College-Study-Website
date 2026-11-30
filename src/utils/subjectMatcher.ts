@@ -53,6 +53,11 @@ const KNOWN_MAP: Record<string, string> = {
   'mpmc': 'microprocessors and microcontrollers',
   'vlsi': 'very large scale integration',
 
+  // Entrepreneurship Development / Management
+  'ed': 'entrepreneurship',
+  'entrepreneurship development': 'entrepreneurship',
+  'entrepreneurship and startup': 'entrepreneurship',
+
   // Chemical / Polymer / Materials
   'itpc': 'introduction to polymer chemistry',
   'fmmo': 'fluid mechanics and mechanical operations',
