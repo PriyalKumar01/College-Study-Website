@@ -33,7 +33,18 @@ const SixthSemesterMENotes = () => {
     { id: 'te', name: 'Turbo Machinery', icon: '⚙️', color: 'bg-orange-500', notes: [{ title: 'Turbo Machinery Notes', url: '#' }] },
     { id: 'mae', name: 'Machine Design', icon: '🔩', color: 'bg-emerald-500', notes: [{ title: 'Machine Design Notes', url: '#' }] },
     { id: 'cim', name: 'Computer Integrated Manufacturing', icon: '🏭', color: 'bg-green-500', notes: [{ title: 'CIM Notes', url: '#' }] },
-    { id: 'entrepreneurship', name: 'Entrepreneurship', icon: '💡', color: 'bg-yellow-500', notes: [{ title: 'Entrepreneurship Notes', url: '#' }] },
+    { 
+      id: 'entrepreneurship', 
+      name: 'Entrepreneurship', 
+      icon: '💡', 
+      color: 'bg-yellow-500', 
+      notes: [
+        { title: 'Entrepreneurship Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk', recommended: true },
+        { title: 'Full Entrepreneurship Notes (BEST)', url: 'https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing', recommended: true },
+        { title: 'Entrepreneurship Extra GPT Notes', url: 'https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk' },
+        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true },
+      ] 
+    },
     { id: 'pyqs', name: 'ALL MID & ESE PYQs', icon: '📚', color: 'bg-purple-500', notes: [{ title: "Mid Sem-1 PYQ'S (2025-26)", url: '#' }, { title: "Mid Sem-2 PYQ'S (2024-25)", url: '#' }, { title: "End Sem PYQ'S (2024-25)", url: '#' }] },
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
