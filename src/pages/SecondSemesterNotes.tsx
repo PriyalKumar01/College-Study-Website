@@ -367,7 +367,7 @@ const SecondSemesterNotes = () => {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-14">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
                       <PdfCardBadge />
                       {note.isCommunity && (
                         <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
