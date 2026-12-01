@@ -1,7 +1,8 @@
 /**
  * StudyHub Cloudflare R2 Sync Utility
  * Automates syncing PDF notes from Supabase Storage to Cloudflare R2.
- * Eliminates Supabase bandwidth egress limits and optimizes PDF delivery speed.
+ * Uses server-side Netlify Function (/api/sync-r2 -> /.netlify/functions/sync-r2)
+ * to eliminate browser CORS failures, with direct S3 fallback if needed.
  */
 
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -58,10 +59,11 @@ function getR2Credentials() {
     envProc.R2_BUCKET_NAME ||
     'college-study-notes';
 
-  const publicUrl =
+  const publicUrl = (
     envMeta.VITE_R2_PUBLIC_URL ||
     envProc.VITE_R2_PUBLIC_URL ||
-    'https://pub-a7a8e9cce7e14983a69b9c28a6487e28.r2.dev';
+    'https://pub-a7a8e9cce7e14983a69b9c28a6487e28.r2.dev'
+  ).replace(/\/+$/, '');
 
   return { endpoint, accessKeyId, secretAccessKey, bucketName, publicUrl };
 }
@@ -72,7 +74,7 @@ function getS3Client(): S3Client {
   if (s3ClientInstance) return s3ClientInstance;
   const creds = getR2Credentials();
   if (!creds.endpoint || !creds.accessKeyId || !creds.secretAccessKey) {
-    throw new Error('Cloudflare R2 credentials are not configured. Please ensure R2_ENDPOINT, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY are set.');
+    throw new Error('Cloudflare R2 credentials are not configured.');
   }
 
   s3ClientInstance = new S3Client({
@@ -84,6 +86,56 @@ function getS3Client(): S3Client {
     },
   });
   return s3ClientInstance;
+}
+
+interface ServerSyncResponse {
+  supported: boolean;
+  newPublicUrl?: string;
+  bytes?: number;
+  alreadyOnR2?: boolean;
+  error?: string;
+}
+
+/**
+ * Transfers a single Supabase PDF to R2 via the server-side function (bypasses browser CORS).
+ */
+async function syncFileViaServerEndpoint(fileUrl: string): Promise<ServerSyncResponse> {
+  const endpoints = ['/.netlify/functions/sync-r2', '/api/sync-r2'];
+
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileUrl }),
+      });
+
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        // Likely SPA fallback HTML or missing route on static host; try next endpoint
+        continue;
+      }
+
+      const data = await resp.json();
+      if (resp.ok && data?.success && data?.newPublicUrl) {
+        return {
+          supported: true,
+          newPublicUrl: data.newPublicUrl,
+          bytes: data.bytes || 0,
+          alreadyOnR2: Boolean(data.alreadyOnR2),
+        };
+      }
+
+      return {
+        supported: true,
+        error: data?.error || `Server sync failed with status ${resp.status}`,
+      };
+    } catch {
+      // Network error reaching this endpoint; try next
+    }
+  }
+
+  return { supported: false };
 }
 
 /**
@@ -129,7 +181,6 @@ export async function syncRecentNotesToCloudflareR2(
     return result;
   }
 
-  const s3 = getS3Client();
   const creds = getR2Credentials();
 
   for (let i = 0; i < total; i++) {
@@ -138,7 +189,7 @@ export async function syncRecentNotesToCloudflareR2(
 
     try {
       const match = note.file_url.match(/\/storage\/v1\/object\/public\/(.*)/);
-      if (!match) {
+      if (!match || !match[1]) {
         onProgress?.({
           current: currentIndex,
           total,
@@ -151,25 +202,29 @@ export async function syncRecentNotesToCloudflareR2(
         continue;
       }
 
-      const key = decodeURIComponent(match[1]);
+      const key = decodeURIComponent(match[1].split('?')[0]);
       const encodedKey = key.split('/').map(part => encodeURIComponent(part)).join('/');
-      const newPublicUrl = `${creds.publicUrl}/${encodedKey}`;
-
-      // Fast check: is this PDF already available on Cloudflare R2?
-      let alreadyOnR2 = false;
-      try {
-        const headResp = await fetch(newPublicUrl, { method: 'HEAD' });
-        if (headResp.ok) {
-          alreadyOnR2 = true;
-        }
-      } catch {
-        // network or CORS error on HEAD, will proceed with upload attempt
-      }
-
+      let newPublicUrl = `${creds.publicUrl}/${encodedKey}`;
       let fileBytes = 0;
 
-      if (!alreadyOnR2) {
-        // Step 1: Download from Supabase
+      // Step 1: Transfer via server-side endpoint (zero CORS issues)
+      onProgress?.({
+        current: currentIndex,
+        total,
+        noteTitle: note.title,
+        status: 'uploading',
+      });
+
+      const serverRes = await syncFileViaServerEndpoint(note.file_url);
+
+      if (serverRes.supported) {
+        if (serverRes.error || !serverRes.newPublicUrl) {
+          throw new Error(serverRes.error || 'Server R2 sync failed');
+        }
+        newPublicUrl = serverRes.newPublicUrl;
+        fileBytes = serverRes.bytes || 0;
+      } else {
+        // Fallback: Direct browser upload if server endpoint is unavailable
         onProgress?.({
           current: currentIndex,
           total,
@@ -189,17 +244,16 @@ export async function syncRecentNotesToCloudflareR2(
             // retry
           }
           if (attempt < 3) {
-            await new Promise(resolve => setTimeout(resolve, 800 * attempt));
+            await new Promise(resolve => setTimeout(resolve, 700 * attempt));
           }
         }
 
         if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-          throw new Error('Failed to download PDF file from Supabase storage after 3 attempts');
+          throw new Error('Failed to download PDF from Supabase storage');
         }
 
         fileBytes = arrayBuffer.byteLength;
 
-        // Step 2: Upload to Cloudflare R2
         onProgress?.({
           current: currentIndex,
           total,
@@ -208,6 +262,7 @@ export async function syncRecentNotesToCloudflareR2(
           bytes: fileBytes,
         });
 
+        const s3 = getS3Client();
         try {
           await s3.send(new PutObjectCommand({
             Bucket: creds.bucketName,
@@ -223,13 +278,13 @@ export async function syncRecentNotesToCloudflareR2(
             uploadErr.message?.includes('NetworkError') ||
             uploadErr.message?.includes('CORS')
           ) {
-            throw new Error(`Cloudflare R2 CORS Error: Direct browser upload was blocked. Please enable CORS on the '${creds.bucketName}' bucket in Cloudflare R2 settings.`);
+            throw new Error(`Upload blocked by R2 CORS and server function unavailable.`);
           }
           throw uploadErr;
         }
       }
 
-      // Step 3: Verify on Cloudflare R2
+      // Step 2: Update DB record cleanly (verify row was actually updated)
       onProgress?.({
         current: currentIndex,
         total,
@@ -238,26 +293,21 @@ export async function syncRecentNotesToCloudflareR2(
         bytes: fileBytes,
       });
 
-      try {
-        const verifyResp = await fetch(newPublicUrl, { method: 'HEAD' });
-        if (!verifyResp.ok && verifyResp.status !== 405) {
-          console.warn(`R2 verification HEAD status ${verifyResp.status} for ${newPublicUrl}, proceeding`);
-        }
-      } catch (vErr) {
-        console.warn('R2 HEAD verification check skipped (CORS/network):', vErr);
-      }
-
-      // Step 4: Update DB
-      const { error: dbErr } = await supabase
+      const { data: updatedRows, error: dbErr } = await supabase
         .from('notes')
         .update({ file_url: newPublicUrl })
-        .eq('id', note.id);
+        .eq('id', note.id)
+        .select('id, file_url');
 
       if (dbErr) {
-        throw new Error(`Database URL update failed: ${dbErr.message}`);
+        throw new Error(`Database update failed: ${dbErr.message}`);
       }
 
-      // Step 5: Clean up original from Supabase Storage
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Permission denied updating note URL in database (0 rows updated).');
+      }
+
+      // Step 3: Clean up original from Supabase Storage to free quota & prevent egress
       const storagePath = key.replace(/^study-materials\//, '');
       await supabase.storage.from('study-materials').remove([storagePath, key]).catch(() => {});
 

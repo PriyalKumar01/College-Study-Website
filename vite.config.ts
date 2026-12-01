@@ -24,6 +24,43 @@ export default defineConfig(({ mode }) => {
       port: 8080,
     },
   plugins: [
+    {
+      name: 'r2-sync-dev-middleware',
+      configureServer(server: any) {
+        server.middlewares.use(async (req: any, res: any, next: any) => {
+          const url = req.url?.split('?')[0];
+          if (url !== '/api/sync-r2' && url !== '/.netlify/functions/sync-r2') {
+            return next();
+          }
+          if (req.method === 'OPTIONS') {
+            res.writeHead(204, {
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'POST, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+            });
+            return res.end();
+          }
+          if (req.method !== 'POST') {
+            res.writeHead(405, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ success: false, error: 'Method Not Allowed' }));
+          }
+          let body = '';
+          req.on('data', (chunk: any) => { body += chunk; });
+          req.on('end', async () => {
+            try {
+              const mod = await import('./netlify/functions/sync-r2.mjs');
+              const parsed = JSON.parse(body || '{}');
+              const data = await mod.syncSingleFileToR2(parsed.fileUrl);
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify(data));
+            } catch (err: any) {
+              res.writeHead(500, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ success: false, error: err?.message || 'Sync error' }));
+            }
+          });
+        });
+      },
+    },
     react(),
     VitePWA({
       selfDestroying: false,
@@ -59,6 +96,7 @@ export default defineConfig(({ mode }) => {
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg}'],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024, // 50MB
+        navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\//],
         sourcemap: false,
         runtimeCaching: [
           {
