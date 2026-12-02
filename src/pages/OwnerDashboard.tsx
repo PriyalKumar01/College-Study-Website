@@ -111,6 +111,9 @@ interface AdminRole {
   created_by: string | null;
   from_date: string | null;
   to_date: string | null;
+  branch?: string | null;
+  batch?: string | null;
+  college?: string | null;
 }
 
 interface ContributorRecord {
