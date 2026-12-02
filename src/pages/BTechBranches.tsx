@@ -615,6 +615,7 @@ const activeFilteredSubjects = useMemo(() => {
                                   {note.title}
                                 </span>
                                 <div className="flex items-center gap-1 shrink-0">
+                                  <RecommendationBadge note={note} inline />
                                   <button
                                     onClick={() => viewInBrowser(note.url)}
                                     className="p-1 rounded text-foreground hover:bg-muted cursor-pointer"
