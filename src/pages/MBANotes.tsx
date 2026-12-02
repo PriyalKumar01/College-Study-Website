@@ -136,6 +136,7 @@ const MBANotes = () => {
       notes: [
         ...sub.notes,
         ...matched.map(m => ({
+          id: m.id,
           title: m.title,
           url: m.file_url,
           fileName: m.file_name,
