@@ -1,5 +1,6 @@
 /** Web development full-stack learning notes and cheat sheets */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 // Syllabus: full stack web development roadmap and project guides
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { useAuth } from '@/contexts/AuthContext';
