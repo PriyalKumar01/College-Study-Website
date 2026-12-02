@@ -176,33 +176,85 @@ const NotesContributors = ({ defaultTab }: { defaultTab?: "contributors" | "admi
     }
   }, [location.search, location.pathname]);
 
-  // Helper to fetch and enrich all admins from admin_roles + profiles
+  // Helper to fetch and enrich all admins from admin_roles + admin_applications + profiles
   const fetchAdminsList = async () => {
     try {
       const { data: adminData, error } = await (supabase as any)
         .from("admin_roles")
-        .select("id, user_name, user_email, role, from_date, to_date, created_at")
+        .select("*")
         .neq("role", "removed")
         .order("created_at", { ascending: true });
 
       if (!error && adminData && adminData.length > 0) {
         const emails = adminData.map((a: any) => a.user_email?.toLowerCase()).filter(Boolean);
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("email, first_name, last_name, branch, college, avatar_url")
-          .in("email", emails);
+        const [{ data: profs }, { data: remoteApps }] = await Promise.all([
+          supabase
+            .from("profiles")
+            .select("email, first_name, last_name, branch, year, college, avatar_url")
+            .in("email", emails),
+          (supabase as any)
+            .from("admin_applications")
+            .select("email, branch, batch_year, college, status, created_at")
+            .in("email", emails),
+        ]);
 
         const profMap = new Map((profs || []).map((p: any) => [p.email?.toLowerCase(), p]));
 
+        let allApps: any[] = Array.isArray(remoteApps) ? [...remoteApps] : [];
+        try {
+          const localAppsRaw = localStorage.getItem('studyhub_admin_applications');
+          if (localAppsRaw) {
+            const parsed = JSON.parse(localAppsRaw);
+            if (Array.isArray(parsed)) allApps = [...allApps, ...parsed];
+          }
+        } catch {}
+
+        const appMap = new Map<string, any>();
+        allApps
+          .sort((a: any, b: any) => {
+            const scoreA = a.status === 'approved' ? 1 : 0;
+            const scoreB = b.status === 'approved' ? 1 : 0;
+            if (scoreA !== scoreB) return scoreB - scoreA;
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          })
+          .forEach((app: any) => {
+            const em = app.email?.trim().toLowerCase();
+            if (em && !appMap.has(em)) appMap.set(em, app);
+          });
+
+        let overrides: Record<string, any> = {};
+        try {
+          const ovrRaw = localStorage.getItem('studyhub_admin_role_overrides');
+          if (ovrRaw) overrides = JSON.parse(ovrRaw);
+        } catch {}
+
+        const normBatch = (val?: string | null) => {
+          if (!val) return null;
+          const d = String(val).replace(/\D/g, '');
+          if (d.length === 4) return d.slice(-2);
+          if (d.length === 2) return d;
+          return String(val).replace(/^'+/, '').trim() || null;
+        };
+
         const enriched = adminData.map((a: any) => {
-          const prof = profMap.get(a.user_email?.toLowerCase());
+          const em = a.user_email?.trim().toLowerCase();
+          const prof = profMap.get(em);
+          const app = appMap.get(em);
+          const ovr = overrides[em];
           const fullName = [prof?.first_name, prof?.last_name].filter(Boolean).join(' ');
+
+          // Priority: explicit admin_roles > owner local override > submitted admin_application > profile
+          const resolvedBranch = a.branch || ovr?.branch || app?.branch || prof?.branch || null;
+          const resolvedBatch = normBatch(a.batch || ovr?.batch || app?.batch_year || prof?.year);
+          const resolvedCollege = a.college || ovr?.college || app?.college || prof?.college || 'HBTU Kanpur';
+
           return {
             ...a,
             user_name: a.user_name || (fullName ? fullName : (a.user_email === "priyalkumar06@gmail.com" ? "Priyal Kumar" : a.user_email?.split('@')[0])),
             avatar_url: prof?.avatar_url || null,
-            branch: prof?.branch || null,
-            college: prof?.college || 'HBTU Kanpur',
+            branch: resolvedBranch,
+            batch: resolvedBatch,
+            college: resolvedCollege,
           };
         });
 
