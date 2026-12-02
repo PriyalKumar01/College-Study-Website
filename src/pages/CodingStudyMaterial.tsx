@@ -1,5 +1,6 @@
 /** Curated DSA and competitive programming preparation resources */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 // Learning: competitive programming roadmap and algorithmic problem sets
 // Coding space study resources
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
