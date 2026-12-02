@@ -504,6 +504,11 @@ function AdminRoleCard({ role, rank, currentUserEmail, onRemove, onRefresh }: Ad
                     Active
                   </span>
                 )}
+                {(displayBranch || displayBatch || displayCollege) && (
+                  <Badge variant="secondary" className="text-[10px] font-semibold px-2 py-0 bg-muted/70 text-foreground border border-border">
+                    {displayCollege ? `${displayCollege} • ` : ''}{displayBranch || 'Branch'}{displayBatch ? ` '${displayBatch}` : ''}
+                  </Badge>
+                )}
               </div>
               <p className="text-xs text-muted-foreground mt-0.5 truncate">{role.user_email}</p>
             </div>
