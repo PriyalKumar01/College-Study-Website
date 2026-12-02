@@ -239,15 +239,18 @@ const BPharmaNotes = () => {
                   key={p.id}
                   className="flex items-center justify-between p-3 rounded-xl bg-muted/40 hover:bg-muted border border-border/60"
                 >
-                  <span className="text-xs font-semibold truncate text-foreground">{p.title}</span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => smartDownload(p.file_url, p.title)}
-                    className="h-8 px-2.5 text-xs font-bold text-red-500"
-                  >
-                    <Download className="h-3.5 w-3.5 mr-1" /> PDF
-                  </Button>
+                  <span className="text-xs font-semibold truncate text-foreground pr-2">{p.title}</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <RecommendationBadge note={{ id: p.id, url: p.file_url, title: p.title }} inline />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => smartDownload(p.file_url, p.title)}
+                      className="h-8 px-2.5 text-xs font-bold text-red-500"
+                    >
+                      <Download className="h-3.5 w-3.5 mr-1" /> PDF
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
