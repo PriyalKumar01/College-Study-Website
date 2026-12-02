@@ -52,3 +52,51 @@ BEGIN
   END IF;
 END $$;
 
+-- 3. SECURITY DEFINER RPC allowing Owner to update any user's academic branch/year/college
+CREATE OR REPLACE FUNCTION public.owner_update_profile_academic(
+  p_email text,
+  p_branch text DEFAULT NULL,
+  p_year text DEFAULT NULL,
+  p_college text DEFAULT NULL
+) RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_caller_email text;
+  v_clean_email text;
+BEGIN
+  v_caller_email := LOWER(TRIM(COALESCE(auth.jwt() ->> 'email', '')));
+  v_clean_email := LOWER(TRIM(COALESCE(p_email, '')));
+
+  IF v_caller_email <> 'priyalkumar06@gmail.com' AND NOT EXISTS (
+    SELECT 1 FROM public.admin_roles
+    WHERE LOWER(TRIM(user_email)) = v_caller_email AND role IN ('owner', 'super_admin')
+  ) THEN
+    RAISE EXCEPTION 'Access denied: Owner privileges required.';
+  END IF;
+
+  IF v_clean_email = '' THEN
+    RETURN false;
+  END IF;
+
+  UPDATE public.profiles
+  SET
+    branch     = COALESCE(NULLIF(TRIM(p_branch), ''), branch),
+    year       = COALESCE(NULLIF(TRIM(p_year), ''), year),
+    college    = COALESCE(NULLIF(TRIM(p_college), ''), college),
+    updated_at = now()
+  WHERE LOWER(TRIM(email)) = v_clean_email;
+
+  UPDATE auth.users
+  SET raw_user_meta_data = COALESCE(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object(
+    'branch', COALESCE(NULLIF(TRIM(p_branch), ''), raw_user_meta_data->>'branch'),
+    'year', COALESCE(NULLIF(TRIM(p_year), ''), raw_user_meta_data->>'year'),
+    'college', COALESCE(NULLIF(TRIM(p_college), ''), raw_user_meta_data->>'college')
+  )
+  WHERE LOWER(TRIM(email)) = v_clean_email;
+
+  RETURN true;
+END;
+$$;
