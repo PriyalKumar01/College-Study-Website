@@ -15,12 +15,14 @@ export interface RecommendationBadgeProps {
     fileName?: string;
   };
   isOwner?: boolean;
+  inline?: boolean;
   className?: string;
 }
 
 export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
   note,
   isOwner: propIsOwner,
+  inline = false,
   className = '',
 }) => {
   const { isOwner: authIsOwner } = useAuth();
