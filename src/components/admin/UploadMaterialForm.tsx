@@ -1005,7 +1005,6 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 5/6: Subject */}
       {activeStep === 6 && (
         <div className="space-y-3" ref={subjectRef}>
-          (
             <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
