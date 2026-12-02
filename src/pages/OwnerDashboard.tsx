@@ -2257,7 +2257,74 @@ const OwnerDashboard = () => {
       .neq('role', 'removed')
       .order('created_at', { ascending: false });
     if (!error && data) {
-      setAdminRoles(data.filter((r: any) => r.role !== 'removed'));
+      const activeRoles = data.filter((r: any) => r.role !== 'removed');
+      const emails = activeRoles.map((r: any) => r.user_email?.toLowerCase()).filter(Boolean);
+
+      // Enrich with admin_applications, local overrides, and profiles fallback
+      let appsByEmail = new Map<string, any>();
+      let profsByEmail = new Map<string, any>();
+
+      try {
+        const [{ data: remoteApps }, { data: profs }] = await Promise.all([
+          (supabase as any).from('admin_applications').select('email, branch, batch_year, college, status, created_at').in('email', emails),
+          supabase.from('profiles').select('email, branch, year, college').in('email', emails),
+        ]);
+
+        // Load localStorage apps too
+        let allApps: any[] = Array.isArray(remoteApps) ? [...remoteApps] : [];
+        try {
+          const localAppsRaw = localStorage.getItem('studyhub_admin_applications');
+          if (localAppsRaw) {
+            const parsed = JSON.parse(localAppsRaw);
+            if (Array.isArray(parsed)) allApps = [...allApps, ...parsed];
+          }
+        } catch {}
+
+        allApps
+          .sort((a: any, b: any) => {
+            const scoreA = a.status === 'approved' ? 1 : 0;
+            const scoreB = b.status === 'approved' ? 1 : 0;
+            if (scoreA !== scoreB) return scoreB - scoreA;
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          })
+          .forEach((a: any) => {
+            const em = a.email?.trim().toLowerCase();
+            if (em && !appsByEmail.has(em)) appsByEmail.set(em, a);
+          });
+
+        (profs || []).forEach((p: any) => {
+          const em = p.email?.trim().toLowerCase();
+          if (em) profsByEmail.set(em, p);
+        });
+      } catch {}
+
+      const overrides = getAdminRoleOverrides();
+
+      const enriched = activeRoles.map((r: any) => {
+        const em = (r.user_email || '').trim().toLowerCase();
+        const app = appsByEmail.get(em);
+        const prof = profsByEmail.get(em);
+        const ovr = overrides[em];
+
+        const resolvedBranch = normalizeBranchShortCode(
+          r.branch || ovr?.branch || app?.branch || prof?.branch || ''
+        ) || null;
+        const resolvedBatch = normalizeBatchTwoDigit(
+          r.batch || ovr?.batch || app?.batch_year || prof?.year || ''
+        ) || null;
+        const resolvedCollege = (
+          r.college || ovr?.college || app?.college || prof?.college || ''
+        ) || null;
+
+        return {
+          ...r,
+          branch: resolvedBranch,
+          batch: resolvedBatch,
+          college: resolvedCollege,
+        };
+      });
+
+      setAdminRoles(enriched);
     }
   };
 
