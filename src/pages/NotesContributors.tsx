@@ -312,11 +312,12 @@ const NotesContributors = ({ defaultTab }: { defaultTab?: "contributors" | "admi
       fetchContributorsList();
     }
 
-    // 2. Admins: render cache immediately if available, only fetch if cache missing
+    // 2. Admins: render cache immediately if available, and revalidate in background
     const cachedAdmins = getCachedData<AdminRecord[]>('contributors_admins', DEFAULT_CACHE_TTL_MS);
     if (cachedAdmins && cachedAdmins.length > 0) {
       setAdmins(cachedAdmins);
       setLoadingAdmins(false);
+      fetchAdminsList();
     } else {
       setLoadingAdmins(true);
       fetchAdminsList();
@@ -331,7 +332,11 @@ const NotesContributors = ({ defaultTab }: { defaultTab?: "contributors" | "admi
     };
 
     window.addEventListener('studyhub_contributors_updated', handleUpdate);
-    return () => window.removeEventListener('studyhub_contributors_updated', handleUpdate);
+    window.addEventListener('studyhub_admin_roles_updated', handleUpdate);
+    return () => {
+      window.removeEventListener('studyhub_contributors_updated', handleUpdate);
+      window.removeEventListener('studyhub_admin_roles_updated', handleUpdate);
+    };
   }, []);
 
   // S-wave SVG path coordinates (viewBox 0 0 400 54)
