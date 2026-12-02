@@ -558,6 +558,7 @@ const BTechSemesters = () => {
                                   <div key={i} className="flex items-center justify-between gap-1 text-[11px]">
                                     <span className="truncate text-foreground font-medium flex-1">{n.title}</span>
                                     <div className="flex items-center gap-1 shrink-0">
+                                      <RecommendationBadge note={n} inline />
                                       <button
                                         onClick={() => viewInBrowser(n.url)}
                                         className="p-1 text-muted-foreground hover:text-foreground"
