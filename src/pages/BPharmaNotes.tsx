@@ -195,14 +195,17 @@ const BPharmaNotes = () => {
                                 <FileText className="h-4 w-4 text-emerald-500 shrink-0" />
                                 <span className="text-xs font-semibold truncate text-foreground">{note.title}</span>
                               </div>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => smartDownload(note.url, note.title)}
-                                className="h-8 px-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400"
-                              >
-                                <Download className="h-3.5 w-3.5 mr-1" /> PDF
-                              </Button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <RecommendationBadge note={{ id: note.id, url: note.url, title: note.title }} inline />
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => smartDownload(note.url, note.title)}
+                                  className="h-8 px-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400"
+                                >
+                                  <Download className="h-3.5 w-3.5 mr-1" /> PDF
+                                </Button>
+                              </div>
                             </div>
                           ))}
                         </div>
