@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, Eye } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 
