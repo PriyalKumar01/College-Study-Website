@@ -1477,6 +1477,32 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </div>
           </div>
 
+          {isOwner && (
+            <div
+              onClick={() => setMarkAsBest(v => !v)}
+              className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                markAsBest
+                  ? 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                  : 'border-border bg-background hover:bg-muted/40 text-foreground'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Star className={`h-4 w-4 ${markAsBest ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+                <div>
+                  <p className="text-xs font-bold">Mark as Best (Recommended ⭐)</p>
+                  <p className="text-[11px] text-muted-foreground">Highlight this PDF with the ★ Best badge for all students immediately</p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={markAsBest}
+                onChange={() => {}}
+                className="h-4 w-4 accent-amber-500 cursor-pointer"
+                aria-label="Mark as Best"
+              />
+            </div>
+          )}
+
           {/* Submit Button */}
           <Button
             onClick={handleSubmit}
