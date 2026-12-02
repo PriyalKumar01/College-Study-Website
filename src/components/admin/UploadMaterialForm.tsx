@@ -602,6 +602,13 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       // Do not sync contributor coins for owner
 
 
+      if (isOwner && markAsBest) {
+        const recNote = { id: insertedNote?.id, url: urlData.publicUrl, title: finalTitle };
+        if (!isRecommended(recNote)) {
+          await toggleRecommendation(recNote);
+        }
+      }
+
       clearCachePrefix('notes');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('studyhub_notes_updated'));
