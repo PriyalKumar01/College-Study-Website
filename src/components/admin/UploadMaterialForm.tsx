@@ -78,6 +78,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [markAsBest, setMarkAsBest] = useState(false);
 
   // Active expanded step state (1 to 6)
   const [activeStep, setActiveStep] = useState<number>(1);
