@@ -231,12 +231,15 @@ const MBANotes = () => {
                             href={note.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group"
+                            className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group"
                           >
-                            <span className="text-xs font-medium text-foreground line-clamp-1">{note.title}</span>
-                            <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                              <Download className="h-3.5 w-3.5 text-foreground" />
-                              <ExternalLink className="h-3.5 w-3.5 text-foreground" />
+                            <span className="text-xs font-medium text-foreground line-clamp-1 flex-1">{note.title}</span>
+                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                              <RecommendationBadge note={note} inline />
+                              <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                                <Download className="h-3.5 w-3.5 text-foreground" />
+                                <ExternalLink className="h-3.5 w-3.5 text-foreground" />
+                              </div>
                             </div>
                           </a>
                         ))}
