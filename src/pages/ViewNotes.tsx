@@ -12,6 +12,7 @@ import { Search, Download, User, Calendar, BookOpen, Filter, Eye } from 'lucide-
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import Navbar from '@/components/Navbar';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 import NotesCategories from '@/components/NotesCategories';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from '@/lib/cacheUtils';
