@@ -1237,13 +1237,42 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 6 / Final Upload Details Section */}
       {activeStep === 7 && (
         <div className="border border-border/80 rounded-xl p-3.5 sm:p-6 bg-muted/20 space-y-4 sm:space-y-6 text-foreground" ref={detailsRef}>
-          <Label className="text-base sm:text-lg font-extrabold flex items-center gap-2.5 sm:gap-3 text-foreground border-b border-border pb-3 sm:pb-4">
-            <span className="w-7 h-7 sm:w-8 sm:h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-md shrink-0">
-              {category === 'btech' ? (availableSubjects.length > 0 ? '6' : '5') : 
-               selectedCategory?.hasSemesters ? (availableSubjects.length > 0 ? '4' : '3') : '2'}
-            </span>
-            Upload Material Details 📁
-          </Label>
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-border pb-3 sm:pb-4">
+            <Label className="text-base sm:text-lg font-extrabold flex items-center gap-2.5 sm:gap-3 text-foreground">
+              <span className="w-7 h-7 sm:w-8 sm:h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-md shrink-0">
+                {category === 'btech' ? (availableSubjects.length > 0 ? '6' : '5') : 
+                 selectedCategory?.hasSemesters ? (availableSubjects.length > 0 ? '4' : '3') : '2'}
+              </span>
+              Upload Material Details 📁
+            </Label>
+            <div className="flex items-center gap-2">
+              {availableSubjects.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setActiveStep(6)}
+                  className="h-8 text-xs font-semibold cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Change Subject
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setCategory(''); setBranch(''); setBranchType(''); setYear(''); setSemester(''); setSubject(''); setOeSubject('');
+                  setTitle(''); setDescription(''); setFile(null); setPyqExamType(''); setPyqCustomTitle(''); setMarkAsBest(false);
+                  if (fileInputRef.current) fileInputRef.current.value = '';
+                  setActiveStep(1);
+                }}
+                className="h-8 text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5 mr-1" /> Start Over
+              </Button>
+            </div>
+          </div>
 
           {/* Material Type Selection */}
           {!derivedMaterialType && (
