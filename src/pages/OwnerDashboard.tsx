@@ -221,21 +221,36 @@ function AdminRoleCard({ role, rank, currentUserEmail, onRemove, onRefresh }: Ad
   const [displayName, setDisplayName] = useState(role.user_name || '');
   const [displayFrom, setDisplayFrom] = useState(role.from_date || '');
   const [displayTo, setDisplayTo] = useState(role.to_date || '');
+  const [displayBranch, setDisplayBranch] = useState(normalizeBranchShortCode(role.branch));
+  const [displayBatch, setDisplayBatch] = useState(normalizeBatchTwoDigit(role.batch));
+  const [displayCollege, setDisplayCollege] = useState(role.college || '');
 
   // Edit form state
   const [editName, setEditName] = useState(role.user_name || '');
   const [editFromDate, setEditFromDate] = useState(role.from_date || '');
   const [editToDate, setEditToDate] = useState(role.to_date || '');
+  const [editBranch, setEditBranch] = useState(normalizeBranchShortCode(role.branch));
+  const [editBatch, setEditBatch] = useState(normalizeBatchTwoDigit(role.batch));
+  const [editCollege, setEditCollege] = useState(role.college || '');
 
   // Sync when parent passes fresh role data
   useEffect(() => {
+    const normBranch = normalizeBranchShortCode(role.branch);
+    const normBatch = normalizeBatchTwoDigit(role.batch);
+    const colVal = role.college || '';
     setDisplayName(role.user_name || '');
     setDisplayFrom(role.from_date || '');
     setDisplayTo(role.to_date || '');
+    setDisplayBranch(normBranch);
+    setDisplayBatch(normBatch);
+    setDisplayCollege(colVal);
     setEditName(role.user_name || '');
     setEditFromDate(role.from_date || '');
     setEditToDate(role.to_date || '');
-  }, [role.user_name, role.from_date, role.to_date]);
+    setEditBranch(normBranch);
+    setEditBatch(normBatch);
+    setEditCollege(colVal);
+  }, [role.user_name, role.from_date, role.to_date, role.branch, role.batch, role.college]);
 
   const handleSave = async () => {
     setSaving(true);
