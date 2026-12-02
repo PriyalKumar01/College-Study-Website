@@ -656,14 +656,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               : 'Your material has been submitted for owner approval. It will appear on the website once approved by the owner.'),
       });
 
-      // Reset form
+      // Reset only per-file fields so admin can upload multiple PDFs sequentially in the same section
       setTitle('');
       setDescription('');
       setFile(null);
       setPyqExamType('');
-      setPyqAcademicYear('');
       setPyqCustomTitle('');
-      setActiveStep(1);
+      setMarkAsBest(false);
+      if (!pyqAcademicYear) setPyqAcademicYear('2024-25');
+      setActiveStep(7);
       if (fileInputRef.current) fileInputRef.current.value = '';
       onUploadSuccess?.();
     } catch (error: any) {
