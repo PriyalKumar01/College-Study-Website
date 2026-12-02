@@ -176,7 +176,8 @@ const MaterialCard = ({ material, index }: { material: CommunityMaterial; index:
               by {material.user_name || 'Community Member'} • {new Date(material.uploaded_at).toLocaleDateString()}
             </p>
           </div>
-          <div className="flex gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <RecommendationBadge note={{ id: material.id, url: material.file_url, title: material.title, fileName: material.file_name }} inline />
             <Button
               variant="ghost"
               size="icon"
