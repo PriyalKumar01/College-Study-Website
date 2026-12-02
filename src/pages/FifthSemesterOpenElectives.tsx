@@ -259,9 +259,11 @@ const FifthSemesterOpenElectives = () => {
                 matchesSubject(cn.subject, subject.name, subject.id)
               );
             }).map((cn: any) => ({
+              id: cn.id,
               title: cn.title,
               url: cn.file_url,
               isCommunity: true,
+              fileName: cn.file_name,
               uploadedBy: cn.user_name || 'Community Member',
               materialType: cn.material_type,
             }));
