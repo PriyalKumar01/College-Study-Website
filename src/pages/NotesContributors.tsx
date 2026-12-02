@@ -32,6 +32,7 @@ interface AdminRecord {
   to_date: string | null;
   avatar_url?: string | null;
   branch?: string | null;
+  batch?: string | null;
   college?: string | null;
 }
 
