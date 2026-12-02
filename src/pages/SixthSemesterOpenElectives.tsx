@@ -216,9 +216,11 @@ const SixthSemesterOpenElectives = () => {
                 cn.subject.toLowerCase() === subject.id.toLowerCase() ||
                 (cnClean.includes('openelective') && (cleanStr(cn.title || '').includes(sClean) || (sFullClean && cleanStr(cn.title || '').includes(sFullClean))));
             }).map((cn: any) => ({
+              id: cn.id,
               title: cn.title,
               url: cn.file_url,
               isCommunity: true,
+              fileName: cn.file_name,
               materialType: cn.material_type,
               uploadedBy: cn.user_name || 'Community Member'
             }));
