@@ -289,8 +289,9 @@ const FifthSemesterOpenElectives = () => {
                     transition={{ delay: index * 0.05, duration: 0.3 }}
                   >
                     <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2">
+                      <RecommendationBadge note={note} />
+                      <div className="flex items-center justify-between gap-2 mb-3 pr-20">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <div className={`w-8 h-8 rounded-full ${subject.color} flex items-center justify-center text-white text-xs`}>
                             <FileText className="h-4 w-4" />
                           </div>
@@ -303,17 +304,12 @@ const FifthSemesterOpenElectives = () => {
                           }`}>
                             {note.materialType === 'pyqs' ? "PYQ's" : note.materialType === 'assignments' ? "Assignment" : "PDF"}
                           </span>
+                          {note.isCommunity && (
+                            <span className="text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20">
+                              Verified Upload
+                            </span>
+                          )}
                         </div>
-                        {(note as any).recommended && (
-                          <span className="text-[10px] font-bold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/30">
-                            ⭐ Recommended
-                          </span>
-                        )}
-                        {note.isCommunity && (
-                          <span className="text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20">
-                            Verified Upload
-                          </span>
-                        )}
                       </div>
                       <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-2">{note.title}</h3>
                       {note.uploadedBy && (
