@@ -146,6 +146,7 @@ const SixthSemesterBTNotes = () => {
               {subject.notes.map((note: any, index: number) => (
                 <motion.div key={index} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
                   <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
+                    <RecommendationBadge note={note} isOwner={isOwner} />
                     <div>
                       {note.isCommunity && (
                         <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-blue-500 dark:text-emerald-400 mb-2">Community</span>
