@@ -1352,9 +1352,10 @@ const GateStudy = () => {
                       <motion.div
                         key={index}
                         whileHover={{ scale: 1.02 }}
-                        className="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-5 rounded-xl flex flex-col justify-between gap-4 group hover:border-purple-500/30 transition-all duration-300 shadow-sm"
+                        className="relative border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-5 rounded-xl flex flex-col justify-between gap-4 group hover:border-purple-500/30 transition-all duration-300 shadow-sm"
                       >
-                        <div className="space-y-2">
+                        <RecommendationBadge note={{ url: note.url, title: note.title }} isOwner={isOwner} />
+                        <div className="space-y-2 pr-20">
                           <div className="flex items-center gap-2">
                             <span className="w-1.5 h-3 bg-purple-500 rounded-full inline-block shrink-0" />
                             <h3 className="font-bold text-sm text-slate-850 dark:text-slate-200 group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
