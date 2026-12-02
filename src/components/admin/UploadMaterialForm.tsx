@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, ArrowLeft, CheckCircle2, Loader2, X, AlertTriangle,
   GraduationCap, BookOpen, Briefcase, Database, Code, Globe,
-  Sparkles, ChevronRight, Plus, Pencil, Trash2
+  Sparkles, ChevronRight, Plus, Pencil, Trash2, Star, RotateCcw
 } from 'lucide-react';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
