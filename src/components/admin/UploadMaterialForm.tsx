@@ -46,6 +46,7 @@ interface UploadMaterialFormProps {
 const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
+  const { isRecommended, toggleRecommendation } = useRecommendations();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Refs for auto-scrolling
