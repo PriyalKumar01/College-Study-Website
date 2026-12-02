@@ -207,9 +207,10 @@ const ViewNotes = () => {
                   transition={{ delay: 0.1 * index, duration: 0.5 }}
                   whileHover={{ scale: 1.02 }}
                 >
-                  <Card className="feature-card h-full">
-                    <CardHeader>
-                      <div className="flex justify-between items-start mb-2">
+                  <Card className="relative feature-card h-full">
+                    <RecommendationBadge note={{ id: note.id, url: note.file_url, title: note.title, fileName: note.file_name }} />
+                    <CardHeader className="pr-20">
+                      <div className="flex justify-between items-start gap-1 flex-wrap mb-2">
                         <Badge variant="secondary">{note.subject}</Badge>
                         <Badge variant="outline">{note.semester} Sem</Badge>
                       </div>
