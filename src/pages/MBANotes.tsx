@@ -6,6 +6,7 @@ import { Download, ArrowLeft, FileText, ChevronDown, ChevronRight, ExternalLink 
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 
 const MBANotes = () => {
