@@ -150,6 +150,7 @@ const MBANotes = () => {
     ...(communityNotes || [])
       .filter(cn => cn.material_type === 'pyqs' || (cn.subject && cn.subject.toLowerCase().includes('pyq')))
       .map(cn => ({
+        id: cn.id,
         title: cn.title,
         url: cn.file_url,
         sem: cn.semester?.includes('2nd') ? '2nd' : '1st',
