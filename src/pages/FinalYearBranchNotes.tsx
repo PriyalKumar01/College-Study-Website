@@ -534,28 +534,29 @@ const FinalYearBranchNotes = () => {
                         return (
                           <div
                             key={note.id || idx}
-                            className="border border-border rounded-xl p-3.5 bg-card hover:border-primary/40 transition-all flex flex-col justify-between gap-3"
+                            className="relative border border-border rounded-xl p-3.5 bg-card hover:border-primary/40 transition-all flex flex-col justify-between gap-3"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-start gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 flex items-center justify-center shrink-0">
-                                  <FileText className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="text-xs font-bold text-foreground line-clamp-2 leading-snug">
-                                    {noteTitle}
-                                  </p>
-                                  {note.description && (
-                                    <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
-                                      {note.description}
-                                    </p>
-                                  )}
-                                  <span className="text-[10px] text-muted-foreground/75 font-mono">
-                                    Uploaded: {new Date(note.created_at || Date.now()).toLocaleDateString()}
-                                  </span>
-                                </div>
+                            <RecommendationBadge
+                              note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
+                              isOwner={isOwner}
+                            />
+                            <div className="flex items-start gap-2.5 min-w-0 pr-20 sm:pr-24">
+                              <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 flex items-center justify-center shrink-0">
+                                <FileText className="h-4 w-4" />
                               </div>
-                              <RecommendationBadge noteId={note.id || `${activeSubjectItem.id}-${idx}`} />
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-foreground line-clamp-2 leading-snug">
+                                  {noteTitle}
+                                </p>
+                                {note.description && (
+                                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                                    {note.description}
+                                  </p>
+                                )}
+                                <span className="text-[10px] text-muted-foreground/75 font-mono">
+                                  Uploaded: {new Date(note.created_at || Date.now()).toLocaleDateString()}
+                                </span>
+                              </div>
                             </div>
 
                             {/* View & Download Buttons */}
