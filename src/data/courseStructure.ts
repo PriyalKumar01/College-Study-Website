@@ -658,10 +658,13 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'OE-II', fullName: 'OE-II (Open Elective-II)' },
   ],
   'CSE-AIML-7th Semester': [
-    { name: 'Deep Learning', fullName: 'Deep Learning' },
-    { name: 'Natural Language Processing', fullName: 'Natural Language Processing' },
-    { name: 'Computer Vision', fullName: 'Computer Vision' },
-    { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'SEMINAR', fullName: 'SEMINAR' },
+    { name: 'INDUSTRIAL TRAINING', fullName: 'INDUSTRIAL TRAINING' },
+    { name: 'MINOR PROJECT', fullName: 'MINOR PROJECT' },
+    { name: 'MACHINE LEARNING (PE-IV)', fullName: 'MACHINE LEARNING (PE-IV)' },
+    { name: 'SOFTWARE PROJECT MANAGEMENT (PE-III)', fullName: 'SOFTWARE PROJECT MANAGEMENT (PE-III)' },
+    { name: 'SOFTWARE TESTING (PE-II)', fullName: 'SOFTWARE TESTING (PE-II)' },
+    { name: 'OE-II', fullName: 'OE-II (Open Elective-II)' },
   ],
   'ET-7th Semester': [
     { name: 'Wireless Communication', fullName: 'Wireless Communication' },
