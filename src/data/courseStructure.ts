@@ -637,7 +637,7 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
   ],
 
   // ════════════════════════════════════════════════════════════════
-  // 7th Semester (All 13 Branches with Open Elective-II / OE2)
+  // 7th Semester (All Branches with Open Elective-II / OE2)
   // ════════════════════════════════════════════════════════════════
   'CSE-7th Semester': [
     { name: 'SEMINAR', fullName: 'SEMINAR' },
@@ -649,10 +649,13 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'OE-II', fullName: 'OE-II (Open Elective-II)' },
   ],
   'IT-7th Semester': [
-    { name: 'Cloud Computing', fullName: 'Cloud Computing' },
-    { name: 'Information Security', fullName: 'Information Security' },
-    { name: 'Machine Learning', fullName: 'Machine Learning' },
-    { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'SEMINAR', fullName: 'SEMINAR' },
+    { name: 'INDUSTRIAL TRAINING', fullName: 'INDUSTRIAL TRAINING' },
+    { name: 'MINOR PROJECT', fullName: 'MINOR PROJECT' },
+    { name: 'MACHINE LEARNING (PE-IV)', fullName: 'MACHINE LEARNING (PE-IV)' },
+    { name: 'SOFTWARE PROJECT MANAGEMENT (PE-III)', fullName: 'SOFTWARE PROJECT MANAGEMENT (PE-III)' },
+    { name: 'SOFTWARE TESTING (PE-II)', fullName: 'SOFTWARE TESTING (PE-II)' },
+    { name: 'OE-II', fullName: 'OE-II (Open Elective-II)' },
   ],
   'CSE-AIML-7th Semester': [
     { name: 'Deep Learning', fullName: 'Deep Learning' },
