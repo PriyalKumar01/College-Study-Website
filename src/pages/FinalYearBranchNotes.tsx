@@ -523,8 +523,8 @@ const FinalYearBranchNotes = () => {
                 <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
                   {activeSubjectItem.id === 'pyqs' ? (
                     <SessionPyqAccordion
-                      notes={activeSubjectItem.notes || []}
-                      subjectName={`${branchParam} Final Year PYQs`}
+                      notes={(activeSubjectItem.notes || []).map((n: any) => ({ ...n, url: n.file_url || n.url || '#' }))}
+                      isOwner={isOwner}
                     />
                   ) : activeSubjectItem.notes && activeSubjectItem.notes.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3.5">
