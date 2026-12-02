@@ -395,35 +395,83 @@ function AdminRoleCard({ role, rank, currentUserEmail, onRemove, onRefresh }: Ad
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Editing: {role.user_email}</span>
             </div>
-            <input
-              value={editName}
-              onChange={e => setEditName(e.target.value)}
-              placeholder="Full Name (e.g. Rahul Singh)"
-              className="w-full text-sm px-3 py-1.5 rounded-lg border border-border bg-background text-foreground outline-none focus:border-primary transition-colors"
-            />
-            <div className="flex gap-3 flex-wrap items-center text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input
+                value={editName}
+                onChange={e => setEditName(e.target.value)}
+                placeholder="Full Name (e.g. Rahul Singh)"
+                className="sm:col-span-2 text-sm px-3 py-1.5 rounded-lg border border-border bg-background text-foreground outline-none focus:border-primary transition-colors"
+              />
+              <Select value={editBranch} onValueChange={setEditBranch}>
+                <SelectTrigger className="text-xs h-9 bg-background">
+                  <SelectValue placeholder="Branch (e.g. ME, CSE)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ALL_BRANCHES.map(b => (
+                    <SelectItem key={b.code} value={b.code} className="text-xs">
+                      {b.label}
+                    </SelectItem>
+                  ))}
+                  {editBranch && !ALL_BRANCHES.some(b => b.code === editBranch) && (
+                    <SelectItem value={editBranch} className="text-xs">{editBranch}</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              <Select value={editBatch} onValueChange={setEditBatch}>
+                <SelectTrigger className="text-xs h-9 bg-background">
+                  <SelectValue placeholder="Passout Batch" />
+                </SelectTrigger>
+                <SelectContent>
+                  {BATCH_OPTIONS.map(opt => (
+                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
+                      Batch '{opt.value} ({opt.label})
+                    </SelectItem>
+                  ))}
+                  {editBatch && !BATCH_OPTIONS.some(opt => opt.value === editBatch) && (
+                    <SelectItem value={editBatch} className="text-xs">Batch '{editBatch}</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center text-xs">
+              <input
+                value={editCollege}
+                onChange={e => setEditCollege(e.target.value)}
+                placeholder="College (e.g. HBTU Kanpur)"
+                className="text-xs px-3 py-1.5 rounded-lg border border-border bg-background text-foreground outline-none focus:border-primary transition-colors"
+              />
               <label className="flex items-center gap-2 text-muted-foreground">
                 <span className="font-semibold">From:</span>
                 <input type="date" value={editFromDate} onChange={e => setEditFromDate(e.target.value)}
-                  className="px-2 py-1 rounded border border-border bg-background text-foreground text-xs outline-none" />
+                  className="px-2 py-1 rounded border border-border bg-background text-foreground text-xs outline-none flex-1" />
               </label>
               <label className="flex items-center gap-2 text-muted-foreground">
                 <span className="font-semibold">To:</span>
                 <input type="date" value={editToDate} onChange={e => setEditToDate(e.target.value)}
-                  className="px-2 py-1 rounded border border-border bg-background text-foreground text-xs outline-none" />
+                  className="px-2 py-1 rounded border border-border bg-background text-foreground text-xs outline-none flex-1" />
               </label>
-              <span className="text-[10px] text-muted-foreground italic">Leave 'To' empty if currently active</span>
             </div>
-            <div className="flex gap-2">
-              <button onClick={handleSave} disabled={saving}
-                className="px-4 py-1.5 text-xs font-bold rounded-lg text-white transition-opacity"
-                style={{ background: 'hsl(var(--primary))', opacity: saving ? 0.7 : 1 }}>
-                {saving ? 'Saving…' : 'Save Changes'}
-              </button>
-              <button onClick={() => { setEditing(false); setEditName(displayName); setEditFromDate(displayFrom); setEditToDate(displayTo); }}
-                className="px-4 py-1.5 text-xs font-bold rounded-lg border border-border text-foreground hover:bg-muted transition-colors">
-                Cancel
-              </button>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex gap-2">
+                <button onClick={handleSave} disabled={saving}
+                  className="px-4 py-1.5 text-xs font-bold rounded-lg text-white transition-opacity cursor-pointer"
+                  style={{ background: 'hsl(var(--primary))', opacity: saving ? 0.7 : 1 }}>
+                  {saving ? 'Saving…' : 'Save Changes'}
+                </button>
+                <button onClick={() => {
+                  setEditing(false);
+                  setEditName(displayName);
+                  setEditFromDate(displayFrom);
+                  setEditToDate(displayTo);
+                  setEditBranch(displayBranch);
+                  setEditBatch(displayBatch);
+                  setEditCollege(displayCollege);
+                }}
+                  className="px-4 py-1.5 text-xs font-bold rounded-lg border border-border text-foreground hover:bg-muted transition-colors cursor-pointer">
+                  Cancel
+                </button>
+              </div>
+              <span className="text-[10px] text-muted-foreground italic">Leave 'To' empty if currently active</span>
             </div>
           </div>
         ) : (
