@@ -1214,9 +1214,27 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   </Select>
                 </div>
               )}
+
+              {/* Allow proceeding directly when a subject (and OE subject if OE) is already selected */}
+              {subject && (!isOeSelected || oeSubject) && (
+                <div className="pt-2 flex justify-end">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setActiveStep(7);
+                      scrollToRef(detailsRef);
+                    }}
+                    className="h-9 px-4 text-xs font-bold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm cursor-pointer"
+                  >
+                    <span>Continue to Upload PDF</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
             </div>
         </div>
-      )}      {/* Step 6 / Final Upload Details Section */}
+      )}
+      {/* Step 6 / Final Upload Details Section */}
       {activeStep === 7 && (
         <div className="border border-border/80 rounded-xl p-3.5 sm:p-6 bg-muted/20 space-y-4 sm:space-y-6 text-foreground" ref={detailsRef}>
           <Label className="text-base sm:text-lg font-extrabold flex items-center gap-2.5 sm:gap-3 text-foreground border-b border-border pb-3 sm:pb-4">
