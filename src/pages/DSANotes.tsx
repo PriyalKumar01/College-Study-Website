@@ -1,5 +1,6 @@
 /** Data structures and algorithms comprehensive study notes view */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 // Data structures and algorithms comprehensive notes
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { useAuth } from '@/contexts/AuthContext';
