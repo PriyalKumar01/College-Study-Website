@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
+import { RecommendationBadge } from "@/components/RecommendationBadge";
 import { SubjectShareButton } from "@/components/SubjectShareButton";
 import { useToast } from "@/hooks/use-toast";
 import { shareContent } from "@/utils/shareUtils";
