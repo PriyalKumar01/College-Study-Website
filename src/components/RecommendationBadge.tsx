@@ -66,7 +66,7 @@ export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
   if (!isOwner) {
     if (!recommended) return null;
     return (
-      <div className={`absolute top-3 right-3 z-10 shrink-0 ${className}`}>
+      <div className={`${inline ? 'relative inline-flex items-center shrink-0' : 'absolute top-3 right-3 z-10 shrink-0'} ${className}`}>
         <button
           type="button"
           onClick={handleBadgeClick}
