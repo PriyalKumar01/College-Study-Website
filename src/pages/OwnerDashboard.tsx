@@ -2412,28 +2412,65 @@ const OwnerDashboard = () => {
         console.error(e);
       }
 
-      // 3. Promote user to Admin in admin_roles if email present
+      // 3. Promote user to Admin in admin_roles with exact branch, batch & college from application
       if (app.email) {
         const email = app.email.trim().toLowerCase();
         const fullName = `${app.first_name} ${app.last_name}`.trim();
+        const appBranch = normalizeBranchShortCode(app.branch) || null;
+        const appBatch = normalizeBatchTwoDigit(app.batch_year) || null;
+        const appCollege = (app.college || '').trim() || null;
+
         try {
-          await supabase
+          const basePayload = {
+            user_email: email,
+            user_name: fullName,
+            role: 'admin',
+            created_by: user?.email || 'owner',
+            from_date: new Date().toISOString().split('T')[0],
+          };
+          const { error: insErr } = await (supabase as any)
             .from('admin_roles')
             .insert({
-              user_email: email,
-              user_name: fullName,
-              role: 'admin',
-              created_by: user?.email || 'owner',
-              from_date: new Date().toISOString().split('T')[0],
+              ...basePayload,
+              branch: appBranch,
+              batch: appBatch,
+              college: appCollege,
             });
+          if (insErr) {
+            const msg = (insErr.message || '').toLowerCase();
+            if (msg.includes('column') || msg.includes('schema cache') || msg.includes('branch') || msg.includes('batch') || msg.includes('college')) {
+              await (supabase as any).from('admin_roles').insert(basePayload);
+            }
+          }
         } catch (roleErr: any) {
           console.warn('Admin role promotion notice:', roleErr);
         }
+
+        // Sync applicant's profile & metadata so stale roll-number branch (like OT) is corrected immediately
+        if (appBranch || appBatch || appCollege) {
+          try {
+            const fullYear = appBatch ? (appBatch.length === 2 ? `20${appBatch}` : appBatch) : null;
+            await (supabase as any).rpc('owner_update_profile_academic', {
+              p_email: email,
+              p_branch: appBranch,
+              p_year: fullYear,
+              p_college: appCollege,
+            });
+          } catch {}
+          saveAdminRoleOverride(email, {
+            branch: appBranch || '',
+            batch: appBatch || '',
+            college: appCollege || '',
+          });
+        }
       }
 
+      removeCachedData('contributors_admins');
+      clearCachePrefix('contributors');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('studyhub_admin_applications_updated'));
         window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
+        window.dispatchEvent(new Event('studyhub_contributors_updated'));
       }
 
       toast({
