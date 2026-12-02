@@ -94,7 +94,7 @@ function AdminCard({ admin, index }: { admin: AdminRecord; index: number }) {
 
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
-                  🎓 {admin.college || 'HBTU Kanpur'}{admin.branch ? ` • ${admin.branch}` : ''}
+                  🎓 {admin.college || 'HBTU Kanpur'}{admin.branch ? ` • ${admin.branch}` : ''}{admin.batch ? ` '${String(admin.batch).replace(/^'+/, '').slice(-2)}` : ''}
                 </Badge>
               </div>
             </div>
