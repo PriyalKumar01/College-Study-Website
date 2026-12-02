@@ -120,10 +120,10 @@ const SixthSemesterMENotes = () => {
               {subject.notes.map((note, index) => (
                 <motion.div key={index} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
                   <div className="group relative flex flex-col h-full rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-md transition-all duration-200 p-4 gap-3">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <RecommendationBadge note={note} isOwner={isOwner} />
+                    <div className="flex items-center gap-2 flex-wrap pr-20">
                       <span className="text-[10px] font-semibold tracking-wider uppercase bg-primary/10 text-primary px-2 py-0.5 rounded">PDF</span>
                       {(note as any).isCommunity && <span className="text-[10px] font-semibold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-blue-200 dark:border-emerald-900/50">Community</span>}
-                      {(note as any).recommended && <span className="text-[10px] font-bold tracking-wider uppercase bg-yellow-50 dark:bg-yellow-950/40 text-yellow-600 dark:text-yellow-500 px-2 py-0.5 rounded border border-yellow-200 dark:border-yellow-900/50">⭐ Best</span>}
                     </div>
                     <p className="text-sm font-medium leading-snug flex-1">{note.title}</p>
                     <div className="flex gap-2 mt-1">
