@@ -81,7 +81,7 @@ export const RecommendationBadge: React.FC<RecommendationBadgeProps> = ({
 
   // For Owner: show compact "★ Best" badge + interactive star toggle
   return (
-    <div className={`absolute top-3 right-3 z-20 flex items-center gap-1 shrink-0 ${className}`}>
+    <div className={`${inline ? 'relative inline-flex items-center gap-1 shrink-0' : 'absolute top-3 right-3 z-20 flex items-center gap-1 shrink-0'} ${className}`}>
       {recommended && (
         <span
           title="Marked as Best Note for all students"
