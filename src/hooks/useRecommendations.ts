@@ -5,7 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 const STORAGE_KEY_RECOMMENDED = 'studyhub_recommended_items';
 const STORAGE_KEY_UNRECOMMENDED = 'studyhub_unrecommended_items';
 
-export function getNoteKey(note: { id?: string; url?: string; title?: string }): string {
+export function getNoteKey(note?: { id?: string; url?: string; title?: string } | null): string {
+  if (!note) return '';
   if (note.id && typeof note.id === 'string' && note.id.trim() !== '') {
     return note.id.trim();
   }
