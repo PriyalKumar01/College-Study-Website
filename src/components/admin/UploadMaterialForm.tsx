@@ -570,7 +570,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
         : oeDescription;
 
-      const { error: insertError } = await supabase
+      const { data: insertedNote, error: insertError } = await supabase
         .from('notes')
         .insert({
           title: finalTitle,
@@ -588,7 +588,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           approved: isOwner ? true : false,
           approved_at: isOwner ? new Date().toISOString() : null,
           approved_by: isOwner ? currentUser?.id : null,
-        });
+        })
+        .select('id')
+        .maybeSingle();
 
       if (insertError) {
         await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
