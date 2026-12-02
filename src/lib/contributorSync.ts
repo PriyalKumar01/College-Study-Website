@@ -94,7 +94,7 @@ export async function syncContributorCount({
   try {
     const { data: adminRoles } = await (supabase as any)
       .from('admin_roles')
-      .select('user_name, user_email, role')
+      .select('*')
       .neq('role', 'removed');
 
     if (adminRoles && Array.isArray(adminRoles) && adminRoles.length > 0) {
