@@ -122,11 +122,15 @@ export async function syncContributorCount({
         return false;
       });
 
-      if (matchedAdmin && matchedAdmin.user_name) {
-        const parsed = parseAdminDetails(matchedAdmin.user_name);
-        if (parsed.name) resolvedName = parsed.name;
-        if (parsed.branch && (!cleanBranch || cleanBranch === 'Engineering')) cleanBranch = parsed.branch;
-        if (parsed.batch) cleanBatch = parsed.batch;
+      if (matchedAdmin) {
+        if (matchedAdmin.user_name) {
+          const parsed = parseAdminDetails(matchedAdmin.user_name);
+          if (parsed.name) resolvedName = parsed.name;
+          if (parsed.branch && (!cleanBranch || cleanBranch === 'Engineering')) cleanBranch = parsed.branch;
+          if (parsed.batch) cleanBatch = parsed.batch;
+        }
+        if (matchedAdmin.branch) cleanBranch = matchedAdmin.branch;
+        if (matchedAdmin.batch) cleanBatch = String(matchedAdmin.batch).replace(/^'+/, '').slice(-2);
       }
     }
   } catch (e) {
