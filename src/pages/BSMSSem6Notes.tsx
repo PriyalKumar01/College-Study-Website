@@ -176,8 +176,9 @@ const BSMSSem6Notes = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {subject.notes.map((note, index) => (
               <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1, duration: 0.5 }} whileHover={{ scale: 1.02 }}>
-                <Card className="feature-card h-full border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl transition-all duration-300">
-                  <CardHeader>
+                <Card className="relative feature-card h-full border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <RecommendationBadge note={note} isOwner={isOwner} />
+                  <CardHeader className="pr-20">
                     <div className="flex items-center gap-3 mb-2">
                       <div className={`w-10 h-10 ${subject.color} rounded-full flex items-center justify-center text-white text-lg`}><FileText className="h-5 w-5" /></div>
                       <Badge variant="secondary">PDF</Badge>
