@@ -22,6 +22,7 @@ import {
 import { getSemesterSubjects, SemesterSubjectItem } from "@/data/semesterSubjectsCatalog";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
+import { RecommendationBadge } from "@/components/RecommendationBadge";
 import Footer from "@/components/Footer";
 import { PlaylistModal } from "@/components/PlaylistModal";
 import { motion } from "framer-motion";
