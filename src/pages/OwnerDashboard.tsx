@@ -116,6 +116,66 @@ interface AdminRole {
   college?: string | null;
 }
 
+const ADMIN_OVERRIDES_STORAGE_KEY = 'studyhub_admin_role_overrides';
+
+function getAdminRoleOverrides(): Record<string, { branch?: string; batch?: string; college?: string }> {
+  try {
+    const raw = localStorage.getItem(ADMIN_OVERRIDES_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveAdminRoleOverride(email: string, data: { branch?: string; batch?: string; college?: string }) {
+  try {
+    const key = email.trim().toLowerCase();
+    if (!key) return;
+    const current = getAdminRoleOverrides();
+    current[key] = { ...current[key], ...data };
+    localStorage.setItem(ADMIN_OVERRIDES_STORAGE_KEY, JSON.stringify(current));
+  } catch {}
+}
+
+function normalizeBatchTwoDigit(val?: string | null): string {
+  if (!val) return '';
+  const digits = String(val).replace(/\D/g, '');
+  if (digits.length === 4) return digits.slice(-2);
+  if (digits.length === 2) return digits;
+  return String(val).replace(/^'+/, '').trim();
+}
+
+function normalizeBranchShortCode(branch?: string | null): string {
+  if (!branch) return '';
+  const trimmed = branch.trim();
+  const parenMatch = trimmed.match(/\(([A-Za-z-]+)\)\s*$/);
+  if (parenMatch) return parenMatch[1].toUpperCase();
+  const upper = trimmed.toUpperCase();
+  if (ALL_BRANCHES.some(b => b.code.toUpperCase() === upper)) {
+    return ALL_BRANCHES.find(b => b.code.toUpperCase() === upper)!.code;
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('mechanical')) return 'ME';
+  if (lower.includes('computer science') && (lower.includes('aiml') || lower.includes('ai'))) return 'CSE-AIML';
+  if (lower.includes('computer science')) return 'CSE';
+  if (lower.includes('information technology')) return 'IT';
+  if (lower.includes('electronics')) return 'ET';
+  if (lower.includes('electrical')) return 'EE';
+  if (lower.includes('civil')) return 'CE';
+  if (lower.includes('biochemical')) return 'BE';
+  if (lower.includes('chemical')) return 'CHE';
+  if (lower.includes('leather')) return 'LFT';
+  if (lower.includes('paint')) return 'PT';
+  if (lower.includes('plastic')) return 'PL';
+  if (lower.includes('food')) return 'FT';
+  if (lower.includes('oil')) return 'OT';
+  if (lower.includes('biotech')) return 'BT';
+  if (lower.includes('bs-ms') || lower.includes('bsms')) return 'BS-MS';
+  if (lower.includes('pharma')) return 'B.Pharma';
+  if (lower.includes('mba')) return 'MBA';
+  return trimmed;
+}
+
 interface ContributorRecord {
   id: string;
   name: string;
