@@ -28,6 +28,7 @@ import { clearCachePrefix } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { MilestoneCelebrationModal } from '@/components/MilestoneCelebrationModal';
 import { isLeagueMilestone, getLeagueUpgradeInfo } from '@/lib/contributorBadgeUtils';
+import { useRecommendations } from '@/hooks/useRecommendations';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="h-5 w-5" />,
