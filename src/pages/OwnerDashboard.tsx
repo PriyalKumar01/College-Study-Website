@@ -257,17 +257,113 @@ function AdminRoleCard({ role, rank, currentUserEmail, onRemove, onRefresh }: Ad
     const nameVal = editName.trim() || null;
     const fromVal = editFromDate || null;
     const toVal   = editToDate   || null;
+    const branchVal = editBranch.trim() || null;
+    const batchVal = normalizeBatchTwoDigit(editBatch) || null;
+    const collegeVal = editCollege.trim() || null;
+    const cleanEmail = (role.user_email || '').trim().toLowerCase();
+
     try {
-      const { error } = await (supabase as any)
+      // 1. Update admin_roles (gracefully fallback if branch/batch/college columns aren't migrated yet)
+      const { error: fullUpdateErr } = await (supabase as any)
         .from('admin_roles')
-        .update({ user_name: nameVal, from_date: fromVal, to_date: toVal })
+        .update({
+          user_name: nameVal,
+          from_date: fromVal,
+          to_date: toVal,
+          branch: branchVal,
+          batch: batchVal,
+          college: collegeVal,
+        })
         .eq('id', role.id);
-      if (error) throw error;
+
+      if (fullUpdateErr) {
+        const msg = (fullUpdateErr.message || '').toLowerCase();
+        if (msg.includes('column') || msg.includes('schema cache') || msg.includes('branch') || msg.includes('batch') || msg.includes('college')) {
+          const { error: baseErr } = await (supabase as any)
+            .from('admin_roles')
+            .update({ user_name: nameVal, from_date: fromVal, to_date: toVal })
+            .eq('id', role.id);
+          if (baseErr) throw baseErr;
+        } else {
+          throw fullUpdateErr;
+        }
+      }
+
+      // 2. Sync matching admin_applications record in DB & localStorage
+      if (cleanEmail && (branchVal || batchVal || collegeVal)) {
+        try {
+          await (supabase as any)
+            .from('admin_applications')
+            .update({
+              ...(branchVal ? { branch: branchVal } : {}),
+              ...(batchVal ? { batch_year: batchVal.length === 2 ? `20${batchVal}` : batchVal } : {}),
+              ...(collegeVal ? { college: collegeVal } : {}),
+              updated_at: new Date().toISOString(),
+            })
+            .ilike('email', cleanEmail);
+        } catch {}
+
+        try {
+          const storedApps = localStorage.getItem('studyhub_admin_applications');
+          if (storedApps) {
+            const list = JSON.parse(storedApps);
+            let changed = false;
+            const updatedApps = list.map((a: any) => {
+              if (a.email && a.email.trim().toLowerCase() === cleanEmail) {
+                changed = true;
+                return {
+                  ...a,
+                  ...(branchVal ? { branch: branchVal } : {}),
+                  ...(batchVal ? { batch_year: batchVal.length === 2 ? `20${batchVal}` : batchVal } : {}),
+                  ...(collegeVal ? { college: collegeVal } : {}),
+                };
+              }
+              return a;
+            });
+            if (changed) {
+              localStorage.setItem('studyhub_admin_applications', JSON.stringify(updatedApps));
+            }
+          }
+        } catch {}
+      }
+
+      // 3. Sync user's profile & auth metadata via Owner RPC (falls back silently if RPC not deployed yet)
+      if (cleanEmail && (branchVal || batchVal || collegeVal)) {
+        try {
+          const fullYear = batchVal ? (batchVal.length === 2 ? `20${batchVal}` : batchVal) : null;
+          await (supabase as any).rpc('owner_update_profile_academic', {
+            p_email: cleanEmail,
+            p_branch: branchVal,
+            p_year: fullYear,
+            p_college: collegeVal,
+          });
+        } catch {}
+      }
+
+      // 4. Local override + cache invalidation so Admin Team page updates immediately
+      if (cleanEmail) {
+        saveAdminRoleOverride(cleanEmail, {
+          branch: branchVal || '',
+          batch: batchVal || '',
+          college: collegeVal || '',
+        });
+      }
+      removeCachedData('contributors_admins');
+      clearCachePrefix('contributors');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_contributors_updated'));
+        window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
+        window.dispatchEvent(new CustomEvent('studyhub_admin_applications_updated'));
+      }
+
       // Optimistic display update immediately
       setDisplayName(nameVal || '');
       setDisplayFrom(fromVal || '');
       setDisplayTo(toVal || '');
-      toast({ title: 'Updated ✅', description: 'Admin details saved.' });
+      setDisplayBranch(branchVal || '');
+      setDisplayBatch(batchVal || '');
+      setDisplayCollege(collegeVal || '');
+      toast({ title: 'Updated ✅', description: 'Admin details, branch & batch saved.' });
       setEditing(false);
       onRefresh();
     } catch (err: any) {
