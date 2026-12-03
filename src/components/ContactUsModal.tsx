@@ -305,3 +305,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                 )}
               </button>
             </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ContactUsModal;
