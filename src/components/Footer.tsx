@@ -5,6 +5,9 @@ import { Mail, Heart, ExternalLink } from 'lucide-react';
 const NOTES_LINKS = [
   { label: 'All Courses', to: '/notes' },
   { label: 'B.Tech Notes', to: '/btech-notes' },
+  { label: 'BBA Notes', to: '/bba-notes' },
+  { label: 'MBA Notes', to: '/mba-notes' },
+  { label: 'BS-MS Notes', to: '/bsms-notes' },
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
