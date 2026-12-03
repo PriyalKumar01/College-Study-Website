@@ -45,3 +45,7 @@ export async function submitContactRequest(payload: {
   reason: string;
   userId?: string;
 }): Promise<{ success: boolean; request?: ContactRequest; error?: string }> {
+  const createdAt = new Date().toISOString();
+  const dataPayload: Omit<ContactRequest, 'id'> = {
+    name: payload.name.trim(),
+    email: payload.email.trim().toLowerCase(),
