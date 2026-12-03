@@ -72,3 +72,7 @@ const QwikSaveBanner = () => {
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 text-sky-300 font-bold text-[10px] uppercase tracking-wider shrink-0">
                   <Sparkles className="h-2.5 w-2.5" /> New Website
+                </span>
+                <p className="truncate text-[11px] sm:text-xs text-slate-100 font-medium">
+                  Introducing <strong className="text-sky-300 font-bold">Qwik Save</strong> — Save AI chats to PDF, download Reels/YT/FB videos, private Chat QR & PDF/PPT tools.
+                </p>
