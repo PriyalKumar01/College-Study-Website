@@ -141,3 +141,7 @@ export async function markContactRequestResolved(
 ): Promise<{ success: boolean }> {
   const resolvedAt = new Date().toISOString();
   const updatedBody = JSON.stringify({
+    ...req,
+    status: 'resolved',
+    resolvedAt,
+  });
