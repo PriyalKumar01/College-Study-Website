@@ -488,6 +488,8 @@ const Index = () => {
 
       {/* Stats Section Removed (Moved inside StudentSuccessStories) */}
 
+      {/* Qwik Save Partner Spotlight Card */}
+      <section className="pt-4 pb-8">
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
