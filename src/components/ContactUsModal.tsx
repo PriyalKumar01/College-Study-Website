@@ -93,3 +93,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
       });
 
       if (res.success) {
+        setSubmitted(true);
+        toast({
+          title: 'Contact Request Sent',
+          description: 'The site owner will review your request and reach out via WhatsApp or Email.',
