@@ -331,7 +331,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 </button>
               )}
             </div>
-                {userEmail || user?.email || 'Logged in student'}
+
+            {userIssues.length === 0 ? (
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 italic py-1">
+                You haven&apos;t reported any issues yet. If you notice any bug or missing paper, report it above.
               </p>
             </div>
           </div>
