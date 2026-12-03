@@ -5099,6 +5099,10 @@ const OwnerDashboard = () => {
                                 loadContactRequests();
                               }}
                               className="text-xs font-bold h-8 px-3 rounded-md gap-1.5"
+                            >
+                              <CheckCircle className="h-3.5 w-3.5" />
+                              Mark Resolved
+                            </Button>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
