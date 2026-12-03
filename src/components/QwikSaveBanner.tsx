@@ -155,3 +155,7 @@ const QwikSaveBanner = () => {
                       href="https://qwiksave.vercel.app/"
                       target="_blank"
                       rel="noopener noreferrer"
+                      className="text-sky-300 hover:text-white font-semibold underline"
+                    >
+                      qwiksave.vercel.app ↗
+                    </a>
