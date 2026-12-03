@@ -99,6 +99,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const dbAvatar = (data?.avatar_url || '').trim();
       const resolved = dbAvatar || localAvatar || metaAvatar || '';
       setAvatarUrl(resolved);
+      if (resolved) {
+        try {
+          sessionStorage.setItem(`cached_avatar_${userObj.id}`, resolved);
+          localStorage.setItem(`csh_avatar_${userObj.id}`, resolved);
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
