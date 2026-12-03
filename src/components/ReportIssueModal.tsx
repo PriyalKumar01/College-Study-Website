@@ -148,7 +148,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
       if (res.success) {
         toast({
-          title: 'Issue Submitted! 🚀',
+          title: 'Issue Submitted!',
           description: 'Our support team has logged your issue. Track updates below.',
         });
         setSubject('');
