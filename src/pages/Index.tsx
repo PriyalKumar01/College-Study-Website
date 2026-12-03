@@ -502,6 +502,12 @@ const Index = () => {
               </div>
               <div className="space-y-1.5 min-w-0">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-[10px] font-bold uppercase tracking-wider">
+                  Featured Partner Tool • Save in One Click
+                </span>
+                <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Partnered with Qwik Save — All-in-One Student Utility
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
