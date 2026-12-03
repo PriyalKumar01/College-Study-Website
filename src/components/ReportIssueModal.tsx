@@ -183,11 +183,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                {userName}
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30">
-                  Verified
-                </span>
+                Report an Issue / Support Ticket
+              </h2>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                Report a bug, broken link, or missing notes — status updates in real time
               </p>
+            </div>
+          </div>
+          <button
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
