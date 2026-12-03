@@ -68,12 +68,13 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
     if (!isOpen || !user) return;
     const meta = user.user_metadata || {};
     const fullName = [meta.first_name, meta.last_name].filter(Boolean).join(' ');
-      setUserName(fullName || user.email?.split('@')[0] || 'Student');
-      setUserEmail(user.email || '');
-      if (meta.college) setStudentCollege(meta.college);
-      if (meta.branch) setStudentBranch(meta.branch);
-      if (meta.year || meta.grad_year) setStudentYear(String(meta.year || meta.grad_year));
+    setUserName(fullName || user.email?.split('@')[0] || '');
+    if (meta.college) setStudentCollege(meta.college);
+    if (meta.branch) setStudentBranch(meta.branch);
+    if (meta.year || meta.grad_year) setStudentYear(String(meta.year || meta.grad_year));
 
+    let active = true;
+    supabase
       // Fetch profile to get real verified branch, college, year
       supabase
         .from('profiles')
