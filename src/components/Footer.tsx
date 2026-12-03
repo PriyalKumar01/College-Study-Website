@@ -74,8 +74,9 @@ const Footer = () => {
             </p>
             <div className="text-[11px] flex items-center gap-1.5 text-slate-500 font-medium">
               Made with <Heart className="h-3 w-3 text-rose-500 fill-rose-500" /> for the student community.
-              Made with <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" /> for the student community.
             </div>
+          </div>
+
           </div>
 
           {/* Quick Links Column */}
