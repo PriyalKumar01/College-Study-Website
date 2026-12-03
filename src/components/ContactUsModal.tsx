@@ -165,3 +165,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
               <button
                 type="button"
                 onClick={() => {
+                  onClose();
+                  navigate('/?auth_modal=signin');
+                }}
+                className="px-4 py-2 text-xs font-bold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+              >
+                Login / Sign Up
+              </button>
+            </div>
