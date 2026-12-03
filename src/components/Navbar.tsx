@@ -41,10 +41,6 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
   const isPending = !!user && approvalStatus === 'pending';
   // Mobile Drawer Navigation Items
   const authenticatedMobileItems = [
-    { href: '/dashboard', label: 'Explore Dashboard', icon: LayoutDashboard },
-    { href: '/notes', label: 'Curated Notes', icon: BookOpen },
-    { href: '/coding-space', label: 'Coding Calendar', icon: Code },
-    { href: '/useful-websites', label: 'Useful Websites', icon: Globe },
     { href: '/gate-study', label: 'Gate Study', icon: Trophy },
     { href: '/useful-websites', label: 'Useful Websites', icon: Globe },
     { href: '/cgpa-calculator', label: 'CGPA Calculator', icon: Calculator },
