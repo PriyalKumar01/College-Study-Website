@@ -44,7 +44,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-slate-950 border-t border-slate-900 py-16 text-slate-400 mt-auto w-full font-sans antialiased">
+    <footer className="bg-slate-950 border-t border-slate-900 py-10 sm:py-12 text-slate-400 mt-auto w-full font-sans antialiased">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-12">
           {/* Brand & Description */}
