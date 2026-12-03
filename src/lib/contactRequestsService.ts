@@ -109,3 +109,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
         try {
           const parsed = JSON.parse(row.body);
           const isResolved = row.title.includes(':RESOLVED') || parsed.status === 'resolved';
+          remote.push({
+            id: row.id,
+            name: parsed.name || row.sent_by || 'Student',
+            email: row.sent_by_email || parsed.email || '',
