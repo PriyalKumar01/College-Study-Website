@@ -114,7 +114,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
+    if (!user || !verifiedEmail) {
       toast({
         title: 'Authentication Required',
         description: 'You must be logged in with a verified student account to report an issue.',
