@@ -25,3 +25,7 @@ function getLocalRequests(): ContactRequest[] {
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
+  }
+}
+
+function saveLocalRequest(req: ContactRequest) {
