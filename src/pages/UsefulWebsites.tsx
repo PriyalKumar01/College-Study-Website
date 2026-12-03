@@ -302,7 +302,10 @@ export const UsefulWebsites: React.FC = () => {
                         <img
                           src={portal.logoUrl}
                           alt={portal.name}
-                      <Icon className="h-4 w-4" />
+                          className="h-7 w-auto object-contain"
+                        />
+                      </div>
+                    ) : (
                     </div>
                     <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-none sm:rounded-[2px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/25">
                       {portal.badge}
