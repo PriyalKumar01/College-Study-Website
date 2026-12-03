@@ -110,8 +110,9 @@ const Footer = () => {
                   className="text-left text-slate-300/90 hover:text-white transition-colors truncate cursor-pointer"
                 >
                   {item.label}
-          <div>
-            <h3 className="font-extrabold text-white mb-6 uppercase tracking-widest text-xs text-sky-400">Premium Packs</h3>
+                </button>
+              ))}
+            </div>
             <div className="space-y-3 text-sm">
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
                 <span>Career Pages Directory</span>
