@@ -11,6 +11,7 @@ import {
   Rocket, BrainCircuit, PieChart, LibraryBig
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import AnimatedCounter from '@/components/AnimatedCounter';
 import AuthModal from '@/components/AuthModal';
 import { InfiniteMovingCards } from '@/components/ui/infinite-moving-cards';
