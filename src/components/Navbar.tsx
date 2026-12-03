@@ -269,21 +269,6 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
                       <div>
                         <InstallPWAButton variant="drawer-full" />
                       </div>
-                      {/* User Info Mobile */}
-                      {user && (
-                        <Link to="/profile" onClick={() => setIsOpen(false)}>
-                          <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors cursor-pointer border border-border/50">
-                            <Avatar className="h-9 w-9 border border-indigo-200 dark:border-indigo-800">
-                              <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} />
-                              <AvatarFallback>{user.user_metadata?.first_name?.[0] || 'U'}</AvatarFallback>
-                            </Avatar>
-                            <div className="overflow-hidden">
-                              <p className="font-bold text-sm truncate">{firstName}</p>
-                              <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                            </div>
-                          </div>
-                        </Link>
-                      )}
                       <div className="flex flex-col space-y-1">
                         {mobileNavItems.map((item) => (
                           <Link
