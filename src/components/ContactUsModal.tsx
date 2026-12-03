@@ -249,3 +249,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                     className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                    <Building2 className="h-3 w-3 text-slate-400" />
+                    <span>College Name</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. HBTU Kanpur"
