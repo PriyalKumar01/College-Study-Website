@@ -149,3 +149,7 @@ export async function markContactRequestResolved(
   try {
     if (!requestId.startsWith('contact-')) {
       const { error } = await (supabase as any)
+        .from('notifications')
+        .update({
+          title: `[CONTACT_REQUEST:RESOLVED] ${req.name} | ${req.whatsapp}`,
+          body: updatedBody,
