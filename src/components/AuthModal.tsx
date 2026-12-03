@@ -79,6 +79,7 @@ const getPasswordErrors = (pwd: string) => {
 const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [step, setStep] = useState<'form' | 'otp' | 'reset-password' | 'signup-complete'>('form');
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -129,6 +130,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
     setOtherYear('');
     setOtp('');
     setStep('form');
+    setShowEmailForm(false);
     setAcceptedTerms(false);
     setTouched({});
     setResendTimer(0);
@@ -1013,10 +1015,9 @@ Simply click one of the buttons below to log in or sign up immediately.`,
   );
 
   const renderSignupStart = () => (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 space-y-4">
-      <div className="text-center mb-4">
-        <h2 className="text-xl font-bold dark:text-white">Create Account</h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400">Step 1: Verify Email</p>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-5 sm:p-6 space-y-4">
+      <div className="text-center">
+        <h2 className="text-xl font-bold text-gray-900 dark:text-white">Create Account</h2>
       </div>
 
       <div className="space-y-4">
