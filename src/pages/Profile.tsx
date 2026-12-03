@@ -401,6 +401,7 @@ export default function Profile() {
         localStorage.setItem(`profile_completed_${user.id}`, 'true');
         localStorage.setItem('csh_profile_complete', 'true');
         if (finalAvatarUrl) {
+          localStorage.setItem(`csh_avatar_${user.id}`, finalAvatarUrl);
       } catch {
         // Ignore storage write error
       }
