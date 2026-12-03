@@ -64,3 +64,7 @@ const QwikSaveBanner = () => {
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.4, ease: 'easeInOut' }}
+          className="overflow-hidden bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 text-white border-b border-sky-800/60"
+        >
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5">
