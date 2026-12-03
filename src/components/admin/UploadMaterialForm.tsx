@@ -723,26 +723,21 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   }, [selectedCategory, year, categoryYears, isFirstYear, branchType, semester, branch, subject, isOeSelected, oeSubject, activeStep]);
 
   return (
-    <div className="border border-border bg-card shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+    <div className="border border-border bg-card shadow-sm rounded-lg p-3 sm:p-5 md:p-6 space-y-4">
       {/* Form Envelope Header */}
-      <div className="border-b border-border pb-3 sm:pb-4 mb-1 sm:mb-2 flex items-center justify-between flex-wrap gap-2 sm:gap-3">
-        <div>
-          <h2 className="text-base sm:text-xl font-extrabold text-foreground flex items-center gap-2">
-            <Upload className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
-            Upload Study Material
-          </h2>
-          <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
-            Follow the steps below to upload study notes, PYQs, or assignments.
-          </p>
-        </div>
-        <Badge variant="outline" className="border-primary/40 text-primary font-bold text-[10px] sm:text-[11px] px-2.5 py-0.5 sm:px-3 sm:py-1">
+      <div className="border-b border-border pb-3 flex items-center justify-between flex-wrap gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-foreground flex items-center gap-2">
+          <Upload className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
+          Upload Study Material
+        </h2>
+        <Badge variant="outline" className="border-primary/40 text-primary font-bold text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md">
           STEP-BY-STEP UPLOADER
         </Badge>
       </div>
 
       {/* Interactive Selection Path Trail */}
       {pathSteps.length > 0 && (
-        <div className="bg-slate-900 text-slate-100 dark:bg-slate-950 p-2.5 sm:p-3 rounded-xl border border-slate-800 shadow-md flex items-center gap-1.5 sm:gap-2 flex-wrap text-xs">
+        <div className="bg-slate-900 text-slate-100 dark:bg-slate-950 p-2 sm:p-2.5 rounded-lg border border-slate-800 shadow-sm flex items-center gap-1.5 flex-wrap text-xs">
           <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1 shrink-0">
             <BookOpen className="h-3.5 w-3.5 text-blue-400" />
             Path:
@@ -755,7 +750,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 <button
                   type="button"
                   onClick={() => setActiveStep(item.step)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
                     isCurrent
                       ? 'bg-blue-600 text-white shadow-xs ring-1 ring-blue-400/50 font-bold'
                       : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white'
@@ -773,26 +768,26 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
       {/* Step 1: Category */}
       {activeStep === 1 && (
-        <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
+        <div className="border border-border/80 rounded-lg p-3 sm:p-4 bg-card space-y-3 shadow-xs">
           <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-            <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">1</span>
+            <span className="w-6 h-6 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-md flex items-center justify-center text-[11px] font-bold shadow-xs shrink-0">1</span>
             Select Category / Degree Program
           </Label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
             {CATEGORIES.map(cat => {
               const isSelected = category === cat.id;
               return (
                 <div
                   key={cat.id}
                   onClick={() => handleCategoryChange(cat.id)}
-                  className={`group cursor-pointer rounded-xl border p-3.5 sm:p-4 transition-all duration-200 flex items-center gap-3 ${
+                  className={`group cursor-pointer rounded-lg border px-2.5 py-2.5 sm:px-3.5 sm:py-3 transition-all duration-150 flex items-center gap-2 sm:gap-2.5 ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900 shadow-md ring-1 ring-slate-900/10'
-                      : 'border-border bg-card hover:border-slate-500/50 hover:bg-muted/40 shadow-xs'
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900 shadow-sm'
+                      : 'border-border bg-card hover:border-slate-500/50 hover:bg-muted/40'
                   }`}
                 >
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
                         ? 'bg-white/20 text-white dark:bg-slate-900/10 dark:text-slate-900'
                         : 'bg-muted text-foreground group-hover:bg-slate-800 group-hover:text-white dark:group-hover:bg-slate-200 dark:group-hover:text-slate-900'
