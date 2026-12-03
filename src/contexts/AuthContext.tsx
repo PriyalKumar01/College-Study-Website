@@ -79,6 +79,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       localAvatar = (
         sessionStorage.getItem(`cached_avatar_${userObj.id}`) ||
         localStorage.getItem(`csh_avatar_${userObj.id}`) ||
+        ''
+      ).trim();
+    } catch {}
+
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
