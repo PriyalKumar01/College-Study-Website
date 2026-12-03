@@ -27,6 +27,10 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
 
   const verifiedEmail = (user?.email || '').trim().toLowerCase();
 
+  useEffect(() => {
+    if (!isOpen || !user) return;
+    const meta = user.user_metadata || {};
+    setFirstName(meta.first_name || '');
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
