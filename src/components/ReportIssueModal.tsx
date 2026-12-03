@@ -396,6 +396,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
           </button>
           <Button
             type="submit"
+            form="report-issue-form"
             disabled={isSubmitting}
             className="w-full h-10 rounded-xl bg-slate-900 hover:bg-black text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 font-bold text-xs gap-1.5 shadow-md shadow-emerald-900/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
           >
