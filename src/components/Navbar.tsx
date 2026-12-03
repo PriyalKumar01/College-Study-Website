@@ -31,7 +31,7 @@ interface NavbarProps {
 }
 const Navbar = ({ onOpenAuth }: NavbarProps) => {
   const { theme, toggleTheme } = useTheme();
-  const { user, signOut, isAdmin, isOwner, approvalStatus } = useAuth();
+  const { user, signOut, isAdmin, isOwner, approvalStatus, avatarUrl: ctxAvatarUrl } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
