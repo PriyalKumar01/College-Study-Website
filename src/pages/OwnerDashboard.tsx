@@ -3437,6 +3437,10 @@ const OwnerDashboard = () => {
                 </Badge>
               )}
             </div>
+            <div>
+              <p className="text-2xl font-bold tracking-tight text-foreground">{contactRequests.length}</p>
+              <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold mt-0.5">Contact Requests</p>
+            </div>
           </div>
         </div>
 
