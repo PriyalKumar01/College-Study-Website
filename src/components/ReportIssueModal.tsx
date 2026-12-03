@@ -378,7 +378,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                         </span>
                       </div>
                     </div>
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
           {(studentBranch || studentYear) && (
             <div className="text-right shrink-0 hidden sm:block">
