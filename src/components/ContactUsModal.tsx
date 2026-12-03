@@ -21,3 +21,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
   const [whatsapp, setWhatsapp] = useState('');
   const [branch, setBranch] = useState('');
   const [college, setCollege] = useState('');
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const verifiedEmail = (user?.email || '').trim().toLowerCase();
+
+  useEffect(() => {
+    if (!isOpen || !user) return;
