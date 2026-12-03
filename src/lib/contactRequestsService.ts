@@ -73,3 +73,7 @@ export async function submitContactRequest(payload: {
 
     if (error) throw error;
 
+    const fullReq: ContactRequest = {
+      ...dataPayload,
+      id: data?.id || `contact-${Date.now()}`,
+      createdAt: data?.created_at || createdAt,
