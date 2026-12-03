@@ -193,3 +193,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Full Name <span className="text-red-500">*</span>
                   </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                  />
