@@ -18,6 +18,8 @@ export interface UsefulWebsite {
 export const USEFUL_WEBSITES: UsefulWebsite[] = [
   {
     name: "Qwik Save — Save in One Click",
+    url: "https://qwiksave.vercel.app/",
+    category: "Partner Tool",
   {
     name: "Student Login (HBTU ERP)",
     url: "https://erp.hbtu.ac.in/NewIndex.html",
