@@ -351,6 +351,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-slate-900 dark:text-white truncate">
+                          {issue.subject}
+                        </span>
+                        {isFixed ? (
+                          <Badge className="bg-emerald-600 text-white rounded text-[10px] px-2 py-0.5 flex items-center gap-1 shrink-0">
             </div>
           </div>
           {(studentBranch || studentYear) && (
