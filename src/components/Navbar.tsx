@@ -236,14 +236,32 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
                     </button>
                   </SheetTrigger>
                   <SheetContent side="right" className="w-[85%] sm:w-[350px] p-0 flex flex-col h-full bg-card text-foreground z-[200]">
-                    <SheetHeader className="p-4 sm:p-5 border-b border-border shrink-0">
-                      <SheetTitle className="text-left flex items-center gap-2">
-                        <img
-                          src="/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png"
-                          alt="Logo"
-                          className="h-6 w-auto"
-                        />
-                      </SheetTitle>
+                    <SheetHeader className="px-4 py-3.5 pr-11 border-b border-border shrink-0">
+                      <div className="flex items-center justify-between gap-2.5">
+                        <SheetTitle className="text-left flex items-center gap-2 shrink-0">
+                          <img
+                            src="/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png"
+                            alt="Logo"
+                            className="h-6 w-auto"
+                          />
+                        </SheetTitle>
+                        {user && (
+                          <Link
+                            to="/profile"
+                            onClick={() => setIsOpen(false)}
+                            className="flex items-center gap-2 min-w-0 max-w-[195px] px-2 py-1 rounded-md bg-muted/60 hover:bg-muted transition-colors border border-border/60"
+                          >
+                            <Avatar className="h-7 w-7 shrink-0 border border-indigo-200 dark:border-indigo-800">
+                              <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} />
+                              <AvatarFallback className="text-[11px] font-bold">{user.user_metadata?.first_name?.[0] || 'U'}</AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 leading-tight text-left">
+                              <p className="font-semibold text-xs truncate">{firstName}</p>
+                              <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
+                            </div>
+                          </Link>
+                        )}
+                      </div>
                     </SheetHeader>
                     {/* Drawer Scrollable Body */}
                     <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
