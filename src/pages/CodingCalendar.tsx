@@ -34,22 +34,26 @@ const saveCodingAccessRecord = async (
   status: 'completed' | 'pending',
   paymentId: string
 ) => {
+  const cleanEmail = email.toLowerCase().trim();
   try {
-    const { data: existing, error: selectErr } = await (supabase as any)
+    const { data: existingRows, error: selectErr } = await (supabase as any)
       .from('premium_purchases')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('plan', 'coding_calendar')
-      .maybeSingle();
+      .select('id, payment_status')
+      .or(`user_id.eq.${userId},user_email.ilike.${cleanEmail}`)
+      .in('plan', ['coding_calendar', 'coding_space'])
+      .order('purchased_at', { ascending: false })
+      .limit(1);
 
     if (selectErr) {
       console.warn('Error checking existing purchase:', selectErr);
     }
 
+    const existing = existingRows?.[0];
     if (existing?.id) {
       const { error: updateErr } = await (supabase as any)
         .from('premium_purchases')
         .update({
+          user_id: userId,
           payment_status: status,
           razorpay_payment_id: paymentId,
           user_email: email,
