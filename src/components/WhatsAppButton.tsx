@@ -28,6 +28,9 @@ const WhatsAppButton = () => {
             `}
           >
             Contact Us
+          </div>
+
+          {/* Crisp Android-style Green Floating Phone Call Button */}
           Contact Us
         </div>
         
