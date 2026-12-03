@@ -4956,6 +4956,10 @@ const OwnerDashboard = () => {
               <div>
                 <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
                   <PhoneCall className="h-5 w-5 text-emerald-600" />
+                  Student Contact &amp; Callback Requests
+                </h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                  Review support requests from students and connect directly via WhatsApp or Email when genuine.
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
