@@ -292,10 +292,10 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
                 </label>
                 <input
                   type="email"
-                  placeholder="student@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg sm:rounded-[3px] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                  value={verifiedEmail || email}
+                  readOnly
+                  disabled
+                  className="w-full px-3 py-2 text-xs font-mono bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg sm:rounded-[3px] text-slate-600 dark:text-slate-300 cursor-not-allowed select-all"
                 />
               </div>
             </div>
