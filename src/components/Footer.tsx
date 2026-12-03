@@ -113,8 +113,9 @@ const Footer = () => {
                 </button>
               ))}
             </div>
-            <div className="space-y-3 text-sm">
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
+          </div>
+
+          {/* Tools & Portals Links */}
                 <span>Career Pages Directory</span>
               </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
