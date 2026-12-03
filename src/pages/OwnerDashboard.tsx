@@ -4964,6 +4964,10 @@ const OwnerDashboard = () => {
               </div>
               <Button
                 variant="outline"
+                size="sm"
+                onClick={loadContactRequests}
+                disabled={isLoadingContacts}
+                className="gap-1.5 text-xs font-semibold rounded-md self-start sm:self-auto"
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
