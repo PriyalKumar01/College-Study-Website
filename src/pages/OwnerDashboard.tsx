@@ -35,6 +35,7 @@ import SubmitScholarshipForm from '@/components/admin/SubmitScholarshipForm';
 import { clearCachePrefix, removeCachedData } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { fetchAllReportedIssues, markIssueAsFixed, deleteReportedIssue, ReportedIssue } from '@/lib/reportedIssuesService';
+import { fetchAllContactRequests, markContactRequestResolved, deleteContactRequest, ContactRequest } from '@/lib/contactRequestsService';
 import CloudflareSyncModal from '@/components/admin/CloudflareSyncModal';
 import { getPendingR2SyncNotes } from '@/lib/r2Sync';
 
