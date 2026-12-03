@@ -262,7 +262,7 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
                             className="flex items-center gap-2 min-w-0 max-w-[195px] px-2 py-1 rounded-md bg-muted/60 hover:bg-muted transition-colors border border-border/60"
                           >
                             <Avatar className="h-7 w-7 shrink-0 border border-indigo-200 dark:border-indigo-800">
-                              <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} />
+                              <AvatarImage src={resolvedAvatar} referrerPolicy="no-referrer" className="object-cover" />
                               <AvatarFallback className="text-[11px] font-bold">{user.user_metadata?.first_name?.[0] || 'U'}</AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 leading-tight text-left">
@@ -353,6 +353,7 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
           </div>
         </div>
       </nav>
+      </header>
       {/* Global Report Issue Modal */}
       <ReportIssueModal
         isOpen={reportIssueOpen}
