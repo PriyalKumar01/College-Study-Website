@@ -177,3 +177,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         ) : submitted ? (
           <div className="p-6 py-12 text-center space-y-3 flex-1 overflow-y-auto">
             <div className="w-12 h-12 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-md flex items-center justify-center mx-auto">
+              <CheckCircle2 className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Request Received!</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
