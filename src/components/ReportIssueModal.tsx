@@ -177,10 +177,9 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
         {/* Pinned Header matching AdminApplicationModal */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0">
-        {/* Student Identity verification banner (Email is fixed & unchangeable) */}
-        <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0">
+              <AlertCircle className="h-4 w-4" />
               <UserCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
