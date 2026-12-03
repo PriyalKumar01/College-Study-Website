@@ -4477,41 +4477,43 @@ const OwnerDashboard = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className={`p-4 border-t space-y-3 ${
-                      isDark ? 'bg-slate-950/40 border-slate-800/60' : 'bg-slate-50/50 border-slate-200'
+                    <div className={`p-3 border-t space-y-2 ${
+                      isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
                     }`}>
-                      <div className="flex gap-2">
+                      <div className="grid grid-cols-3 gap-1.5">
                         <Button
                           variant="ghost"
                           size="sm"
-                          className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
                             isDark 
-                              ? 'text-slate-300 hover:text-white hover:bg-slate-800/50 border-slate-800' 
-                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200'
+                              ? 'text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800' 
+                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200 bg-white'
                           }`}
                           onClick={() => window.open(material.file_url, '_blank')}
                         >
-                          <Eye className="h-3.5 w-3.5" /> Preview
+                          <Eye className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">Preview</span>
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
                             isDark 
                               ? 'text-blue-300 hover:text-white hover:bg-blue-900/40 border-slate-800' 
-                              : 'text-blue-700 hover:text-blue-900 hover:bg-blue-50 border-slate-200'
+                              : 'text-blue-700 hover:text-blue-900 hover:bg-blue-50 border-slate-200 bg-white'
                           }`}
                           onClick={() => handleOpenEditMaterial(material)}
                         >
-                          <Pencil className="h-3.5 w-3.5" /> Edit
+                          <Pencil className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">Edit</span>
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
                             isDark 
-                              ? 'text-slate-300 hover:text-white hover:bg-slate-800/50 border-slate-800' 
-                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200'
+                              ? 'text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800' 
+                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200 bg-white'
                           }`}
                           onClick={() => handleDownload(material.file_url)}
                         >
