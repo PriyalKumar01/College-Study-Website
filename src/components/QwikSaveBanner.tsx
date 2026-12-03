@@ -68,3 +68,7 @@ const QwikSaveBanner = () => {
           className="overflow-hidden bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 text-white border-b border-sky-800/60"
         >
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 text-sky-300 font-bold text-[10px] uppercase tracking-wider shrink-0">
+                  <Sparkles className="h-2.5 w-2.5" /> New Website
