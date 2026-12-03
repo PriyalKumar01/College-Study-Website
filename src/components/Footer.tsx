@@ -154,10 +154,12 @@ const Footer = () => {
               >
                 About College Study
               </button>
-                </div>
-              </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/about")}>
-                <HelpCircle className="h-4 w-4 text-slate-400" />
+              <a
+                href="https://qwiksave.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-semibold transition-colors"
+              >
                 <span>About College Study Platform</span>
               </div>
             </div>
