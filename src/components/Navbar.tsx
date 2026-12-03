@@ -67,7 +67,7 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
     <>
       <header className="sticky top-0 inset-x-0 z-[120] w-full shrink-0">
         <QwikSaveBanner />
-      <nav className="bg-white/85 dark:bg-slate-950/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/70 dark:supports-[backdrop-filter]:bg-slate-950/70 border-b border-gray-200 dark:border-slate-800 shadow-xs sticky top-0 inset-x-0 z-40 w-full shrink-0 transition-all duration-300">
+        <nav className="bg-white dark:bg-slate-950 border-b border-gray-200 dark:border-slate-800 shadow-xs w-full transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             
