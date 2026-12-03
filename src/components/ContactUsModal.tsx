@@ -269,3 +269,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                   <MessageSquare className="h-3 w-3 text-slate-400" />
                   <span>Reason / Issue for Contact <span className="text-red-500">*</span></span>
+                </label>
+                <textarea
+                  required
+                  rows={4}
