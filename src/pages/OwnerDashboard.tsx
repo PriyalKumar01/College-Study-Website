@@ -5123,6 +5123,10 @@ const OwnerDashboard = () => {
                   );
                 })}
               </div>
+            )}
+          </TabsContent>
+
+          {/* ========================================================
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
@@ -5214,9 +5218,10 @@ const OwnerDashboard = () => {
                   const isRejected = app.status === 'rejected';
                   const isProcessing = processingAppId === app.id;
                   const cleanPhone = (app.phone || '').replace(/\D/g, '');
-                  const waUrl = cleanPhone
-                    ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(
-                        `Hi ${app.first_name}, I saw your Admin Application for StudyHub Nexus. Let's discuss!`
+                  const waDigits = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                  const waUrl = waDigits
+                    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                        `Hii ${app.first_name || fullName}, We received your Application request for Website Admin. Are you really want to contribute your notes or available notes for helping others?`
                       )}`
                     : null;
 
