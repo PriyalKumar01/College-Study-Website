@@ -40,6 +40,9 @@ const WhatsAppButton = () => {
               relative overflow-hidden cursor-pointer border-2 border-white/85 dark:border-emerald-300/30
             "
             aria-label="Contact Us Support Request"
+          >
+            {/* Official Material/Android crisp filled handset SVG */}
+            <svg
           Contact Us
         </div>
         
