@@ -168,9 +168,9 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-w-lg p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] overflow-y-auto">
-        <DialogHeader className="border-b border-border/60 pb-3 text-left">
-          <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+      <DialogContent
+        hideDefaultClose
+        className="max-w-2xl w-[95vw] p-0 gap-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg sm:rounded-[6px] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]"
             <AlertCircle className="w-5 h-5 text-amber-500" />
             Report an Issue / Support Ticket
           </DialogTitle>
