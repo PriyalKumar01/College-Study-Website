@@ -239,6 +239,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                   <GraduationCap className="h-3 w-3 text-slate-400" />
                   <span>Branch</span>
+                </label>
+                <Input
+                  type="text"
+                  value={studentBranch}
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
