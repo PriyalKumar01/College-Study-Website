@@ -3523,18 +3523,18 @@ const OwnerDashboard = () => {
                           <div className="grid grid-cols-2 gap-1.5">
                             <Button
                               size="sm"
-                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 rounded-md w-full"
                               onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
                             >
-                              <CheckCircle className="h-3.5 w-3.5 mr-1" /> Approve
+                              <CheckCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Approve
                             </Button>
                             <Button
                               variant="destructive"
                               size="sm"
-                              className="flex-1 font-bold text-xs h-8"
+                              className="font-bold text-xs h-8 rounded-md w-full"
                               onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'rejected'); }}
                             >
-                              <XCircle className="h-3.5 w-3.5 mr-1" /> Reject
+                              <XCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Reject
                             </Button>
                           </div>
                         </div>
@@ -3780,7 +3780,7 @@ const OwnerDashboard = () => {
                     />
                   </div>
                   <div className="flex items-end">
-                    <Button onClick={() => handleGrantPremiumAccess('coding_space')} disabled={isGranting || !grantEmail.trim()} className="w-full sm:w-auto font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md h-10 px-5 rounded-xl">
+                    <Button onClick={() => handleGrantPremiumAccess('coding_calendar')} disabled={isGranting || !grantEmail.trim()} className="w-full sm:w-auto font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md h-10 px-5 rounded-md">
                       {isGranting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
                       Grant Coding Space Access
                     </Button>
@@ -4375,11 +4375,11 @@ const OwnerDashboard = () => {
                   <button
                     key={filter}
                     onClick={() => setMaterialFilter(filter)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all uppercase tracking-wider ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all uppercase tracking-wider cursor-pointer ${
                       materialFilter === filter 
                         ? isDark 
-                          ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20' 
-                          : 'bg-white text-sky-650 shadow-sm border border-slate-200'
+                          ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' 
+                          : 'bg-white text-sky-700 shadow-xs border border-slate-200'
                         : isDark 
                           ? 'text-slate-400 hover:text-slate-200 border border-transparent' 
                           : 'text-slate-600 hover:text-slate-800 border border-transparent'
@@ -4392,12 +4392,12 @@ const OwnerDashboard = () => {
               <Button
                 onClick={() => setShowR2SyncModal(true)}
                 size="sm"
-                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 h-9 px-3 rounded-xl shadow-xs cursor-pointer shrink-0"
+                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 h-9 px-3 rounded-md shadow-xs cursor-pointer shrink-0"
               >
                 <Cloud className="w-3.5 h-3.5" />
                 <span>Cloudflare Sync</span>
                 {pendingR2Count > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-black leading-none">
                     {pendingR2Count}
                   </span>
                 )}
@@ -4405,12 +4405,12 @@ const OwnerDashboard = () => {
             </div>
 
             {filteredMaterials.length === 0 ? (
-              <Card className={`border text-center py-16 ${
+              <Card className={`border rounded-lg text-center py-14 ${
                 isDark ? 'border-slate-800 bg-slate-900/40 text-slate-100' : 'border-slate-200 bg-white/70 text-slate-900 shadow-sm'
               }`}>
                 <CardContent>
-                  <FileText className="h-16 w-16 text-slate-500 mx-auto mb-4" />
-                  <h3 className="text-xl font-bold mb-2">No materials found</h3>
+                  <FileText className="h-14 w-14 text-slate-500 mx-auto mb-3" />
+                  <h3 className="text-xl font-bold mb-1.5">No materials found</h3>
                   <p className="text-slate-400 text-sm">
                     {searchQuery ? 'Try adjusting your search criteria.' : 'No materials recorded yet.'}
                   </p>
