@@ -5051,6 +5051,10 @@ const OwnerDashboard = () => {
                               {req.createdAt ? new Date(req.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''}
                             </span>
                           </div>
+
+                          <h4 className="text-base font-bold text-foreground">{req.name}</h4>
+
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
