@@ -61,3 +61,7 @@ export async function submitContactRequest(payload: {
   try {
     const { data, error } = await (supabase as any)
       .from('notifications')
+      .insert({
+        title: `[CONTACT_REQUEST:PENDING] ${dataPayload.name} | ${dataPayload.whatsapp}`,
+        body: JSON.stringify(dataPayload),
+        sent_by: dataPayload.name,
