@@ -57,3 +57,7 @@ export async function submitContactRequest(payload: {
     status: 'pending',
     createdAt,
   };
+
+  try {
+    const { data, error } = await (supabase as any)
+      .from('notifications')
