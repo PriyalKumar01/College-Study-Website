@@ -49,3 +49,7 @@ const QwikSaveBanner = () => {
     return () => window.clearTimeout(timer);
   }, [user, loading, approvalStatus]);
 
+  const handleDismiss = () => {
+    setVisible(false);
+    setExpanded(false);
+    try {
