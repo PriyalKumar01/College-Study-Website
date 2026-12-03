@@ -998,7 +998,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                  <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
+                  <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
                     {category === 'btech' ? '5' : '3'}
                   </span>
                   Select Subject
@@ -1172,15 +1172,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
               {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
               {isOeSelected && (
-                <div className="mt-4 p-4 sm:p-5 rounded-xl border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <Label className="text-sm font-bold flex items-center gap-2 text-foreground">
-                      <span className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-xs">
+                      <span className="w-6 h-6 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-xs font-bold shadow-xs">
                         ★
                       </span>
                       {isOeIISelected ? 'Choose your O.E-II Subject' : 'Choose your O.E-I Subject'}
                     </Label>
-                    <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider bg-background border-primary/30 text-primary">
+                    <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider bg-background border-primary/30 text-primary rounded-md">
                       {isOeIISelected ? 'Open Elective-II' : 'Open Elective-I'}
                     </Badge>
                   </div>
@@ -1226,14 +1226,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       )}
       {/* Step 6 / Final Upload Details Section */}
       {activeStep === 7 && (
-        <div className="border border-border/80 rounded-xl p-3.5 sm:p-6 bg-muted/20 space-y-4 sm:space-y-6 text-foreground" ref={detailsRef}>
-          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-border pb-3 sm:pb-4">
-            <Label className="text-base sm:text-lg font-extrabold flex items-center gap-2.5 sm:gap-3 text-foreground">
-              <span className="w-7 h-7 sm:w-8 sm:h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs font-bold shadow-md shrink-0">
+        <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-muted/20 space-y-4 text-foreground" ref={detailsRef}>
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-border pb-3">
+            <Label className="text-sm sm:text-base font-extrabold flex items-center gap-2.5 text-foreground">
+              <span className="w-7 h-7 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-xs font-bold shadow-sm shrink-0">
                 {category === 'btech' ? (availableSubjects.length > 0 ? '6' : '5') : 
                  selectedCategory?.hasSemesters ? (availableSubjects.length > 0 ? '4' : '3') : '2'}
               </span>
-              Upload Material Details 📁
+              Upload Material Details
             </Label>
             <div className="flex items-center gap-2">
               {availableSubjects.length > 0 && (
@@ -1242,7 +1242,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   variant="outline"
                   size="sm"
                   onClick={() => setActiveStep(6)}
-                  className="h-8 text-xs font-semibold cursor-pointer"
+                  className="h-8 text-xs font-semibold rounded-md cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Change Subject
                 </Button>
@@ -1257,7 +1257,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   if (fileInputRef.current) fileInputRef.current.value = '';
                   setActiveStep(1);
                 }}
-                className="h-8 text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                className="h-8 text-xs font-semibold text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 mr-1" /> Start Over
               </Button>
@@ -1266,12 +1266,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
           {/* Material Type Selection */}
           {!derivedMaterialType && (
-            <div className="space-y-2">
-              <Label className="text-sm font-semibold text-foreground">Select Resource / Material Type</Label>
-              <div className="flex flex-wrap gap-2.5">
+            <div className="space-y-1.5">
+              <Label className="text-xs sm:text-sm font-semibold text-foreground">Select Resource / Material Type</Label>
+              <div className="flex flex-wrap gap-2">
                 <Badge
                   variant={materialType === 'notes' ? 'default' : 'outline'}
-                  className={`cursor-pointer px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'notes' 
                       ? 'bg-blue-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
