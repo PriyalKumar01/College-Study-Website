@@ -97,6 +97,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       const { data } = await query.order('updated_at', { ascending: false }).limit(1).maybeSingle();
       const dbAvatar = (data?.avatar_url || '').trim();
+      const resolved = dbAvatar || localAvatar || metaAvatar || '';
+      setAvatarUrl(resolved);
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
