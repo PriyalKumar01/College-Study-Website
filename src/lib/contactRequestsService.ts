@@ -9,3 +9,7 @@ export interface ContactRequest {
   branch?: string;
   college?: string;
   reason: string;
+  userId?: string;
+  status: 'pending' | 'resolved';
+  createdAt: string;
+  resolvedAt?: string;
