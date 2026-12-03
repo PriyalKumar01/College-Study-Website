@@ -1054,48 +1054,57 @@ Simply click one of the buttons below to log in or sign up immediately.`,
               <span className="w-full border-t border-gray-200 dark:border-slate-800" />
             </div>
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white dark:bg-slate-900 px-2 text-gray-500 dark:text-gray-400">
-              Or continue with email
-            </span>
-          </div>
-        </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-3 pt-1"
+          >
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-gray-200 dark:border-slate-800" />
+              </div>
+              <div className="relative flex justify-center text-[11px] uppercase">
+                <span className="bg-slate-50 dark:bg-slate-950 px-2 text-gray-500 dark:text-gray-400">
+                  Continue with email
+                </span>
+              </div>
+            </div>
 
-        {/* Email */}
-        <div>
-          <Label className="dark:text-gray-300">Email Address<RequiredIndicator /></Label>
-          <Input
-            value={email}
-            onChange={e => {
-              const val = e.target.value.toLowerCase();
-              setEmail(val);
-              if (val.includes('@')) {
-                setTouched(prev => ({ ...prev, email: true }));
-              }
-            }}
-            onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
-            disabled={isSendingOtp}
-            placeholder="e.g. name@gmail.com or name@hbtu.ac.in"
-            className="mt-1 dark:bg-slate-950 dark:border-slate-800 dark:text-white"
-          />
-          {getEmailError(email, true) && (
-            <InlineError message={getEmailError(email, true) || ''} />
-          )}
-        </div>
+            <div>
+              <Label className="text-xs dark:text-gray-300">Email Address<RequiredIndicator /></Label>
+              <Input
+                value={email}
+                onChange={e => {
+                  const val = e.target.value.toLowerCase();
+                  setEmail(val);
+                  if (val.includes('@')) {
+                    setTouched(prev => ({ ...prev, email: true }));
+                  }
+                }}
+                onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
+                disabled={isSendingOtp}
+                placeholder="e.g. name@gmail.com or name@hbtu.ac.in"
+                className="mt-1 h-10 rounded-md dark:bg-slate-950 dark:border-slate-800 dark:text-white"
+              />
+              {getEmailError(email, true) && (
+                <InlineError message={getEmailError(email, true) || ''} />
+              )}
+            </div>
 
-        {/* hCaptcha Removed from Signup as per request */}
-
-        <Button
-          onClick={() => handleVerifyEmailStart(false)}
-          disabled={isSendingOtp || !email || !isEmailValid || isDisposableDomain(email.split('@')[1] || '')}
-          className="w-full bg-gray-900 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 text-white"
-        >
-          {isSendingOtp ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : 'Verify & Create Account'}
-        </Button>
+            <Button
+              onClick={() => handleVerifyEmailStart(false)}
+              disabled={isSendingOtp || !email || !isEmailValid || isDisposableDomain(email.split('@')[1] || '')}
+              className="w-full h-10 rounded-md bg-gray-900 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 text-white font-semibold"
+            >
+              {isSendingOtp ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : 'Verify & Create Account'}
+            </Button>
+          </motion.div>
+        )}
       </div>
 
-      <div className="text-center text-sm dark:text-gray-400 mt-4">
-        Already have an account? <button onClick={() => switchMode('signin')} className="text-blue-600 dark:text-blue-400 font-medium">Login</button>
+      <div className="text-center text-xs dark:text-gray-400 pt-1">
+        Already have an account? <button onClick={() => switchMode('signin')} className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Login</button>
       </div>
     </motion.div>
   );
@@ -1324,10 +1333,9 @@ Simply click one of the buttons below to log in or sign up immediately.`,
             {step === 'reset-password' && renderResetPasswordScreen()}
 
             {step === 'form' && mode === 'signin' && (
-              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="p-5 space-y-3">
-                <div className="text-center space-y-1">
-                  <h2 className="text-xl font-bold dark:text-white">Welcome Back</h2>
-                  <p className="text-xs text-green-600 dark:text-green-400 font-medium">Use social login for instant access</p>
+              <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="p-5 sm:p-6 space-y-4">
+                <div className="text-center">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Welcome Back</h2>
                 </div>
 
                 {/* OAuth Buttons */}
