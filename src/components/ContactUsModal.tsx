@@ -13,3 +13,7 @@ export interface ContactUsModalProps {
 }
 
 export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose }) => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
