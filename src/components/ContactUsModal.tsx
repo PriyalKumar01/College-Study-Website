@@ -241,3 +241,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                     <GraduationCap className="h-3 w-3 text-slate-400" />
                     <span>Branch</span>
                   </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. CSE, IT, ME, EE..."
+                    value={branch}
