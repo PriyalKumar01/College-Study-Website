@@ -37,3 +37,7 @@ function saveLocalRequest(req: ContactRequest) {
 }
 
 export async function submitContactRequest(payload: {
+  name: string;
+  email: string;
+  whatsapp: string;
+  branch?: string;
