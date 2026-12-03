@@ -10,9 +10,7 @@ const WhatsAppButton = () => {
 
   return (
     <>
-        className="relative flex items-center cursor-pointer group"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+      <div className={`fixed right-4 sm:right-6 ${user ? 'bottom-[76px] md:bottom-6' : 'bottom-4 md:bottom-6'} z-[140]`}>
         onClick={handleWhatsAppClick}
       >
         {/* Text that slides out (Desktop only) */}
