@@ -1,6 +1,4 @@
-// Feedback: user bug report form with screenshot upload and error details
-// Feedback: student issue submission modal with category tags and validation
-// Modal for reporting notes or platform issues
+// Feedback: student issue submission modal matching AdminApplicationModal layout with fixed verified email
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
