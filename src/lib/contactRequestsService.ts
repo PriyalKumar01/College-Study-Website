@@ -105,3 +105,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
 
     const remote: ContactRequest[] = [];
     if (Array.isArray(data)) {
+      for (const row of data) {
+        try {
+          const parsed = JSON.parse(row.body);
+          const isResolved = row.title.includes(':RESOLVED') || parsed.status === 'resolved';
