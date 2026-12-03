@@ -1357,6 +1357,10 @@ const OwnerDashboard = () => {
   }, [loadContactRequests]);
 
   const filteredContactRequests = useMemo(() => {
+    if (contactFilter === 'pending') return contactRequests.filter((r) => r.status === 'pending');
+    if (contactFilter === 'resolved') return contactRequests.filter((r) => r.status === 'resolved');
+    return contactRequests;
+  }, [contactRequests, contactFilter]);
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
