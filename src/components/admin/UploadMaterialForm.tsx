@@ -1396,29 +1396,29 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder={isOeSelected && oeSubject ? `e.g., ${oeSubject} Unit-1 Complete Notes` : "e.g., Unit-1 Complete Notes, Assignment 2024"}
-                className="h-10 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm"
+                className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
               />
             </div>
           )}
 
           {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="upload-desc" className="text-sm font-bold text-foreground">Description (optional)</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="upload-desc" className="text-xs sm:text-sm font-bold text-foreground">Description (optional)</Label>
             <Textarea
               id="upload-desc"
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="Brief description of the content..."
-              rows={3}
-              className="bg-background border-border text-foreground"
+              rows={2}
+              className="bg-background border-border text-foreground rounded-md text-xs sm:text-sm"
             />
           </div>
 
           {/* File Upload Box */}
-          <div className="space-y-2">
-            <Label className="text-sm font-bold text-foreground">PDF File * (max 20MB)</Label>
+          <div className="space-y-1.5">
+            <Label className="text-xs sm:text-sm font-bold text-foreground">PDF File * (max 20MB)</Label>
             <div
-              className={`border-2 border-dashed rounded-xl p-4 sm:p-6 md:p-8 text-center transition-all duration-200 cursor-pointer ${
+              className={`border-2 border-dashed rounded-lg p-4 sm:p-5 text-center transition-all duration-200 cursor-pointer ${
                 dragOver
                   ? 'border-primary bg-primary/10 scale-[1.01]'
                   : file
@@ -1470,7 +1470,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           {isOwner && (
             <div
               onClick={() => setMarkAsBest(v => !v)}
-              className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+              className={`flex items-center justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
                 markAsBest
                   ? 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                   : 'border-border bg-background hover:bg-muted/40 text-foreground'
@@ -1497,23 +1497,25 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           <Button
             onClick={handleSubmit}
             disabled={uploading}
-            className="w-full h-11 sm:h-12 text-sm sm:text-base font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border border-slate-800 dark:border-slate-200 shadow-md hover:shadow-lg transition-all rounded-xl mt-3 sm:mt-4 cursor-pointer"
+            className="w-full h-10 sm:h-11 text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border border-slate-800 dark:border-slate-200 shadow-sm transition-all rounded-lg mt-2 cursor-pointer"
           >
             {uploading ? (
               <span className="flex items-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin" /> Uploading PDF & Submitting...
+                <Loader2 className="h-4 w-4 animate-spin" /> {isOwner ? 'Uploading PDF & Publishing...' : 'Uploading PDF & Submitting...'}
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
-                <Upload className="h-5 w-5" /> Submit Material for Approval
+                <Upload className="h-4 w-4" /> {isOwner ? 'Publish Material Now' : 'Submit Material for Approval'}
               </span>
             )}
           </Button>
 
-          <div className="flex items-start gap-2 sm:gap-2.5 text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 sm:p-3.5">
-            <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-            <span>Your upload will be sent to the site owner for approval before appearing live on the notes page.</span>
-          </div>
+          {!isOwner && (
+            <div className="flex items-start gap-2 text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2.5">
+              <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+              <span>Submitted materials undergo owner verification before appearing live on the notes page.</span>
+            </div>
+          )}
         </div>
       )}
 
