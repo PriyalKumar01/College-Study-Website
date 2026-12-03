@@ -68,10 +68,12 @@ const Footer = () => {
                   Your Study Hub
                 </span>
               </div>
-            <p className="text-slate-400 mb-6 max-w-sm leading-relaxed text-sm">
-              Empowering students with hand-picked academic resources, past exam papers, active scholarship boards, off-campus placement directories, and career-building guides.
+            </div>
+            <p className="text-slate-400 leading-relaxed text-xs max-w-xs">
+              Empowering students with curated notes, PYQs, coding calendars, GATE prep, scholarships &amp; career portals.
             </p>
-            <div className="text-xs flex items-center gap-1.5 text-slate-500 font-medium">
+            <div className="text-[11px] flex items-center gap-1.5 text-slate-500 font-medium">
+              Made with <Heart className="h-3 w-3 text-rose-500 fill-rose-500" /> for the student community.
               Made with <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" /> for the student community.
             </div>
           </div>
