@@ -4992,6 +4992,10 @@ const OwnerDashboard = () => {
                     {filter} ({count})
                   </button>
                 );
+              })}
+            </div>
+
+            {isLoadingContacts ? (
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
