@@ -407,14 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-              Your Reported Issues ({userIssues.length})
-            </h4>
-            {userIssues.length > 0 && (
-              <button
-                onClick={loadUserIssues}
-                disabled={isLoadingIssues}
-                className="text-[11px] font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors"
-              >
                 <RefreshCw className={`w-3 h-3 ${isLoadingIssues ? 'animate-spin' : ''}`} />
                 Refresh Status
               </button>
