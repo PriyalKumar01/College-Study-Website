@@ -68,6 +68,7 @@ const AboutStatCounterInline = ({ targetVal, decimals = 0, isK = false }: { targ
 };
 
 const About = () => {
+  const { user, loading } = useAuth();
   const { rawCount } = useLiveStudentCount();
   const studentBaseK = Number((rawCount / 1000).toFixed(2)) || 3.29;
   const [stackIndex, setStackIndex] = useState(0);
