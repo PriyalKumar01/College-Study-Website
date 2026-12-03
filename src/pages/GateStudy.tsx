@@ -307,11 +307,26 @@ const GateStudy = () => {
         if (BRANCH_OPTIONS.some((b) => b.value === targetBr)) {
           setSelectedBranch(targetBr);
         }
+        setCachedData(`gate_access_${user.id}`, { status: 'approved', branch: targetBr });
+      } else if (pendingRow) {
+        setIsRegistered(false);
+        setAccessStatus('pending');
+        setShowRegModal(false);
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('branch, college, year')
+          .or(`id.eq.${user.id},user_id.eq.${user.id}`)
+          .maybeSingle();
+        setSubmittedDetails({
+          branch: pendingRow.target_branch || pendingRow.branch || profile?.branch || 'CSE',
+          college: profile?.college,
+          year: profile?.year,
+          submittedAt: pendingRow.purchased_at
+        });
       } else {
         setIsRegistered(false);
         setAccessStatus('none');
         setShowRegModal(true);
-        setCachedData(`gate_access_${user.id}`, { status: 'none' });
       }
     } catch (e) {
       console.error('Error checking GATE access:', e);
@@ -321,10 +336,10 @@ const GateStudy = () => {
   };
 
   useEffect(() => {
-    if (user?.id) {
+    if (!authLoading && user?.id) {
       checkGateAccess();
     }
-  }, [user?.id]);
+  }, [user?.id, authLoading, isOwner, isAdmin]);
 
   // Load attempts history
   const loadAttemptsHistory = () => {
