@@ -13,3 +13,7 @@ export interface ContactRequest {
   status: 'pending' | 'resolved';
   createdAt: string;
   resolvedAt?: string;
+}
+
+const LOCAL_CONTACT_KEY = 'csh_user_contact_requests';
+
