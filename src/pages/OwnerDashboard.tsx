@@ -4417,53 +4417,61 @@ const OwnerDashboard = () => {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {filteredMaterials.map((material) => (
-                  <Card key={material.id} className={`border backdrop-blur-md transition-all duration-300 shadow-md overflow-hidden flex flex-col justify-between h-full group ${
+                  <Card key={material.id} className={`border rounded-lg transition-all duration-200 shadow-sm overflow-hidden flex flex-col justify-between h-full group min-w-0 ${
                     isDark 
-                      ? 'border-slate-800/80 bg-slate-900/60 hover:border-sky-500/50' 
-                      : 'border-slate-200 bg-white/80 hover:border-sky-500/40 hover:shadow-sm'
+                      ? 'border-slate-800 bg-slate-900/70 hover:border-sky-500/50' 
+                      : 'border-slate-200 bg-white hover:border-sky-500/50 hover:shadow-md'
                   }`}>
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex justify-between items-start mb-3 gap-2">
-                          <Badge className="bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 text-[10px] uppercase font-bold border border-sky-500/20 px-2 py-0.5 rounded-full">
-                            {material.material_type === 'pyqs' ? '📄 PYQs' : '📝 Notes'}
-                          </Badge>
-                          <div className="flex gap-1.5">
-                            <Badge className={material.status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' : material.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'}>{material.status}</Badge>
-                            <Badge className="bg-purple-500/10 text-purple-400 text-[10px] font-bold border border-purple-500/20 px-2 py-0.5 rounded-full">
-                              Sem {material.semester}
-                            </Badge>
-                          </div>
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                          <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] uppercase font-bold border border-sky-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
+                            {material.material_type === 'pyqs' ? 'PYQs' : material.material_type === 'assignments' ? 'Assignment' : 'Notes'}
+                          </span>
+                          <span className={`inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border whitespace-nowrap ${
+                            material.status === 'pending'
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                              : material.status === 'approved'
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25'
+                          }`}>
+                            {material.status}
+                          </span>
+                          <span className="inline-flex items-center bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-semibold border border-purple-500/25 px-2 py-0.5 rounded-md truncate max-w-[180px]" title={`Sem ${material.semester}`}>
+                            Sem {material.semester}
+                          </span>
                         </div>
                         
-                        <h4 className={`text-base font-bold mb-1.5 line-clamp-1 group-hover:text-sky-400 transition-colors ${
-                          isDark ? 'text-slate-100' : 'text-slate-800'
+                        <h4 className={`text-sm sm:text-base font-bold mb-1 line-clamp-1 group-hover:text-sky-500 transition-colors ${
+                          isDark ? 'text-slate-100' : 'text-slate-900'
                         }`} title={material.title}>
                           {material.title}
                         </h4>
-                        <p className={`text-xs mb-4 line-clamp-2 h-8 leading-relaxed ${
+                        <p className={`text-xs line-clamp-2 min-h-[2rem] leading-relaxed ${
                           isDark ? 'text-slate-400' : 'text-slate-600'
                         }`}>
                           {material.description || 'No description provided.'}
                         </p>
                       </div>
 
-                      <div className={`space-y-1.5 text-[11px] border-t pt-3 ${
-                        isDark ? 'text-slate-400 border-slate-800/60' : 'text-slate-500 border-slate-200'
+                      <div className={`space-y-1.5 text-[11px] border-t pt-2.5 min-w-0 ${
+                        isDark ? 'text-slate-400 border-slate-800/70' : 'text-slate-500 border-slate-200'
                       }`}>
-                        <div className="flex items-center gap-1.5">
-                          <BookOpen className="h-3.5 w-3.5 text-sky-500/70" />
-                          <span className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Subject:</span> <span className="truncate max-w-[150px]">{material.subject}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <BookOpen className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                          <span className={`font-semibold shrink-0 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Subject:</span>
+                          <span className="truncate min-w-0 flex-1" title={material.subject}>{material.subject}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <User className="h-3.5 w-3.5 text-sky-500/70" />
-                          <span className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Uploader:</span> <span className="truncate max-w-[150px]">{material.user_email}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <User className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                          <span className={`font-semibold shrink-0 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Uploader:</span>
+                          <span className="truncate min-w-0 flex-1" title={material.user_email}>{material.user_email}</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-sky-500/70" />
-                          <span>Uploaded: {material.uploaded_at ? new Date(material.uploaded_at).toLocaleDateString('en-IN') : 'Unknown Date'}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <Calendar className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                          <span className="truncate">Uploaded: {material.uploaded_at ? new Date(material.uploaded_at).toLocaleDateString('en-IN') : 'Unknown Date'}</span>
                         </div>
                       </div>
                     </div>
