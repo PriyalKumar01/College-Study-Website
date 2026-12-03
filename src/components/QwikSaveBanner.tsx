@@ -151,3 +151,7 @@ const QwikSaveBanner = () => {
                         Compress PDF, JPG/PNG & PPT to PDF
                       </span>
                     </div>
+                    <a
+                      href="https://qwiksave.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
