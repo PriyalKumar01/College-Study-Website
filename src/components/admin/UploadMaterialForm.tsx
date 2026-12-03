@@ -1339,27 +1339,27 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               <Label className="text-xs sm:text-sm font-bold flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                 <span>📋</span> PYQ Title Builder *
               </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="pyq-exam-type" className="text-xs text-muted-foreground">Exam Type</Label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <Label htmlFor="pyq-exam-type" className="text-[11px] text-muted-foreground">Exam Type</Label>
                   <Select value={pyqExamType} onValueChange={val => { setPyqExamType(val); setPyqCustomTitle(''); }}>
-                    <SelectTrigger id="pyq-exam-type" className="h-10 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm">
-                      <SelectValue placeholder="Choose exam type..." />
+                    <SelectTrigger id="pyq-exam-type" className="h-9 bg-background border-border text-foreground text-xs sm:text-sm rounded-md">
+                      <SelectValue placeholder="Exam type..." />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-border text-foreground">
+                    <SelectContent className="bg-card border-border text-foreground rounded-md">
                       {PYQ_EXAM_TYPES.map(et => (
                         <SelectItem key={et} value={et}>{et}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="pyq-year" className="text-xs text-muted-foreground">Academic Year</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="pyq-year" className="text-[11px] text-muted-foreground">Academic Year</Label>
                   <Select value={pyqAcademicYear} onValueChange={setPyqAcademicYear}>
-                    <SelectTrigger id="pyq-year" className="h-10 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm">
-                      <SelectValue placeholder="Choose year e.g. 2025-26" />
+                    <SelectTrigger id="pyq-year" className="h-9 bg-background border-border text-foreground text-xs sm:text-sm rounded-md">
+                      <SelectValue placeholder="Year e.g. 2025-26" />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-border text-foreground">
+                    <SelectContent className="bg-card border-border text-foreground rounded-md">
                       {ACADEMIC_YEARS.map(yr => (
                         <SelectItem key={yr} value={yr}>{yr}</SelectItem>
                       ))}
@@ -1369,28 +1369,28 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               </div>
 
               {pyqExamType === 'Other' && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="pyq-custom" className="text-xs text-muted-foreground">Custom Title *</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="pyq-custom" className="text-[11px] text-muted-foreground">Custom Title *</Label>
                   <Input
                     id="pyq-custom"
                     value={pyqCustomTitle}
                     onChange={e => setPyqCustomTitle(e.target.value)}
                     placeholder="e.g., Supplementary PYQ 2025-26"
-                    className="h-10 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm"
+                    className="h-9 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
                   />
                 </div>
               )}
 
               {autoPyqTitle && (
-                <div className="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-primary/10 border border-primary/30 rounded-lg sm:rounded-xl text-xs sm:text-sm">
-                  <span className="text-xs text-muted-foreground">Title preview:</span>
-                  <span className="text-sm font-bold text-primary">{autoPyqTitle}</span>
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-primary/10 border border-primary/30 rounded-md text-xs">
+                  <span className="text-[11px] text-muted-foreground shrink-0">Preview:</span>
+                  <span className="text-xs sm:text-sm font-bold text-primary truncate">{autoPyqTitle}</span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="space-y-2">
-              <Label htmlFor="upload-title" className="text-sm font-bold text-foreground">Title *</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="upload-title" className="text-xs sm:text-sm font-bold text-foreground">Title *</Label>
               <Input
                 id="upload-title"
                 value={title}
