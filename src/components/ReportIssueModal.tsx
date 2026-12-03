@@ -319,6 +319,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 Your Reported Issues ({userIssues.length})
               </h4>
+              {userIssues.length > 0 && (
+                <button
+                  type="button"
+                  onClick={loadUserIssues}
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
