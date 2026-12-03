@@ -217,3 +217,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                 </div>
               </div>
 
+              {/* Verified Fixed Email (Read-only, non-editable) */}
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  <span>Verified Email Address</span>
