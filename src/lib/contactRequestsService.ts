@@ -173,3 +173,7 @@ export async function deleteContactRequest(requestId: string): Promise<{ success
     if (!requestId.startsWith('contact-')) {
       const { error } = await (supabase as any)
         .from('notifications')
+        .delete()
+        .eq('id', requestId);
+      if (error) throw error;
+    }
