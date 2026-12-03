@@ -17,6 +17,8 @@ const WhatsAppButton = () => {
           onMouseLeave={() => setIsHovered(false)}
           onClick={() => setModalOpen(true)}
         >
+          {/* Hover tooltip label (Desktop only) */}
+          <div
           Contact Us
         </div>
         
