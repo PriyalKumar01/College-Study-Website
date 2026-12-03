@@ -45,53 +45,54 @@ const CookieConsent = () => {
   return (
     <AnimatePresence>
       {showConsent && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6">
-          {/* Dimmed Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={handleReject}
-            className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
-          />
-
-          {/* Centered Professional Modal */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 16 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 26 }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cookie-consent-title"
-            className="relative w-full max-w-[420px] z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden p-5 sm:p-6 text-slate-900 dark:text-slate-100"
-          >
-            {/* Top Accent Gradient Line */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-sky-500 to-indigo-500" />
-
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3 mb-3.5 pt-1">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-amber-500/10 dark:bg-amber-400/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-xs">
-                  <Cookie className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 id="cookie-consent-title" className="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">
-                    We value your privacy
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 font-medium">
-                    Cookie & Data Preferences
-                  </p>
-                </div>
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          role="region"
+          aria-label="Cookie consent"
+          className="fixed bottom-2 sm:bottom-3 left-2 right-2 sm:left-4 sm:right-4 z-[200] max-w-5xl mx-auto pointer-events-auto"
+        >
+          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-md shadow-lg px-3.5 py-2.5 sm:px-5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 text-slate-800 dark:text-slate-100">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1 pr-6 sm:pr-0">
+              <div className="w-7 h-7 rounded bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0">
+                <Cookie className="h-3.5 w-3.5" />
               </div>
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                We use essential cookies and local storage to keep you signed in and improve site performance.{' '}
+                <Link
+                  to="/privacy-policy"
+                  className="text-sky-600 dark:text-sky-400 hover:underline font-semibold whitespace-nowrap"
+                >
+                  Privacy Policy
+                </Link>
+              </p>
+            </div>
 
+            <div className="flex items-center gap-2 shrink-0 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleReject}
+                className="h-7 px-3 text-[11px] font-semibold rounded border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Reject
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleAccept}
+                className="h-7 px-3.5 text-[11px] font-semibold rounded bg-slate-900 hover:bg-slate-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white cursor-pointer"
+              >
+                Accept Cookies
+              </Button>
               <button
                 type="button"
                 onClick={handleReject}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 -mr-1 -mt-1"
-                aria-label="Close"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                aria-label="Close cookie banner"
               >
                 <X className="h-4 w-4" />
               </button>
