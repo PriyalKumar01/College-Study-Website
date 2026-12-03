@@ -41,3 +41,7 @@ export async function submitContactRequest(payload: {
   email: string;
   whatsapp: string;
   branch?: string;
+  college?: string;
+  reason: string;
+  userId?: string;
+}): Promise<{ success: boolean; request?: ContactRequest; error?: string }> {
