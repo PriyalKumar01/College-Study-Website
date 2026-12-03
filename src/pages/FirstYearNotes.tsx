@@ -1179,37 +1179,56 @@ const FirstYearNotes = () => {
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
-                      <PdfCardBadge />
-                      {note.isCommunity && (
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
-                      )}
-                      {note.materialType && (
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
-                          {note.materialType === 'pyqs' ? 'PYQ ❓' : note.materialType === 'assignments' ? 'Assignment 📝' : note.materialType === 'book' ? 'Book 📚' : note.materialType === 'practical_file' ? 'Practical File 🔬' : 'Notes 📖'}
-                        </span>
-                      )}
+                    <div className="flex-1 flex flex-col">
+                      <div className={`flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] ${note.isCommunity && isOwner && note.recommended ? 'pl-8 pr-20' : 'pr-20'}`}>
+                        <PdfCardBadge />
+                        {note.isCommunity && (
+                          <span className="text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 whitespace-nowrap">
+                            Community
+                          </span>
+                        )}
+                        {note.materialType && (
+                          <span className="text-[10px] font-bold tracking-wide uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap">
+                            {note.materialType === 'pyqs'
+                              ? 'PYQ'
+                              : note.materialType === 'assignments'
+                                ? 'Assignment'
+                                : note.materialType === 'book'
+                                  ? 'Book'
+                                  : note.materialType === 'practical_file'
+                                    ? 'Lab File'
+                                    : 'Notes'}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
+                        {note.title}
+                      </h3>
                     </div>
-                    <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-3">{note.title}</h3>
-                    {note.userName && (
-                      <p className="text-[10px] text-muted-foreground mb-3">Uploaded by: {note.userName}</p>
-                    )}
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => viewInBrowser(note.url)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                        disabled={note.url === '#'}
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
-                      <button
-                        onClick={() => handleDownload(note.url, note.title)}
-                        className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
-                        disabled={note.url === '#'}
-                        title="Download PDF"
-                      >
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
+
+                    <div className="mt-auto pt-2.5 border-t border-border/60 space-y-2">
+                      {note.userName && (
+                        <p className="text-[10px] text-muted-foreground truncate">
+                          Uploaded by: {note.userName}
+                        </p>
+                      )}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => viewInBrowser(note.url)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-md bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                          disabled={note.url === '#'}
+                        >
+                          <Eye className="h-3.5 w-3.5" /> View
+                        </button>
+                        <button
+                          onClick={() => handleDownload(note.url, note.title)}
+                          className="inline-flex items-center justify-center p-2 rounded-md border border-border hover:bg-muted transition-colors cursor-pointer"
+                          disabled={note.url === '#'}
+                          title="Download PDF"
+                        >
+                          <Download className="h-3.5 w-3.5 text-foreground" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -1484,17 +1503,11 @@ const FirstYearNotes = () => {
                               semesterName="1st Year B.Tech"
                               route="/btech-notes/first-year"
                             />
-                            <SubjectShareButton
-                              subjectName={subject.name}
-                              subjectId={subject.id}
-                              semesterName="1st Year B.Tech"
-                              route="/btech-notes/first-year"
-                            />
                           </div>
                         </div>
 
-                        {/* Title & Description */}
-                        <h3 className="font-bold text-foreground text-base leading-snug mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        {/* Subject Title */}
+                        <h3 className="font-bold text-foreground text-base leading-snug mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {subject.name}
                         </h3>
                         {subject.description && (
