@@ -508,6 +508,9 @@ const Index = () => {
                   Partnered with Qwik Save — All-in-One Student Utility
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+                  Convert ChatGPT &amp; AI chats into clean academic PDFs, download YouTube Shorts/Videos, Facebook Watch &amp; Instagram Reels, generate private Chat QR codes, and compress/merge or convert JPG/PNG &amp; PPT to PDF in seconds.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
