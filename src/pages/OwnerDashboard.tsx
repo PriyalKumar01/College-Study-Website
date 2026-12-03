@@ -4976,6 +4976,14 @@ const OwnerDashboard = () => {
 
             <div className="flex flex-wrap items-center gap-2">
               {(['all', 'pending', 'resolved'] as const).map((filter) => {
+                const count = filter === 'all'
+                  ? contactRequests.length
+                  : contactRequests.filter((r) => r.status === filter).length;
+                return (
+                  <button
+                    key={filter}
+                    onClick={() => setContactFilter(filter)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all capitalize cursor-pointer ${
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
