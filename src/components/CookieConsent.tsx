@@ -1,23 +1,24 @@
-// Compliance: privacy cookie consent banner with local preference storage
-// Cookie consent banner component
+// Compliance: sleek bottom horizontal cookie consent bar with local preference storage
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Cookie, X, ExternalLink } from 'lucide-react';
+import { Cookie, X } from 'lucide-react';
 
 const CookieConsent = () => {
   const [showConsent, setShowConsent] = useState(false);
 
   useEffect(() => {
-    // Check if user has already made a choice
-    const consent = localStorage.getItem('cookie-consent');
-    if (!consent) {
-      // Show popup after a short delay
-      const timer = setTimeout(() => {
-        setShowConsent(true);
-      }, 1200);
-      return () => clearTimeout(timer);
+    try {
+      const consent = localStorage.getItem('cookie-consent');
+      if (!consent) {
+        const timer = setTimeout(() => {
+          setShowConsent(true);
+        }, 900);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // Ignore storage error
     }
   }, []);
 
