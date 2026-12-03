@@ -169,3 +169,7 @@ export async function markContactRequestResolved(
 }
 
 export async function deleteContactRequest(requestId: string): Promise<{ success: boolean }> {
+  try {
+    if (!requestId.startsWith('contact-')) {
+      const { error } = await (supabase as any)
+        .from('notifications')
