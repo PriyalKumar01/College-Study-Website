@@ -180,7 +180,9 @@ const Footer = () => {
             </button>
             <button
               type="button"
-          <div className="flex gap-6">
+              onClick={() => handleNavigation('/terms-of-service')}
+              className="hover:text-white hover:underline cursor-pointer transition-colors"
+            >
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/privacy")}>Privacy Policy</span>
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/terms")}>Terms of Service</span>
           </div>
