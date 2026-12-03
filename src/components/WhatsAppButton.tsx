@@ -14,9 +14,8 @@ const WhatsAppButton = () => {
         <div
           className="relative flex items-center cursor-pointer group"
           onMouseEnter={() => setIsHovered(true)}
-            transition-all duration-500 ease-in-out
-            ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8 pointer-events-none'}
-          `}
+          onMouseLeave={() => setIsHovered(false)}
+          onClick={() => setModalOpen(true)}
         >
           Contact Us
         </div>
