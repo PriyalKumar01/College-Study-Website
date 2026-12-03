@@ -180,10 +180,9 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0">
               <AlertCircle className="h-4 w-4" />
-              <UserCheck className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <p className="font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
+            <div>
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
                 {userName}
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30">
                   Verified
