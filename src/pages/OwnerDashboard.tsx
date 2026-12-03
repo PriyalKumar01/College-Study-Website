@@ -5024,6 +5024,14 @@ const OwnerDashboard = () => {
                       className={`border rounded-lg p-4 sm:p-5 transition-all ${
                         isResolved
                           ? 'border-emerald-500/30 bg-emerald-500/[0.03]'
+                          : 'border-amber-500/40 bg-amber-500/[0.03]'
+                      }`}
+                    >
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div className="space-y-2 flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
+                              isResolved
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
