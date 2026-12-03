@@ -31,6 +31,12 @@ const WhatsAppButton = () => {
           </div>
 
           {/* Crisp Android-style Green Floating Phone Call Button */}
+          <button
+            type="button"
+            className="
+              w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#16A34A] hover:bg-[#15803D]
+              text-white shadow-[0_8px_24px_rgba(22,163,74,0.4)] flex items-center justify-center
+              transition-all duration-300 hover:scale-105 active:scale-95
           Contact Us
         </div>
         
