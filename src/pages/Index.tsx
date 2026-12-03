@@ -133,22 +133,42 @@ const Index = () => {
 
   // Show auth popup ONLY when guest scrolls down the home page (never before auth loads or if already signed in)
   useEffect(() => {
-    if (user) return; // Don't show if logged in
+    if (loading || user || hasShownScrollPopup) return;
 
-    const hasSignedUp = sessionStorage.getItem('hasSignedUp');
-    const hasSeenInitialPopup = sessionStorage.getItem('hasSeenInitialPopup');
-    const pendingRedirect = sessionStorage.getItem('postLoginRedirect');
+    const alreadySeen = (() => {
+      try {
+        return Boolean(
+          sessionStorage.getItem('hasSignedUp') ||
+          sessionStorage.getItem('hasSeenInitialPopup') ||
+          sessionStorage.getItem('postLoginRedirect')
+        );
+      } catch {
+        return false;
+      }
+    })();
 
-    if (!hasSignedUp && !hasSeenInitialPopup && !pendingRedirect) {
-      // Show popup after a short delay
-      const timer = setTimeout(() => {
+    if (alreadySeen) return;
+
+    const handleScroll = (e: Event) => {
+      const target = e.target as HTMLElement | Document | null;
+      const scrollTop =
+        target && target !== document && 'scrollTop' in target
+          ? (target as HTMLElement).scrollTop
+          : window.scrollY || document.documentElement.scrollTop || 0;
+
+      if (scrollTop > 220) {
+        setHasShownScrollPopup(true);
+        try {
+          sessionStorage.setItem('hasSeenInitialPopup', 'true');
+        } catch {}
         setAuthMode('signup');
         setShowAuthModal(true);
-        sessionStorage.setItem('hasSeenInitialPopup', 'true');
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [user]);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, true);
+    return () => window.removeEventListener('scroll', handleScroll, true);
+  }, [loading, user, hasShownScrollPopup]);
 
   // Home Slide Auto-Scroll Timer
   useEffect(() => {
@@ -157,9 +177,6 @@ const Index = () => {
     }, 5000);
     return () => clearInterval(timer);
   }, []);
-
-  // Since we are in a custom scroll container (AppLayout main), window scroll won't work easily.
-  // We'll rely on the initial timer for now, which is user-friendly enough.
 
   const openAuth = (mode: 'signin' | 'signup') => {
     setAuthMode(mode);
