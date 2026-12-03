@@ -98,8 +98,9 @@ const Footer = () => {
 
           {/* Coding & Career Prep Links */}
           <div className="lg:col-span-2">
-              </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/cgpa-calculator")}>
+            <h3 className="font-bold text-sky-400 mb-3 uppercase tracking-wider text-[11px]">
+              Coding &amp; Prep
+            </h3>
                 <span>CGPA Calculator</span>
               </div>
             </div>
