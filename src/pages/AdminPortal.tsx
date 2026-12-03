@@ -58,19 +58,17 @@ const AdminPortal = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mb-6 sm:mb-8 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-border bg-card shadow-md sm:shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4"
+          className="mb-4 sm:mb-6 p-3.5 sm:p-5 rounded-lg border border-border bg-card shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3"
         >
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-sm mt-1">
-              <ShieldCheck className="h-6 w-6" />
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5" /> AUTHORIZED ADMIN CONSOLE
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+              <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded mb-1">
+                <ShieldCheck className="h-3 w-3" /> Authorized Admin Console
+              </span>
+              <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
                 Admin Management Portal
               </h1>
               <p className="text-muted-foreground text-sm sm:text-base mt-1 max-w-2xl leading-relaxed">
