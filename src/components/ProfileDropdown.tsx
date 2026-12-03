@@ -18,7 +18,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
 const ProfileDropdown = () => {
-  const { user, signOut, approvalStatus, isOwner, isAdmin } = useAuth();
+  const { user, signOut, approvalStatus, isOwner, isAdmin, avatarUrl: ctxAvatarUrl } = useAuth();
 
   if (!user) return null;
 
