@@ -61,3 +61,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !verifiedEmail) {
+      toast({
+        title: 'Sign In Required',
