@@ -65,8 +65,9 @@ const Footer = () => {
                   College Study
                 </span>
                 <span className="text-[10px] text-sky-400 font-semibold uppercase tracking-wider mt-1 block">
-              <span className="text-xl font-black text-white tracking-wider">College Study Hub</span>
-            </div>
+                  Your Study Hub
+                </span>
+              </div>
             <p className="text-slate-400 mb-6 max-w-sm leading-relaxed text-sm">
               Empowering students with hand-picked academic resources, past exam papers, active scholarship boards, off-campus placement directories, and career-building guides.
             </p>
