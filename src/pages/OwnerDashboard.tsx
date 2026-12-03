@@ -4972,6 +4972,10 @@ const OwnerDashboard = () => {
                 <RefreshCw className={`h-3.5 w-3.5 ${isLoadingContacts ? 'animate-spin' : ''}`} />
                 Refresh
               </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(['all', 'pending', 'resolved'] as const).map((filter) => {
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
