@@ -5012,6 +5012,10 @@ const OwnerDashboard = () => {
                   const isResolved = req.status === 'resolved';
                   const rawDigits = (req.whatsapp || '').replace(/\D/g, '');
                   const waDigits = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+                  const waUrl = waDigits
+                    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                        `Hii ${req.name}, I received your request, what issue you facing or how can I help you?`
+                      )}`
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
