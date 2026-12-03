@@ -1,6 +1,6 @@
-// Scroll: smooth scroll restoration coordinator for viewport transitions
-// Component to scroll window to top on route change
+// Navigation & Scroll restoration: resets viewport and AppLayout main scroll container to top on route change
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
 
