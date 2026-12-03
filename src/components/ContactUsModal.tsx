@@ -101,3 +101,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         setTimeout(() => {
           setSubmitted(false);
           setReason('');
+          onClose();
+        }, 1800);
+      }
+    } finally {
