@@ -380,8 +380,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
           }
 
-          // Check profile completion immediately
+          // Check profile completion & avatar immediately
           checkProfileCompletion(activeUser);
+          syncAvatarUrl(activeUser);
 
           // Defer verification to next tick outside GoTrue auth dispatch lock
           setTimeout(async () => {
