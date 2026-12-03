@@ -5059,6 +5059,10 @@ const OwnerDashboard = () => {
                             <span><strong>WhatsApp:</strong> {req.whatsapp}</span>
                           </div>
 
+                          <p className="text-xs sm:text-sm text-foreground/85 bg-background/70 p-3 rounded-md border border-border/70 whitespace-pre-wrap leading-relaxed">
+                            {req.reason}
+                          </p>
+                        </div>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
