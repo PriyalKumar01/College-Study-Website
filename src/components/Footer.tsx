@@ -8,6 +8,9 @@ const NOTES_LINKS = [
   { label: 'BBA Notes', to: '/bba-notes' },
   { label: 'MBA Notes', to: '/mba-notes' },
   { label: 'BS-MS Notes', to: '/bsms-notes' },
+  { label: 'B.Pharma Notes', to: '/bpharma-notes' },
+  { label: 'DSA Notes', to: '/dsa-notes' },
+  { label: 'Web Dev Notes', to: '/web-development-notes' },
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
