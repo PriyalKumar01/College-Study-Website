@@ -4517,27 +4517,28 @@ const OwnerDashboard = () => {
                           }`}
                           onClick={() => handleDownload(material.file_url)}
                         >
-                          <Download className="h-3.5 w-3.5" /> Download
+                          <Download className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">Save</span>
                         </Button>
                       </div>
 
-                      <div className={`flex flex-col gap-2 border-t pt-3 ${isDark ? 'border-slate-850' : 'border-slate-200'}`}>
+                      <div className={`flex flex-col gap-1.5 border-t pt-2 ${isDark ? 'border-slate-800/80' : 'border-slate-200'}`}>
                         {material.status === 'pending' && (
-                          <div className="flex gap-2 w-full">
+                          <div className="grid grid-cols-2 gap-1.5 w-full">
                             <Button
                               size="sm"
-                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 rounded-md w-full"
                               onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
                             >
-                              <CheckCircle className="h-3.5 w-3.5 mr-1" /> Approve
+                              <CheckCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Approve
                             </Button>
                             <Button
                               variant="destructive"
                               size="sm"
-                              className="flex-1 font-bold text-xs h-8"
+                              className="font-bold text-xs h-8 rounded-md w-full"
                               onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'rejected'); }}
                             >
-                              <XCircle className="h-3.5 w-3.5 mr-1" /> Reject
+                              <XCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Reject
                             </Button>
                           </div>
                         )}
@@ -4545,20 +4546,20 @@ const OwnerDashboard = () => {
                         {material.status === 'rejected' && (
                           <Button
                             size="sm"
-                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 shadow-sm"
+                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 rounded-md shadow-xs"
                             onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
                           >
-                            <RotateCcw className="h-3.5 w-3.5 mr-1" /> Restore Material (Approve)
+                            <RotateCcw className="h-3.5 w-3.5 mr-1 shrink-0" /> Restore Material (Approve)
                           </Button>
                         )}
 
                         <Button
                           variant="ghost"
                           size="sm"
-                          className={`w-full font-bold text-xs h-8 border ${
+                          className={`w-full font-bold text-xs h-8 rounded-md border ${
                             isDark 
                               ? 'text-red-400 hover:text-red-500 hover:bg-red-500/10 border-red-500/20' 
-                              : 'text-red-600 hover:text-red-700 hover:bg-red-50 border-red-100'
+                              : 'text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white'
                           }`}
                           onClick={() => handleDeleteMaterial(material.id)}
                         >
