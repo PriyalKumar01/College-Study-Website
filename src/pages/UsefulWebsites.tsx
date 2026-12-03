@@ -341,9 +341,9 @@ export const UsefulWebsites: React.FC = () => {
                   <div className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-none sm:rounded-[3px] bg-slate-900 group-hover:bg-emerald-600 dark:bg-slate-800 dark:group-hover:bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider transition-all duration-150 border border-slate-900 dark:border-slate-700/80 group-hover:border-emerald-600 shadow-xs">
                     <span>Open Website</span>
                     <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  </div>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>
