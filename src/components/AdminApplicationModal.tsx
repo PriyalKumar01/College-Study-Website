@@ -1,7 +1,7 @@
 // Recruitment: student administrator application form with experience details
 // Professional Student Admin Application Modal
-import React, { useState } from 'react';
-import { X, ShieldCheck, Sparkles, Send, CheckCircle2, GraduationCap, Building2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, ShieldCheck, Sparkles, Send, CheckCircle2, GraduationCap, Building2, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
