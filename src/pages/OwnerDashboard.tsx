@@ -4984,6 +4984,10 @@ const OwnerDashboard = () => {
                     key={filter}
                     onClick={() => setContactFilter(filter)}
                     className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all capitalize cursor-pointer ${
+                      contactFilter === filter
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                        : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
