@@ -48,8 +48,9 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
           {/* Brand & Logo with Crisp High-Contrast Backdrop */}
-          {/* Brand & Description */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-3 space-y-3.5">
+            <div className="flex items-center gap-3">
+              <div className="bg-white p-1.5 rounded-md shadow-sm inline-flex items-center justify-center shrink-0">
             <div className="flex items-center gap-3 mb-6">
               <img
                 src="/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png"
