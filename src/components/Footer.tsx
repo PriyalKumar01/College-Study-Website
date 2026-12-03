@@ -92,8 +92,9 @@ const Footer = () => {
                 >
                   {item.label}
                 </button>
-                <span>Job Openings</span>
-              </div>
+              ))}
+            </div>
+          </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/scholarship-portal")}>
                 <span>Scholarships</span>
               </div>
