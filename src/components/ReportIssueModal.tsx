@@ -339,6 +339,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             ) : (
               <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                 {userIssues.map((issue) => {
+                  const isFixed = issue.status === 'fixed';
+                  return (
+                    <div
+                      key={issue.id}
+                      className={`p-2.5 rounded-md border transition-all text-xs space-y-1 ${
+                        isFixed
+                          ? 'border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20'
+                          : 'border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/20'
             </div>
           </div>
           {(studentBranch || studentYear) && (
