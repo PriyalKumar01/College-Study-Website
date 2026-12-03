@@ -29,12 +29,17 @@ const TOOLS_PORTAL_LINKS = [
   { label: 'Opportunities', to: '/opportunities' },
   { label: 'Useful Websites', to: '/useful-websites' },
   { label: '500+ AI Tools', to: '/useful-ai-tools' },
-import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
+  { label: 'Premium Content', to: '/premium-content' },
+  { label: 'Contributors', to: '/notes-contributors' },
+];
 
 const Footer = () => {
   const navigate = useNavigate();
 
   const handleNavigation = (path: string) => {
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     navigate(path);
   };
 
