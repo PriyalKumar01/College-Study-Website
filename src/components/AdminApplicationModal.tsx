@@ -33,6 +33,10 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
     setFirstName(meta.first_name || '');
     setLastName(meta.last_name || '');
     setEmail(verifiedEmail);
+    setPhone(meta.mobile_number || '');
+    setBranch(meta.branch || '');
+    setBatchYear(meta.year ? String(meta.year) : '');
+    setCollege(meta.college || '');
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
