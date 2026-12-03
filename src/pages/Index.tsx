@@ -638,12 +638,6 @@ const Index = () => {
 
 
 
-                  <div>
-                    <p className="text-white hover:text-primary transition-colors cursor-pointer" onClick={() => window.open('mailto:collegestudy.support@gmail.com')}>collegestudy.support@gmail.com</p>
-                    <p className="text-xs text-gray-500 mt-1">For support & inquiries</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
