@@ -638,9 +638,6 @@ const Index = () => {
 
 
 
-                <span className="text-xl font-bold text-white">College Study Hub</span>
-              </div>
-              <p className="text-gray-400 mb-6 max-w-sm leading-relaxed">
                 Empowering students with comprehensive academic resources, global opportunities, and career development tools.
               </p>
               <div className="text-sm">
