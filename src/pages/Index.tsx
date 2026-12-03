@@ -523,6 +523,9 @@ const Index = () => {
                     <QrCode className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     Private Chat QR Studio
                   </span>
+                  <span className="inline-flex items-center gap-1">
+                    <FileStack className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                    Compress, Merge, IMG &amp; PPT PDF
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
