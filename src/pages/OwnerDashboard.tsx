@@ -5032,6 +5032,10 @@ const OwnerDashboard = () => {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
                               isResolved
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                            }`}>
+                              {isResolved ? 'Contacted / Resolved' : 'Pending'}
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
