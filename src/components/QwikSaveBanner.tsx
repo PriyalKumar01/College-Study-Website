@@ -115,3 +115,7 @@ const QwikSaveBanner = () => {
                   type="button"
                   onClick={handleDismiss}
                   className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Close promotion bar"
+                  title="Dismiss"
+                >
+                  <X className="h-3.5 w-3.5" />
