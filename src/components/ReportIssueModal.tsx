@@ -370,6 +370,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                       </p>
                       <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
                         <span>{issue.category}</span>
+                        <span>
+                          {new Date(issue.createdAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
+                        </span>
+                      </div>
+                    </div>
             </div>
           </div>
           {(studentBranch || studentYear) && (
