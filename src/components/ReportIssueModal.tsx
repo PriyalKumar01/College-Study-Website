@@ -323,6 +323,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 <button
                   type="button"
                   onClick={loadUserIssues}
+                  disabled={isLoadingIssues}
+                  className="text-[11px] font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <RefreshCw className={`w-3 h-3 ${isLoadingIssues ? 'animate-spin' : ''}`} />
+                  Refresh Status
+                </button>
+              )}
+            </div>
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
