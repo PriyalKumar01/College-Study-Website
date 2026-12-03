@@ -46,6 +46,7 @@ const AppLayout = () => {
             </div>
           )}
           <Outlet />
+          <div className={`${isApproved ? 'h-24' : 'h-16'} md:hidden shrink-0`} aria-hidden="true" />
           {!canAccessFullExperience && <ProfileCompletionModal />}
         </main>
       </div>
