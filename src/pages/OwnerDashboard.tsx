@@ -1341,6 +1341,10 @@ const OwnerDashboard = () => {
   const [resolvingContactId, setResolvingContactId] = useState<string | null>(null);
 
   const loadContactRequests = useCallback(async () => {
+    setIsLoadingContacts(true);
+    try {
+      const data = await fetchAllContactRequests();
+      setContactRequests(data);
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
