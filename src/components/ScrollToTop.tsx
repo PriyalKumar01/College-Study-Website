@@ -44,11 +44,12 @@ const ScrollToTop = () => {
       setIsVisible(offset > 300);
     };
 
-    return () => window.removeEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, true);
+    return () => window.removeEventListener('scroll', toggleVisibility, true);
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({
+    window.scrollTo({ top: 0, behavior: 'smooth' });
       top: 0,
       behavior: 'smooth',
     });
