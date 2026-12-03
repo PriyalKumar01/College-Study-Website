@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UsefulWebsitesDropdown, USEFUL_WEBSITES } from './UsefulWebsitesDropdown';
 import { ReportIssueModal } from './ReportIssueModal';
 import InstallPWAButton from './InstallPWAButton';
+import QwikSaveBanner from './QwikSaveBanner';
 interface NavbarProps {
   onOpenAuth?: (mode: 'signin' | 'signup') => void;
 }
