@@ -1349,6 +1349,10 @@ const OwnerDashboard = () => {
       console.error('Failed to load contact requests:', e);
     } finally {
       setIsLoadingContacts(false);
+    }
+  }, []);
+
+  useEffect(() => {
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
