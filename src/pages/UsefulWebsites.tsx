@@ -30,6 +30,8 @@ export const USEFUL_PORTALS_DATA: UsefulPortal[] = [
     badge: 'Partner Tool • 100% Free',
     highlights: ['ChatGPT & AI Chat to PDF', 'Reels, YT & FB Downloader', 'Compress, Merge, IMG & PPT PDF + QR Studio'],
     icon: Sparkles,
+    logoUrl: '/qwiksave-logo.jpg',
+    featured: true,
   },
   {
     id: 'hbtu-erp',
