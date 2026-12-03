@@ -5111,6 +5111,10 @@ const OwnerDashboard = () => {
                               if (!window.confirm(`Delete contact request from ${req.name}?`)) return;
                               await deleteContactRequest(req.id);
                               toast({ title: 'Request deleted' });
+                              loadContactRequests();
+                            }}
+                            className="text-xs text-muted-foreground hover:text-rose-600 h-8 px-2.5 rounded-md"
+                          >
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
