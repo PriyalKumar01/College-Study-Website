@@ -77,17 +77,18 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return false;
   };
 
-  const fetchUserRole = async (email: string | undefined, force = false) => {
+  const fetchUserRole = async (email: string | undefined, force = false): Promise<UserRole> => {
     if (!email) {
       setUserRole('member');
-      return;
+      return 'member';
     }
 
+    const cleanEmail = email.toLowerCase().trim();
     if (!force) {
-      const cachedRole = getCachedData<UserRole>(`role_${email}`, DEFAULT_CACHE_TTL_MS);
+      const cachedRole = getCachedData<UserRole>(`role_${cleanEmail}`, DEFAULT_CACHE_TTL_MS);
       if (cachedRole) {
         setUserRole(cachedRole);
-        return;
+        return cachedRole;
       }
     }
 
@@ -95,7 +96,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const { data, error } = await supabase
         .from('admin_roles')
         .select('role')
-        .eq('user_email', email)
+        .ilike('user_email', cleanEmail)
         .neq('role', 'removed')
         .maybeSingle();
 
