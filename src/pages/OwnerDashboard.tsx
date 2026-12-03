@@ -5107,6 +5107,10 @@ const OwnerDashboard = () => {
                           <Button
                             variant="ghost"
                             size="sm"
+                            onClick={async () => {
+                              if (!window.confirm(`Delete contact request from ${req.name}?`)) return;
+                              await deleteContactRequest(req.id);
+                              toast({ title: 'Request deleted' });
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
