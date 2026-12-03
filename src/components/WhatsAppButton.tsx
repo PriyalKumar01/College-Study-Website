@@ -54,9 +54,10 @@ const WhatsAppButton = () => {
           </button>
         </div>
       </div>
-    </div>
+
+      <ContactUsModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+    </>
   );
 };
 
 export default WhatsAppButton;
-// Reviewed: academic catalog & interface consistency check (v2.0.112)
