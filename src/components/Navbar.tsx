@@ -56,6 +56,8 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
   ];
   const mobileNavItems = isApproved ? authenticatedMobileItems : defaultMobileItems;
   const firstName = user?.user_metadata?.first_name || 'User';
+  const resolvedAvatar = (
+    ctxAvatarUrl ||
   return (
     <>
       <nav className="bg-white/85 dark:bg-slate-950/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/70 dark:supports-[backdrop-filter]:bg-slate-950/70 border-b border-gray-200 dark:border-slate-800 shadow-xs sticky top-0 inset-x-0 z-40 w-full shrink-0 transition-all duration-300">
