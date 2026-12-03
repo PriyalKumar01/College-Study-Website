@@ -125,3 +125,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
               <PhoneCall className="h-4 w-4" />
             </div>
             <div>
+              <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                Contact Us &amp; Support Request
+              </h2>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
