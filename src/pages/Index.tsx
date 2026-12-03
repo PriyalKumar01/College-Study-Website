@@ -499,6 +499,9 @@ const Index = () => {
                   alt="Qwik Save Logo"
                   className="h-11 sm:h-12 w-auto object-contain"
                 />
+              </div>
+              <div className="space-y-1.5 min-w-0">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-[10px] font-bold uppercase tracking-wider">
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
