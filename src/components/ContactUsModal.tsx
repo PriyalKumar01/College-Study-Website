@@ -49,3 +49,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         const dbName = [data.first_name, data.last_name].filter(Boolean).join(' ').trim();
         if (dbName) setName(dbName);
         if (data.mobile_number) setWhatsapp(data.mobile_number);
+        if (data.branch) setBranch(data.branch);
+        if (data.college) setCollege(data.college);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, user, verifiedEmail]);
