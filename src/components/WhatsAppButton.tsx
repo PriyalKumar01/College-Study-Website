@@ -19,6 +19,12 @@ const WhatsAppButton = () => {
         >
           {/* Hover tooltip label (Desktop only) */}
           <div
+            className={`
+              hidden sm:block absolute right-16 bg-white dark:bg-slate-800 
+              text-slate-800 dark:text-white px-3.5 py-1.5 rounded-md 
+              shadow-lg border border-slate-200 dark:border-slate-700 whitespace-nowrap font-semibold text-xs
+              transition-all duration-300 ease-in-out
+              ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6 pointer-events-none'}
           Contact Us
         </div>
         
