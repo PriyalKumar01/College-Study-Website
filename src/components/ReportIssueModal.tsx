@@ -362,6 +362,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                           <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/30 rounded text-[10px] px-2 py-0.5 flex items-center gap-1 shrink-0">
                             <Clock className="w-3 h-3" />
                             Pending
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
             </div>
           </div>
           {(studentBranch || studentYear) && (
