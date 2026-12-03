@@ -166,8 +166,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         .from('profiles')
         .select('banned_until, approval_status');
 
-      if (userObj.email) {
-        query = query.or(`id.eq.${userObj.id},user_id.eq.${userObj.id},email.eq.${userObj.email.toLowerCase().trim()}`);
+      if (email) {
+        query = query.or(`id.eq.${userObj.id},user_id.eq.${userObj.id},email.ilike.${email}`);
       } else {
         query = query.or(`id.eq.${userObj.id},user_id.eq.${userObj.id}`);
       }
@@ -335,9 +335,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           if (isAllowed) {
             setApprovalStatus('approved');
             try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
-          } else {
-            setApprovalStatus('pending');
-            try { localStorage.setItem('csh_approval_status', 'pending'); } catch {}
           }
 
           // Check profile completion immediately
@@ -345,13 +342,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
           // Defer verification to next tick outside GoTrue auth dispatch lock
           setTimeout(async () => {
+            const resolvedRole = await fetchUserRole(activeUser.email);
             const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
-            if (isBlocked) return;
+            if (isBlocked) {
+              setLoading(false);
+              return;
+            }
 
-            const isUserBanned = await checkBanAndApproval(activeUser);
+            const isUserBanned = await checkBanAndApproval(activeUser, false, resolvedRole);
             if (isUserBanned) return;
 
-            fetchUserRole(activeUser.email);
             syncUserMetadataIfIncomplete(activeUser);
           }, 0);
         } else if (_event === 'SIGNED_OUT') {
