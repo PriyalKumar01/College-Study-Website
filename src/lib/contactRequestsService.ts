@@ -33,3 +33,7 @@ function saveLocalRequest(req: ContactRequest) {
     const existing = getLocalRequests();
     const updated = [req, ...existing.filter((r) => r.id !== req.id)];
     localStorage.setItem(LOCAL_CONTACT_KEY, JSON.stringify(updated));
+  } catch {}
+}
+
+export async function submitContactRequest(payload: {
