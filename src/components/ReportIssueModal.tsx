@@ -383,13 +383,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
               </div>
             )}
           </div>
-                {studentBranch}
-              </span>
-              <span className="text-[10px] text-slate-400">
-                {studentYear ? `Year ${studentYear}` : ''}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Form */}
