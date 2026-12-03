@@ -77,3 +77,7 @@ export async function submitContactRequest(payload: {
       ...dataPayload,
       id: data?.id || `contact-${Date.now()}`,
       createdAt: data?.created_at || createdAt,
+    };
+
+    saveLocalRequest(fullReq);
+    return { success: true, request: fullReq };
