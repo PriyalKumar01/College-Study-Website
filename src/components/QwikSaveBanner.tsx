@@ -29,3 +29,7 @@ const QwikSaveBanner = () => {
     if (isEmailAccount && !isConfirmed) {
       setVisible(false);
       return;
+    }
+
+    try {
+      const raw = localStorage.getItem(DISMISS_KEY);
