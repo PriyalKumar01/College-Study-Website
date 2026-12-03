@@ -289,6 +289,8 @@ export const UsefulWebsites: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`group border transition-all duration-200 p-5 rounded-none sm:rounded-[4px] flex flex-col justify-between relative shadow-xs cursor-pointer ${
+                  portal.featured
+                    ? 'border-sky-300 dark:border-sky-700/80 bg-gradient-to-b from-sky-50/60 to-white dark:from-sky-950/25 dark:to-slate-900/95 hover:border-emerald-500 dark:hover:border-emerald-500/80 hover:shadow-[0_4px_24px_rgba(16,185,129,0.16)]'
                 className="group border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-emerald-500 dark:hover:border-emerald-500/70 transition-all duration-200 p-5 rounded-none sm:rounded-[4px] flex flex-col justify-between hover:shadow-[0_4px_24px_rgba(16,185,129,0.12)] relative shadow-xs"
               >
                 <div className="space-y-3.5">
