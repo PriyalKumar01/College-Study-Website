@@ -407,10 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-                        })}
-                      </span>
-                    </div>
-                  </div>
                 );
               })}
             </div>
