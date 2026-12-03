@@ -4996,6 +4996,10 @@ const OwnerDashboard = () => {
             </div>
 
             {isLoadingContacts ? (
+              <div className="py-14 text-center text-muted-foreground flex flex-col items-center justify-center gap-3">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+                <p className="text-xs sm:text-sm">Fetching contact requests...</p>
+              </div>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
