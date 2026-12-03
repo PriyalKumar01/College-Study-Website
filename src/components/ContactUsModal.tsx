@@ -73,3 +73,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
 
     if (!name.trim() || !whatsapp.trim() || !reason.trim()) {
       toast({
+        title: 'Missing Details',
+        description: 'Please provide your Name, WhatsApp number, and Reason/Issue for contact.',
+        variant: 'destructive',
+      });
