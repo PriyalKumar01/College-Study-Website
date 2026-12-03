@@ -5087,6 +5087,10 @@ const OwnerDashboard = () => {
                             </Button>
                           )}
                           {!isResolved && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={resolvingContactId === req.id}
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
