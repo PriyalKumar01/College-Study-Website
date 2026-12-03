@@ -34,6 +34,10 @@ const ScrollToTop = () => {
   useEffect(() => {
     const toggleVisibility = (e?: Event) => {
       const target = e?.target as HTMLElement | Document | null;
+      const mainEl = document.querySelector('main');
+      const offset =
+        (target && target !== document && 'scrollTop' in target ? (target as HTMLElement).scrollTop : 0) ||
+        mainEl?.scrollTop ||
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
