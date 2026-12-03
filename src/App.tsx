@@ -14,7 +14,6 @@ import { ThemeProvider } from "./providers/ThemeProvider";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { SidebarProvider } from "./contexts/SidebarContext";
 import CookieConsent from "./components/CookieConsent";
-import StudyDisclaimerModal from "./components/StudyDisclaimerModal";
 import CustomCursor from "./components/CustomCursor";
 import WhatsAppButton from "./components/WhatsAppButton";
 import AIAssistant from "./components/ai-assistant/AIAssistant";
