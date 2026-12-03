@@ -3417,6 +3417,9 @@ const OwnerDashboard = () => {
               <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold mt-0.5">Reported Issues</p>
             </div>
           </div>
+
+            </div>
+          </div>
         </div>
 
         {/* ── Control Panel Full Workspace Pop-up Modal ── */}
