@@ -386,14 +386,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
         </div>
 
         {/* Pinned Footer matching AdminApplicationModal */}
-              <SelectTrigger className="h-9 text-xs rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 focus:ring-1 focus:ring-slate-400">
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl">
-                <SelectItem value="Notes & Syllabus Content">Notes & Syllabus Content</SelectItem>
-                <SelectItem value="Coding Space & Contest Bug">Coding Space & Contest Bug</SelectItem>
-                <SelectItem value="GATE Study Feature">GATE Study Feature</SelectItem>
-                <SelectItem value="Account & Access Verification">Account & Access</SelectItem>
+        <div className="shrink-0 p-3 sm:px-6 sm:py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-2.5">
                 <SelectItem value="Website Glitch / UI Bug">Website Glitch / UI Bug</SelectItem>
                 <SelectItem value="General Feedback / Suggestion">General Suggestion</SelectItem>
               </SelectContent>
