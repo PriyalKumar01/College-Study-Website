@@ -80,8 +80,9 @@ const Footer = () => {
           {/* Academic Notes Links */}
           <div className="lg:col-span-3">
             <h3 className="font-bold text-indigo-400 mb-3 uppercase tracking-wider text-[11px]">
-          {/* Quick Links Column */}
-          <div>
+              Academic Notes
+            </h3>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
             <h3 className="font-extrabold text-white mb-6 uppercase tracking-widest text-xs text-indigo-400">Quick Links</h3>
             <div className="space-y-3 text-sm">
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/notes")}>
