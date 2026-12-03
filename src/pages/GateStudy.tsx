@@ -233,21 +233,41 @@ const GateStudy = () => {
       return;
     }
 
-    // Owner and Admin automatically have full access
-    if (isOwner || isAdmin) {
+    const email = (user.email || '').toLowerCase().trim();
+    const isDirectHbtuOrStaff =
+      isOwner ||
+      isAdmin ||
+      email === 'priyalkumar06@gmail.com' ||
+      email.endsWith('@hbtu.ac.in');
+
+    // Official @hbtu.ac.in student accounts, Owner, and Admins get direct instant access
+    if (isDirectHbtuOrStaff) {
       setIsRegistered(true);
       setAccessStatus('approved');
       setShowRegModal(false);
       setCheckingAccess(false);
+
+      // Quietly pick matching target branch from profile if available
+      try {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('branch')
+          .or(`id.eq.${user.id},user_id.eq.${user.id}`)
+          .maybeSingle();
+        const profBranch = (profile?.branch || user.user_metadata?.branch || '').toUpperCase().trim();
+        if (BRANCH_OPTIONS.some((b) => b.value === profBranch)) {
+          setSelectedBranch(profBranch);
+        }
+      } catch {}
       return;
     }
 
     if (!force) {
       const cachedAccess = getCachedData<{ status: 'approved' | 'pending' | 'none'; branch?: string }>(`gate_access_${user.id}`, 5 * 60 * 1000);
-      if (cachedAccess) {
-        setAccessStatus(cachedAccess.status);
-        setIsRegistered(cachedAccess.status === 'approved');
-        setShowRegModal(cachedAccess.status === 'none');
+      if (cachedAccess?.status === 'approved') {
+        setAccessStatus('approved');
+        setIsRegistered(true);
+        setShowRegModal(false);
         if (cachedAccess.branch) setSelectedBranch(cachedAccess.branch);
         setCheckingAccess(false);
         return;
@@ -256,8 +276,8 @@ const GateStudy = () => {
 
     setCheckingAccess(true);
     try {
-      // Check if gate_study access exists in premium_purchases table
-      const { data, error } = await supabase
+      // Query Supabase premium_purchases for 'gate_study' by user_id OR email so cleared browser data never loses approval
+      const { data: rows, error } = await (supabase as any)
         .from('premium_purchases')
         .select('*')
         .eq('user_id', user.id)
