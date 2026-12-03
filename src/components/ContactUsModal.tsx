@@ -45,3 +45,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
+        if (!active || !data) return;
+        const dbName = [data.first_name, data.last_name].filter(Boolean).join(' ').trim();
+        if (dbName) setName(dbName);
+        if (data.mobile_number) setWhatsapp(data.mobile_number);
