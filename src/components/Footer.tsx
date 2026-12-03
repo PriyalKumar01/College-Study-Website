@@ -130,8 +130,9 @@ const Footer = () => {
                 >
                   {item.label}
                 </button>
-                <span>Placement Roadmap</span>
-              </div>
+              ))}
+            </div>
+          </div>
             </div>
           </div>
 
