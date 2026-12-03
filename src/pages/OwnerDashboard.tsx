@@ -3418,6 +3418,13 @@ const OwnerDashboard = () => {
             </div>
           </div>
 
+          {/* 12. Contact Requests */}
+          <div 
+            onClick={() => { setActiveModalSection('contact_requests'); loadContactRequests(); }}
+            className={`group cursor-pointer rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 border shadow-xs hover:shadow-md hover:-translate-y-0.5 ${
+              activeModalSection === 'contact_requests'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/30 text-foreground'
+                : 'bg-card border-border/80 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 hover:border-emerald-300 dark:hover:border-emerald-700 text-foreground'
             </div>
           </div>
         </div>
