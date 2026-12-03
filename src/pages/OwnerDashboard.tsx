@@ -5039,6 +5039,10 @@ const OwnerDashboard = () => {
                             </span>
                             {req.branch && (
                               <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
+                                {req.branch}
+                              </span>
+                            )}
+                            {req.college && (
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
