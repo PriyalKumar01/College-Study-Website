@@ -23,7 +23,7 @@ const ProfileDropdown = () => {
   if (!user) return null;
 
   const cachedAvatar = user.id ? (() => { try { return sessionStorage.getItem(`cached_avatar_${user.id}`) || localStorage.getItem(`csh_avatar_${user.id}`); } catch { return null; } })() : null;
-  const avatarUrl = cachedAvatar?.trim() || user.user_metadata?.avatar_url?.trim() || user.user_metadata?.picture?.trim() || '';
+  const avatarUrl = (ctxAvatarUrl || cachedAvatar || user.user_metadata?.avatar_url || user.user_metadata?.picture || '').trim();
   const avatarEmoji = user.user_metadata?.avatar || '👤';
   const rawFirst = (user.user_metadata?.first_name || '').trim();
   const isNum = /^\d+$/.test(rawFirst.replace(/[\s._-]+/g, ''));
