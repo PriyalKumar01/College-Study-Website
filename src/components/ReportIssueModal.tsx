@@ -385,9 +385,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
           </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3 pt-1">
-          <div>
             <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
               Issue Category
             </label>
