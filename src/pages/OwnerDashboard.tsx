@@ -1337,6 +1337,10 @@ const OwnerDashboard = () => {
   // Contact Us requests state
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
   const [isLoadingContacts, setIsLoadingContacts] = useState(false);
+  const [contactFilter, setContactFilter] = useState<'all' | 'pending' | 'resolved'>('all');
+  const [resolvingContactId, setResolvingContactId] = useState<string | null>(null);
+
+  const loadContactRequests = useCallback(async () => {
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
