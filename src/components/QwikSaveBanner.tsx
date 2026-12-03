@@ -163,3 +163,11 @@ const QwikSaveBanner = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default QwikSaveBanner;
