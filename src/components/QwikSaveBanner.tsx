@@ -139,3 +139,7 @@ const QwikSaveBanner = () => {
                         ChatGPT & AI Chat to PDF
                       </span>
                       <span className="inline-flex items-center gap-1">
+                        <Video className="h-3 w-3 text-rose-400" />
+                        YouTube Shorts, Reels & FB Video Downloader
+                      </span>
+                      <span className="inline-flex items-center gap-1">
