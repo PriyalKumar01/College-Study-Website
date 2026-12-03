@@ -183,6 +183,9 @@ const Footer = () => {
               onClick={() => handleNavigation('/terms-of-service')}
               className="hover:text-white hover:underline cursor-pointer transition-colors"
             >
+              Terms of Service
+            </button>
+            <button
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/privacy")}>Privacy Policy</span>
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/terms")}>Terms of Service</span>
           </div>
