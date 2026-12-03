@@ -279,6 +279,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                     <SelectItem value="Account & Access Verification">Account & Access</SelectItem>
                     <SelectItem value="Website Glitch / UI Bug">Website Glitch / UI Bug</SelectItem>
                     <SelectItem value="General Feedback / Suggestion">General Suggestion</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Issue Subject <span className="text-red-500">*</span>
+                </label>
+                <Input
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
