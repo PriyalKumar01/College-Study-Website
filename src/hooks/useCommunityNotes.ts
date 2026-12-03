@@ -10,7 +10,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     ? [...semester].sort().join('|')
     : (semester || 'all');
 
-  const cacheKey = `notes_${category}_${semesterKey}`;
+  const cacheKey = `notes_v2_${category}_${semesterKey}`;
 
   // Keep a stable ref to semester query filter to prevent callback invalidation
   const semesterRef = useRef(semester);
