@@ -231,6 +231,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   disabled
                   className="h-9 text-xs font-mono rounded-md bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                  <GraduationCap className="h-3 w-3 text-slate-400" />
+                  <span>Branch</span>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
