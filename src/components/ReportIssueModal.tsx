@@ -389,14 +389,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
         <div className="shrink-0 p-3 sm:px-6 sm:py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-2.5">
           <button
             type="button"
-            <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              Issue Subject
-            </label>
-            <Input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g., Missing Unit 3 notes in Chemical Engineering"
+            onClick={onClose}
               required
               className="h-9 text-xs rounded-xl border-slate-300 dark:border-slate-700 focus:ring-1 focus:ring-slate-400"
             />
