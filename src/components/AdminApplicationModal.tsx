@@ -25,6 +25,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const verifiedEmail = (user?.email || '').trim().toLowerCase();
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
