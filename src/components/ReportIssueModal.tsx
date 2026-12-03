@@ -62,6 +62,8 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
   const [userIssues, setUserIssues] = useState<ReportedIssue[]>([]);
   const [isLoadingIssues, setIsLoadingIssues] = useState(false);
 
+  const verifiedEmail = (user?.email || '').trim().toLowerCase();
+
   useEffect(() => {
     if (user) {
       const meta = user.user_metadata || {};
