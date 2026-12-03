@@ -110,7 +110,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
     if (isOpen && verifiedEmail) {
       loadUserIssues();
     }
-  }, [isOpen, userEmail]);
+  }, [isOpen, verifiedEmail]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
