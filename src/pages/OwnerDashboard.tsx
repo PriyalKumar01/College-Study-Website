@@ -3432,6 +3432,10 @@ const OwnerDashboard = () => {
                 <PhoneCall className="h-5 w-5" />
               </div>
               {contactRequests.filter(r => r.status === 'pending').length > 0 && (
+                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] px-2 py-0.5 font-bold rounded-full animate-pulse">
+                  {contactRequests.filter(r => r.status === 'pending').length} PENDING
+                </Badge>
+              )}
             </div>
           </div>
         </div>
