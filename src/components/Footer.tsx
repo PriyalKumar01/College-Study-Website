@@ -133,8 +133,9 @@ const Footer = () => {
               ))}
             </div>
           </div>
-            </div>
-          </div>
+
+          {/* Support & Partner */}
+          <div className="lg:col-span-2 space-y-3">
 
           {/* Help & Support Column */}
           <div>
