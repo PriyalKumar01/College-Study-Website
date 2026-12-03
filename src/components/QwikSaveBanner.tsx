@@ -45,3 +45,7 @@ const QwikSaveBanner = () => {
     const timer = window.setTimeout(() => {
       setVisible(true);
     }, 500);
+
+    return () => window.clearTimeout(timer);
+  }, [user, loading, approvalStatus]);
+
