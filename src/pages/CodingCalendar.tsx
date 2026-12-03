@@ -56,7 +56,7 @@ const saveCodingAccessRecord = async (
           user_id: userId,
           payment_status: status,
           razorpay_payment_id: paymentId,
-          user_email: email,
+          user_email: cleanEmail,
         })
         .eq('id', existing.id);
 
@@ -69,7 +69,7 @@ const saveCodingAccessRecord = async (
         .from('premium_purchases')
         .insert({
           user_id: userId,
-          user_email: email,
+          user_email: cleanEmail,
           plan: 'coding_calendar',
           amount_paid: 0,
           original_amount: 0,
@@ -92,7 +92,7 @@ const saveCodingAccessRecord = async (
 const CodingCalendar: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isOwner, isAdmin } = useAuth();
+  const { user, loading: authLoading, isOwner, isAdmin } = useAuth();
 
   const [activeTab, setActiveTab] = useState<ActiveCodingTab>('calendar');
   const [contests, setContests] = useState<ContestEvent[]>(() => getContestSchedule());
@@ -106,8 +106,10 @@ const CodingCalendar: React.FC = () => {
   // Onboarding walkthrough display
   const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
 
-  // Check user access and HBTU domain
+  // Check user access directly against role, HBTU domain, and Supabase database (survives browser data wipe)
   const checkCodingAccess = async (showRefreshToast = false) => {
+    if (authLoading) return;
+
     if (!user) {
       setCheckingAccess(false);
       return;
