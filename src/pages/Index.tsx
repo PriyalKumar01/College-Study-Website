@@ -545,7 +545,7 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16">
+      <section className="py-12 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="bg-white dark:bg-card rounded-3xl shadow-xl border border-gray-100 dark:border-border p-5 md:p-12 relative overflow-hidden">
