@@ -116,7 +116,8 @@ const Footer = () => {
           </div>
 
           {/* Tools & Portals Links */}
-                <span>Career Pages Directory</span>
+          <div className="lg:col-span-2">
+            <h3 className="font-bold text-emerald-400 mb-3 uppercase tracking-wider text-[11px]">
               </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
                 <span>HR Contacts Directory</span>
