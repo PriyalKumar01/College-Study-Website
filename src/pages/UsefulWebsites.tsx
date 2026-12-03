@@ -336,10 +336,8 @@ export const UsefulWebsites: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Direct Action: Direct Square Link Button */}
+                {/* Direct Action: Full card hover lights button in green */}
                 <div className="pt-4 mt-3 border-t border-slate-100 dark:border-slate-800">
-                  <a
-                    href={portal.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-none sm:rounded-[3px] bg-slate-900 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider transition-all duration-150 border border-slate-900 dark:border-slate-700/80 hover:border-emerald-600 cursor-pointer shadow-xs"
