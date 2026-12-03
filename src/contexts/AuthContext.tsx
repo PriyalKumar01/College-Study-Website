@@ -403,6 +403,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           setUserRole('member');
           setApprovalStatus('approved');
           setIsProfileComplete(false);
+          setAvatarUrl('');
           setLoading(false);
           try {
             localStorage.removeItem('csh_approval_status');
