@@ -147,3 +147,7 @@ const QwikSaveBanner = () => {
                         Private Chat to QR Code
                       </span>
                       <span className="inline-flex items-center gap-1">
+                        <FileStack className="h-3 w-3 text-amber-400" />
+                        Compress PDF, JPG/PNG & PPT to PDF
+                      </span>
+                    </div>
