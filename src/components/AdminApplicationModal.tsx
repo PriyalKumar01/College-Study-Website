@@ -53,6 +53,10 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
         if (data.mobile_number) setPhone(data.mobile_number);
         if (data.branch) setBranch(data.branch);
         if (data.year) setBatchYear(String(data.year));
+        if (data.college) setCollege(data.college);
+      });
+
+    return () => {
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
