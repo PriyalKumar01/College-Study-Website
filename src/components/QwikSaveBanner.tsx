@@ -13,3 +13,7 @@ const QwikSaveBanner = () => {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
+    if (loading || !user || approvalStatus === 'rejected') {
+      setVisible(false);
+      return;
+    }
