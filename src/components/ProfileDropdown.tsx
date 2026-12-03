@@ -40,7 +40,7 @@ const ProfileDropdown = () => {
       <DropdownMenuTrigger className="focus:outline-none">
         <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
           <Avatar className={`h-8 w-8 sm:h-9 sm:w-9 border-2 ${isPending ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-primary/20'}`}>
-            <AvatarImage src={avatarUrl} />
+            <AvatarImage src={avatarUrl} referrerPolicy="no-referrer" className="object-cover" />
             <AvatarFallback className="bg-primary/10 text-base font-bold">
               {firstName ? firstName[0].toUpperCase() : avatarEmoji}
             </AvatarFallback>
