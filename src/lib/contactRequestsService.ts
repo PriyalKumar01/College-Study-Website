@@ -145,3 +145,7 @@ export async function markContactRequestResolved(
     status: 'resolved',
     resolvedAt,
   });
+
+  try {
+    if (!requestId.startsWith('contact-')) {
+      const { error } = await (supabase as any)
