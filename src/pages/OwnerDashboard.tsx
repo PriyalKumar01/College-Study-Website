@@ -4952,6 +4952,10 @@ const OwnerDashboard = () => {
               CONTACT REQUESTS TAB
              ======================================================== */}
           <TabsContent value="contact_requests" className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+                  <PhoneCall className="h-5 w-5 text-emerald-600" />
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
