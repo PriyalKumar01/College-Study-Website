@@ -5008,6 +5008,10 @@ const OwnerDashboard = () => {
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3.5">
+                {filteredContactRequests.map((req) => {
+                  const isResolved = req.status === 'resolved';
+                  const rawDigits = (req.whatsapp || '').replace(/\D/g, '');
+                  const waDigits = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
