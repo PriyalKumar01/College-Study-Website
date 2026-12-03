@@ -5000,6 +5000,10 @@ const OwnerDashboard = () => {
                 <Loader2 className="h-7 w-7 animate-spin text-primary" />
                 <p className="text-xs sm:text-sm">Fetching contact requests...</p>
               </div>
+            ) : filteredContactRequests.length === 0 ? (
+              <div className="py-14 text-center border-2 border-dashed border-border rounded-lg bg-muted/20">
+                <CheckCircle className="h-10 w-10 text-emerald-500 mx-auto mb-2 opacity-80" />
+                <h4 className="font-bold text-foreground">No Contact Requests</h4>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
