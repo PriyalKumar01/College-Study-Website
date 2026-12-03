@@ -177,3 +177,11 @@ export async function deleteContactRequest(requestId: string): Promise<{ success
         .eq('id', requestId);
       if (error) throw error;
     }
+    const existing = getLocalRequests().filter((r) => r.id !== requestId);
+    localStorage.setItem(LOCAL_CONTACT_KEY, JSON.stringify(existing));
+    return { success: true };
+  } catch (err) {
+    console.warn('Failed deleting contact request:', err);
+    return { success: false };
+  }
+}
