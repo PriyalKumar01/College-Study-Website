@@ -1345,6 +1345,10 @@ const OwnerDashboard = () => {
     try {
       const data = await fetchAllContactRequests();
       setContactRequests(data);
+    } catch (e) {
+      console.error('Failed to load contact requests:', e);
+    } finally {
+      setIsLoadingContacts(false);
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
