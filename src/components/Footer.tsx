@@ -54,9 +54,11 @@ const Footer = () => {
                 <img
                   src="/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png"
                   alt="College Study"
-                src="/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png"
-                alt="College Study Hub"
-                className="h-10 w-auto"
+                  className="h-8 w-auto object-contain"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
