@@ -5075,6 +5075,14 @@ const OwnerDashboard = () => {
                               WhatsApp
                             </Button>
                           )}
+                          {req.email && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => window.open(`mailto:${req.email}?subject=${encodeURIComponent('Regarding your College Study support request')}`, '_blank')}
+                              className="text-xs font-semibold h-8 px-3 rounded-md gap-1.5"
+                            >
+                              <Mail className="h-3.5 w-3.5" />
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
