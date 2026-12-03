@@ -243,6 +243,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 <Input
                   type="text"
                   value={studentBranch}
+                  onChange={(e) => setStudentBranch(e.target.value)}
+                  placeholder="e.g. CSE, IT, ME..."
+                  className="h-9 text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+                />
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
