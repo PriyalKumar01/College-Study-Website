@@ -69,3 +69,7 @@ export async function submitContactRequest(payload: {
         is_active: false,
       })
       .select('id, created_at')
+      .single();
+
+    if (error) throw error;
+
