@@ -145,8 +145,9 @@ const Footer = () => {
                 className="flex items-start gap-2 text-slate-300/90 hover:text-white transition-colors break-all"
               >
                 <Mail className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
-                <Mail className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
-                <div>
+                <span>collegestudy.support@gmail.com</span>
+              </a>
+              <button
                   <p className="text-slate-355 hover:text-white transition-colors cursor-pointer font-semibold break-all" onClick={() => window.open('mailto:collegestudy.support@gmail.com')}>
                     collegestudy.support@gmail.com
                   </p>
