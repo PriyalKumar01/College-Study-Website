@@ -5103,6 +5103,10 @@ const OwnerDashboard = () => {
                               <CheckCircle className="h-3.5 w-3.5" />
                               Mark Resolved
                             </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
