@@ -20,6 +20,9 @@ const CODING_PREP_LINKS = [
   { label: 'Placement Prep', to: '/placement-preparation' },
   { label: 'Fresher Roadmap', to: '/roadmaps/fresher-job-guide' },
   { label: 'ATS Resume', to: '/ats-friendly-resume' },
+];
+
+const TOOLS_PORTAL_LINKS = [
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
