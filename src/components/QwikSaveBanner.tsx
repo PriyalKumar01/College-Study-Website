@@ -9,3 +9,7 @@ const REAPPEAR_COOLDOWN_MS = 2 * 60 * 1000; // Re-show politely on next open/aft
 
 const QwikSaveBanner = () => {
   const { user, loading, approvalStatus } = useAuth();
+  const [visible, setVisible] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
