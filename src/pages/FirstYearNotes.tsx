@@ -1510,11 +1510,6 @@ const FirstYearNotes = () => {
                         <h3 className="font-bold text-foreground text-base leading-snug mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {subject.name}
                         </h3>
-                        {subject.description && (
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-3">
-                            {subject.description}
-                          </p>
-                        )}
                       </div>
 
                       {/* Playlists Accordion & View Action */}
@@ -1625,20 +1620,22 @@ const FirstYearNotes = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02, duration: 0.25 }}
                 >
-                  <div className="border border-border bg-card hover:border-amber-400/80 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col h-full relative">
+                  <div className="border border-border bg-card hover:border-amber-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
                     <RecommendationBadge note={note} />
-                    <div className="flex items-center gap-2 mb-3 pr-24 sm:pr-28">
-                      <PdfCardBadge />
-                      <span className="text-[10px] font-bold tracking-wider uppercase bg-muted text-muted-foreground px-2 py-0.5 rounded">
-                        Assignment 📝
-                      </span>
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] pr-20">
+                        <PdfCardBadge />
+                        <span className="text-[10px] font-bold tracking-wide uppercase bg-muted text-muted-foreground px-1.5 py-0.5 rounded whitespace-nowrap">
+                          Assignment
+                        </span>
+                      </div>
+
+                      <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
+                        {note.title}
+                      </h3>
                     </div>
 
-                    <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-3">
-                      {note.title}
-                    </h3>
-
-                    <div className="flex gap-2 pt-2 border-t border-border/50">
+                    <div className="flex gap-2 mt-auto pt-2.5 border-t border-border/60">
                       <button
                         onClick={() => viewInBrowser(note.url)}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
