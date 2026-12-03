@@ -153,3 +153,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 To keep support spam-free and verify your email automatically, please log in first to submit a contact request.
               </p>
+            </div>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
