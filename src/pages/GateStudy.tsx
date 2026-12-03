@@ -125,7 +125,7 @@ const PREPARATION_YEARS = Array.from({ length: 24 }, (_, i) => {
 const GateStudy = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isOwner, isAdmin } = useAuth();
+  const { user, loading: authLoading, isOwner, isAdmin } = useAuth();
 
   // Registration modal states
   const [showRegModal, setShowRegModal] = useState(false);
@@ -224,8 +224,10 @@ const GateStudy = () => {
   }, []);
 
 
-  // Check access in Supabase
+  // Check access in Supabase (direct access for Owner, Admin, and @hbtu.ac.in IDs; persistent DB approval for external accounts)
   const checkGateAccess = async (force = false) => {
+    if (authLoading) return;
+
     if (!user) {
       setCheckingAccess(false);
       return;
