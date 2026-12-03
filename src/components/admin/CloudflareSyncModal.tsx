@@ -275,14 +275,14 @@ export const CloudflareSyncModal: React.FC<CloudflareSyncModalProps> = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isSyncing}
-            className="text-xs"
+            className="text-xs rounded-md"
           >
             Close
           </Button>
           <Button
             onClick={handleStartSync}
             disabled={isSyncing || pendingNotes.length === 0}
-            className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 shadow-md cursor-pointer disabled:opacity-60"
+            className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 rounded-md shadow-sm cursor-pointer disabled:opacity-60"
           >
             {isSyncing ? (
               <>
