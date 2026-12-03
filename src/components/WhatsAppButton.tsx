@@ -13,9 +13,7 @@ const WhatsAppButton = () => {
       <div className={`fixed right-4 sm:right-6 ${user ? 'bottom-[76px] md:bottom-6' : 'bottom-4 md:bottom-6'} z-[140]`}>
         <div
           className="relative flex items-center cursor-pointer group"
-            hidden sm:block absolute right-16 bg-white dark:bg-gray-800 
-            text-gray-800 dark:text-white px-3.5 py-2 rounded-full 
-            shadow-lg border whitespace-nowrap font-medium text-xs
+          onMouseEnter={() => setIsHovered(true)}
             transition-all duration-500 ease-in-out
             ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8 pointer-events-none'}
           `}
