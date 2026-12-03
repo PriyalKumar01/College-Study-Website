@@ -247,6 +247,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   placeholder="e.g. CSE, IT, ME..."
                   className="h-9 text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                  <Building2 className="h-3 w-3 text-slate-400" />
+                  <span>College</span>
+                </label>
+                <Input
+                  type="text"
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
