@@ -1638,14 +1638,14 @@ const FirstYearNotes = () => {
                     <div className="flex gap-2 mt-auto pt-2.5 border-t border-border/60">
                       <button
                         onClick={() => viewInBrowser(note.url)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-md bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
                         disabled={note.url === '#'}
                       >
                         <Eye className="h-3.5 w-3.5" /> View
                       </button>
                       <button
                         onClick={() => handleDownload(note.url, note.title)}
-                        className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center p-2 rounded-md border border-border hover:bg-muted transition-colors cursor-pointer"
                         disabled={note.url === '#'}
                         title="Download PDF"
                       >
@@ -1738,10 +1738,11 @@ const FirstYearNotes = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.02, duration: 0.2 }}
                               >
-                                <div className="border border-border bg-card hover:border-indigo-400/80 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col h-full relative">
+                                <div className="border border-border bg-card hover:border-indigo-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
                                   <RecommendationBadge note={note} />
                                   
-                                  <div className="flex items-center gap-2 mb-2.5 pr-24 sm:pr-28">
+                                  <div className="flex-1 flex flex-col">
+                                    <div className="flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] pr-20">
                                       <PdfCardBadge />
                                       <span className="text-[10px] font-bold tracking-wider uppercase bg-red-500/10 text-red-600 dark:text-red-400 px-2 py-0.5 rounded border border-red-500/20">
                                         PYQ Paper ❓
