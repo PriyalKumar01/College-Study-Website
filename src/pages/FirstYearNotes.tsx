@@ -1168,15 +1168,15 @@ const FirstYearNotes = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02, duration: 0.25 }}
                 >
-                  <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-xl p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col h-full relative">
+                  <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col justify-between gap-3 h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
-                        className={`absolute top-3 ${note.recommended ? 'left-3' : 'right-3'} text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10`}
+                        className={`absolute top-3 ${note.recommended ? 'left-3' : 'right-3'} text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-md transition-colors z-10`}
                         onClick={() => handleDeleteCommunityNote(note.id!, note.fileName)}
                         title="Delete material"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
                     <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
