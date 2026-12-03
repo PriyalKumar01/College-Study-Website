@@ -638,9 +638,6 @@ const Index = () => {
 
 
 
-
-            <div>
-              <h3 className="font-semibold text-white mb-6 uppercase tracking-wider text-sm">Quick Links</h3>
               <div className="space-y-3">
                 <div className="hover:text-primary cursor-pointer transition-colors" onClick={() => handleNavigation("/notes")}>Notes</div>
                 <div className="hover:text-primary cursor-pointer transition-colors" onClick={() => handleNavigation("/opportunities")}>Opportunities</div>
