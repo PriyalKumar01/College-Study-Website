@@ -295,8 +295,9 @@ export const UsefulWebsites: React.FC = () => {
                 }`}
               >
                 <div className="space-y-3.5">
-                  {/* Top Row: Square Icon + Badge */}
+                  {/* Top Row: Official Logo / Square Icon + Badge */}
                   <div className="flex items-center justify-between gap-3">
+                    {portal.logoUrl ? (
                     <div className="w-9 h-9 rounded-none sm:rounded-[3px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:border-emerald-500/40 transition-colors shrink-0">
                       <Icon className="h-4 w-4" />
                     </div>
