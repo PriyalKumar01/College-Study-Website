@@ -23,7 +23,7 @@ export interface UsefulPortal {
 export const USEFUL_PORTALS_DATA: UsefulPortal[] = [
   {
     id: 'qwiksave',
-    name: 'QwikSave',
+    name: 'Qwik Save — Save in One Click',
     url: 'https://qwiksave.vercel.app/',
     category: 'AI & Student Tools',
     description: 'Convert shared ChatGPT, Claude, DeepSeek & Gemini conversations into clean, private PDF documents in one click without watermarks.',
