@@ -113,3 +113,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
             id: row.id,
             name: parsed.name || row.sent_by || 'Student',
             email: row.sent_by_email || parsed.email || '',
+            whatsapp: parsed.whatsapp || '',
+            branch: parsed.branch,
+            college: parsed.college,
+            reason: parsed.reason || '',
