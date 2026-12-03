@@ -2,11 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
-import { FileText, Calendar, Eye, Clock, BookOpen, AlertCircle } from 'lucide-react';
+import { FileText, BookOpen } from 'lucide-react';
 
 interface Material {
   id: string;
@@ -22,10 +18,22 @@ interface Material {
   uploaded_at: string | null;
 }
 
-const statusConfig: Record<string, { label: string; className: string }> = {
-  pending: { label: 'Pending', className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' },
-  approved: { label: 'Approved', className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
-  rejected: { label: 'Rejected', className: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' },
+const statusConfig: Record<string, { label: string; rowClass: string; badgeClass: string }> = {
+  approved: {
+    label: 'Accepted',
+    rowClass: 'bg-emerald-500/[0.08] border-emerald-500/25 dark:bg-emerald-500/[0.10] dark:border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+  },
+  rejected: {
+    label: 'Rejected',
+    rowClass: 'bg-rose-500/[0.08] border-rose-500/25 dark:bg-rose-500/[0.10] dark:border-rose-500/30',
+    badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+  },
+  pending: {
+    label: 'Pending',
+    rowClass: 'bg-amber-500/[0.07] border-amber-500/25 dark:bg-amber-500/[0.10] dark:border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+  },
 };
 
 interface MySubmissionsProps {
@@ -62,23 +70,18 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center py-10">
+        <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   if (materials.length === 0) {
     return (
-      <Card className="gradient-card text-center py-12">
-        <CardContent>
-          <BookOpen className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-xl font-semibold mb-2">No submissions yet</h3>
-          <p className="text-muted-foreground">
-            Upload your first study material using the form above!
-          </p>
-        </CardContent>
-      </Card>
+      <div className="border border-border bg-card rounded-lg text-center py-10 px-4">
+        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-2.5" />
+        <h3 className="text-base font-semibold">No submissions yet</h3>
+      </div>
     );
   }
 
