@@ -280,48 +280,32 @@ const GateStudy = () => {
       const { data: rows, error } = await (supabase as any)
         .from('premium_purchases')
         .select('*')
-        .eq('user_id', user.id)
+        .or(`user_id.eq.${user.id},user_email.ilike.${email}`)
         .eq('plan', 'gate_study')
         .order('purchased_at', { ascending: false })
-        .maybeSingle();
+        .limit(10);
 
       if (error) throw error;
 
-      if (data) {
-        if (data.payment_status === 'completed' || data.payment_status === 'free' || data.payment_status === 'approved') {
-          setIsRegistered(true);
-          setAccessStatus('approved');
-          setShowRegModal(false);
-          // Fetch target branch from purchase or profiles to set active tab
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('branch, college, year')
-            .or(`id.eq.${user.id},user_id.eq.${user.id}`)
-            .maybeSingle();
-          const targetBr = (data as any).target_branch || (data as any).branch || profile?.branch || 'CSE';
+      const approvedRow = rows?.find((r: any) =>
+        r.payment_status === 'completed' || r.payment_status === 'free' || r.payment_status === 'approved'
+      );
+      const pendingRow = rows?.find((r: any) =>
+        r.payment_status === 'pending' || r.payment_status === 'pending_approval'
+      );
+
+      if (approvedRow) {
+        setIsRegistered(true);
+        setAccessStatus('approved');
+        setShowRegModal(false);
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('branch, college, year')
+          .or(`id.eq.${user.id},user_id.eq.${user.id}`)
+          .maybeSingle();
+        const targetBr = approvedRow.target_branch || approvedRow.branch || profile?.branch || 'CSE';
+        if (BRANCH_OPTIONS.some((b) => b.value === targetBr)) {
           setSelectedBranch(targetBr);
-          setCachedData(`gate_access_${user.id}`, { status: 'approved', branch: targetBr });
-        } else if (data.payment_status === 'pending' || data.payment_status === 'pending_approval') {
-          setIsRegistered(false);
-          setAccessStatus('pending');
-          setShowRegModal(false);
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('branch, college, year')
-            .or(`id.eq.${user.id},user_id.eq.${user.id}`)
-            .maybeSingle();
-          setSubmittedDetails({
-            branch: (data as any).target_branch || (data as any).branch || profile?.branch || 'CSE',
-            college: profile?.college,
-            year: profile?.year,
-            submittedAt: data.purchased_at
-          });
-          setCachedData(`gate_access_${user.id}`, { status: 'pending' });
-        } else {
-          setIsRegistered(false);
-          setAccessStatus('none');
-          setShowRegModal(true);
-          setCachedData(`gate_access_${user.id}`, { status: 'none' });
         }
       } else {
         setIsRegistered(false);
