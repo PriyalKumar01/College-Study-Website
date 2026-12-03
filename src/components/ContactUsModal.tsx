@@ -301,3 +301,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                   <>
                     <span>Submit Request</span>
                     <Send className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
