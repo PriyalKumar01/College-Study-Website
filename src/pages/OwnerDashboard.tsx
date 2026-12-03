@@ -5020,6 +5020,10 @@ const OwnerDashboard = () => {
 
                   return (
                     <Card
+                      key={req.id}
+                      className={`border rounded-lg p-4 sm:p-5 transition-all ${
+                        isResolved
+                          ? 'border-emerald-500/30 bg-emerald-500/[0.03]'
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
