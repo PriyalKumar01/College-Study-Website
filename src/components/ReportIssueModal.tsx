@@ -407,10 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-                      ) : (
-                        <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/30 rounded-full text-[10px] px-2 py-0.5 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          Pending (Resolve soon...)
                         </Badge>
                       )}
                     </div>
