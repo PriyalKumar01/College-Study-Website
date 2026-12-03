@@ -407,13 +407,8 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-                );
-              })}
-            </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>
   );
 };
-// Reviewed: academic catalog & interface consistency check (v2.0.50)
