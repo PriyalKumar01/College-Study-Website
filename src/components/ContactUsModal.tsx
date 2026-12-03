@@ -113,3 +113,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
     <div
       className="fixed inset-0 z-[210] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg sm:rounded-[6px] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] sm:max-h-[85vh]"
+        onClick={(e) => e.stopPropagation()}
