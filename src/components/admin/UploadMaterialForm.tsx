@@ -795,12 +795,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   >
                     {ICON_MAP[cat.icon] || <BookOpen className="h-4 w-4" />}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-bold truncate leading-tight">{cat.label}</p>
-                    <p className={`text-[10px] mt-0.5 font-medium ${isSelected ? 'text-slate-300 dark:text-slate-600' : 'text-muted-foreground'}`}>
-                      {cat.hasYears ? 'Degree Program' : 'Study Resource'}
-                    </p>
-                  </div>
+                  <p className="text-xs sm:text-sm font-bold leading-snug">{cat.label}</p>
                 </div>
               );
             })}
@@ -826,9 +821,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               <span className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Change</span>
             </div>
           ) : (
-            <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
+            <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
               <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">2</span>
+                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">2</span>
                 Select Year
               </Label>
               <div className={`grid grid-cols-2 ${categoryYears.length >= 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-3`}>
@@ -859,10 +854,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 3 (1st year): Branch Type */}
       {isFirstYear && category === 'btech' && activeStep === 3 && (
         <div className="space-y-3" ref={branchRef}>
-          <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
+          <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
               <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">3</span>
+                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">3</span>
                 Select 1st Year Branch Cycle
               </Label>
               <button
@@ -921,10 +916,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 3/4: Semester */}
       {((selectedCategory?.hasYears ? (year && !isFirstYear) : selectedCategory?.hasSemesters) && availableSemesters.length > 0) && activeStep === 4 && (
         <div className="space-y-3" ref={semesterRef}>
-          <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
+          <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
               <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
+                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
                   {selectedCategory?.hasYears ? '3' : '2'}
                 </span>
                 Select Semester
@@ -961,10 +956,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 4/5: Branch (BTech only, NOT 1st year) */}
       {category === 'btech' && !isFirstYear && activeStep === 5 && (
         <div className="space-y-3">
-          <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
+          <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-card space-y-3 sm:space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
               <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
-                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">4</span>
+                <span className="w-6 h-6 sm:w-7 sm:h-7 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">4</span>
                 Select Engineering Branch
               </Label>
               <button
@@ -1000,7 +995,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       {/* Step 5/6: Subject */}
       {activeStep === 6 && (
         <div className="space-y-3" ref={subjectRef}>
-            <div className="border border-border/80 rounded-xl p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
+            <div className="border border-border/80 rounded-lg p-3.5 sm:p-5 bg-muted/20 space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <Label className="text-sm sm:text-base font-bold flex items-center gap-2 text-foreground">
                   <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
