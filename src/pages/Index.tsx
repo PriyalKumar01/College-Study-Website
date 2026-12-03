@@ -511,6 +511,9 @@ const Index = () => {
                   Convert ChatGPT &amp; AI chats into clean academic PDFs, download YouTube Shorts/Videos, Facebook Watch &amp; Instagram Reels, generate private Chat QR codes, and compress/merge or convert JPG/PNG &amp; PPT to PDF in seconds.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <FileText className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                    AI Chat to PDF
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
