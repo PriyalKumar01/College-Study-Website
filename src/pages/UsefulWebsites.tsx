@@ -16,6 +16,8 @@ export interface UsefulPortal {
   badge: string;
   highlights: string[];
   icon: React.ElementType;
+  logoUrl?: string;
+  featured?: boolean;
 }
 
 export const USEFUL_PORTALS_DATA: UsefulPortal[] = [
