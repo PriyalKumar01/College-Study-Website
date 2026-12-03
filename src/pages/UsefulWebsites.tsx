@@ -283,7 +283,7 @@ export const UsefulWebsites: React.FC = () => {
           {filteredPortals.map((portal) => {
             const Icon = portal.icon;
             return (
-              <div
+              <a
                 key={portal.id}
                 className="group border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-emerald-500 dark:hover:border-emerald-500/70 transition-all duration-200 p-5 rounded-none sm:rounded-[4px] flex flex-col justify-between hover:shadow-[0_4px_24px_rgba(16,185,129,0.12)] relative shadow-xs"
               >
