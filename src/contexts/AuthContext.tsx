@@ -83,6 +83,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       ).trim();
     } catch {}
 
+    if (localAvatar || metaAvatar) {
+      setAvatarUrl(localAvatar || metaAvatar);
+    }
+
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
