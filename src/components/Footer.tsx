@@ -17,6 +17,9 @@ const CODING_PREP_LINKS = [
   { label: 'Coding Study', to: '/coding-study-material' },
   { label: 'Coding Calendar', to: '/coding-calendar' },
   { label: 'GATE Study', to: '/gate-study' },
+  { label: 'Placement Prep', to: '/placement-preparation' },
+  { label: 'Fresher Roadmap', to: '/roadmaps/fresher-job-guide' },
+  { label: 'ATS Resume', to: '/ats-friendly-resume' },
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
