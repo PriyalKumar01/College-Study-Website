@@ -89,3 +89,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         branch: branch.trim(),
         college: college.trim(),
         reason: reason.trim(),
+        userId: user.id,
+      });
+
+      if (res.success) {
