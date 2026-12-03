@@ -137,3 +137,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
 
 export async function markContactRequestResolved(
   requestId: string,
+  req: ContactRequest
+): Promise<{ success: boolean }> {
+  const resolvedAt = new Date().toISOString();
+  const updatedBody = JSON.stringify({
