@@ -5016,6 +5016,10 @@ const OwnerDashboard = () => {
                     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
                         `Hii ${req.name}, I received your request, what issue you facing or how can I help you?`
                       )}`
+                    : null;
+
+                  return (
+                    <Card
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
