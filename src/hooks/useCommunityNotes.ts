@@ -59,7 +59,8 @@ export function useCommunityNotes(category: string, semester?: string | string[]
       }
 
       const { data: notes, error } = await query
-        .order('uploaded_at', { ascending: false })
+        .order('uploaded_at', { ascending: true })
+        .order('title', { ascending: true })
         .limit(100);
 
       if (!error && notes && isMountedRef.current) {
