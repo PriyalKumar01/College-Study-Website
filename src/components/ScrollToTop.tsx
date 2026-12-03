@@ -38,6 +38,8 @@ const ScrollToTop = () => {
       const offset =
         (target && target !== document && 'scrollTop' in target ? (target as HTMLElement).scrollTop : 0) ||
         mainEl?.scrollTop ||
+        window.pageYOffset ||
+        document.documentElement.scrollTop ||
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
