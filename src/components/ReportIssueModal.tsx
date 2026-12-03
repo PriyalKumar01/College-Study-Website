@@ -90,10 +90,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
         if (dbName) setUserName(dbName);
       });
 
-          }
-        });
-    }
-  }, [user]);
+    return () => {
+      active = false;
+    };
+  }, [isOpen, user, verifiedEmail]);
 
   const loadUserIssues = async () => {
     if (!userEmail && !user?.email) return;
