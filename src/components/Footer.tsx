@@ -1,5 +1,7 @@
 // Footer: platform footer containing quick links, policies, and acknowledgments
 import { useNavigate } from 'react-router-dom';
+import { Mail, Heart, ExternalLink } from 'lucide-react';
+
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
