@@ -6,11 +6,7 @@ import ContactUsModal from './ContactUsModal';
 const WhatsAppButton = () => {
   const { user } = useAuth();
   const [isHovered, setIsHovered] = useState(false);
-    const phoneNumber = '+918957221543';
-    const message = 'Hi Priyal, I need help regarding College Study Hub.';
-    const whatsappUrl = `https://wa.me/${phoneNumber.replace('+', '')}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-  };
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className={`fixed right-4 sm:right-6 ${user ? 'bottom-[76px] md:bottom-6' : 'bottom-4 md:bottom-6'} z-[140]`}>
