@@ -96,7 +96,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
   }, [isOpen, user, verifiedEmail]);
 
   const loadUserIssues = async () => {
-    if (!userEmail && !user?.email) return;
+    if (!verifiedEmail) return;
     setIsLoadingIssues(true);
     try {
       const issues = await fetchUserReportedIssues(userEmail || user?.email);
