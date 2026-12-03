@@ -21,3 +21,7 @@ function getLocalRequests(): ContactRequest[] {
   try {
     const raw = localStorage.getItem(LOCAL_CONTACT_KEY);
     if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
