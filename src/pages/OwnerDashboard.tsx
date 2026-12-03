@@ -5063,6 +5063,10 @@ const OwnerDashboard = () => {
                             {req.reason}
                           </p>
                         </div>
+
+                        <div className="flex flex-wrap sm:flex-nowrap md:flex-col items-stretch gap-2 shrink-0">
+                          {waUrl && (
+                            <Button
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
