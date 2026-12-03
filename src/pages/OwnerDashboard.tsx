@@ -5055,6 +5055,10 @@ const OwnerDashboard = () => {
                           <h4 className="text-base font-bold text-foreground">{req.name}</h4>
 
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                            <span><strong>Email:</strong> {req.email}</span>
+                            <span><strong>WhatsApp:</strong> {req.whatsapp}</span>
+                          </div>
+
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
