@@ -14,9 +14,10 @@ const ScrollToTop = () => {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
+      const mainEl = document.querySelector('main');
+      if (mainEl) {
+        mainEl.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        mainEl.scrollTop = 0;
       }
     };
 
