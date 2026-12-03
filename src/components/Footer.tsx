@@ -104,10 +104,12 @@ const Footer = () => {
             <div className="grid grid-cols-2 sm:grid-cols-1 gap-x-3 gap-y-1.5 text-xs">
               {CODING_PREP_LINKS.map((item) => (
                 <button
-            </div>
-          </div>
-
-          {/* Premium Packs Column */}
+                  key={item.to}
+                  type="button"
+                  onClick={() => handleNavigation(item.to)}
+                  className="text-left text-slate-300/90 hover:text-white transition-colors truncate cursor-pointer"
+                >
+                  {item.label}
           <div>
             <h3 className="font-extrabold text-white mb-6 uppercase tracking-widest text-xs text-sky-400">Premium Packs</h3>
             <div className="space-y-3 text-sm">
