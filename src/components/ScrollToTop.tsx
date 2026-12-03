@@ -69,7 +69,7 @@ const ScrollToTop = () => {
           whileTap={{ scale: 0.95 }}
           aria-label="Scroll to top"
         >
-          <ChevronUp className="h-6 w-6" />
+          <ChevronUp className="h-5 w-5" />
         </motion.button>
       )}
     </AnimatePresence>
@@ -77,4 +77,3 @@ const ScrollToTop = () => {
 };
 
 export default ScrollToTop;
-// Reviewed: academic catalog & interface consistency check (v2.0.51)
