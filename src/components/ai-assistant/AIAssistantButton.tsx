@@ -54,7 +54,7 @@ const AIAssistantButton = ({ isOpen, onClick }: AIAssistantButtonProps) => {
           whileTap={{ scale: 0.95 }}
           animate={isOpen ? { rotate: 360 } : { rotate: 0 }}
           transition={{ duration: 0.3 }}
-          className="relative w-16 h-16 rounded-full shadow-2xl flex items-center justify-center
+          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-2xl flex items-center justify-center
             bg-slate-900 hover:bg-slate-800 dark:bg-slate-950 dark:hover:bg-slate-900
             text-white border border-slate-700/80 dark:border-slate-800
             transition-all duration-300"
@@ -85,14 +85,14 @@ const AIAssistantButton = ({ isOpen, onClick }: AIAssistantButtonProps) => {
                 exit={{ opacity: 0, scale: 0.5 }}
                 transition={{ duration: 0.2 }}
               >
-                <Bot className="w-8 h-8 text-white drop-shadow-sm" />
+                <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-sm" />
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Beta Badge */}
-          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] font-black
-            px-2 py-0.5 rounded-full leading-none tracking-wide shadow-md border-2 border-white dark:border-slate-900">
+          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[8px] font-black
+            px-1.5 py-0.5 rounded-md leading-none tracking-wide shadow-md border border-white dark:border-slate-900">
             BETA
           </span>
 
