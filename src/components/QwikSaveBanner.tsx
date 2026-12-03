@@ -84,3 +84,7 @@ const QwikSaveBanner = () => {
                   {expanded ? (
                     <>
                       Less <ChevronUp className="h-3 w-3" />
+                    </>
+                  ) : (
+                    <>
+                      More <ChevronDown className="h-3 w-3" />
