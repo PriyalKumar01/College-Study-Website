@@ -4960,6 +4960,10 @@ const OwnerDashboard = () => {
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                   Review support requests from students and connect directly via WhatsApp or Email when genuine.
+                </p>
+              </div>
+              <Button
+                variant="outline"
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
