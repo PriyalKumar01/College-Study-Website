@@ -19,6 +19,7 @@ interface AuthContextType {
   isBanned: boolean;
   approvalStatus: ApprovalStatus;
   isProfileComplete: boolean;
+  avatarUrl: string;
   signOut: () => Promise<void>;
   refreshRole: () => Promise<void>;
   refreshApprovalStatus: () => Promise<void>;
