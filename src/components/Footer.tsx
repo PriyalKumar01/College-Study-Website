@@ -167,6 +167,8 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Bottom Copyright & Policies */}
+        <div className="border-t border-slate-900 mt-8 pt-5 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-3">
         {/* Bottom Bar */}
         <div className="border-t border-slate-900 mt-12 pt-8 text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-4">
           <p>&copy; {new Date().getFullYear()} College Study Hub. All rights reserved.</p>
