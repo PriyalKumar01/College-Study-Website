@@ -215,6 +215,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   onChange={(e) => setUserName(e.target.value)}
                   placeholder="Your name"
                   className="h-9 text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  <span>Verified Email</span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-500/25 px-1.5 py-0.5 rounded">
+                    <Lock className="h-2.5 w-2.5" /> Fixed
+                  </span>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
