@@ -69,3 +69,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         variant: 'destructive',
       });
       return;
+    }
+
+    if (!name.trim() || !whatsapp.trim() || !reason.trim()) {
+      toast({
