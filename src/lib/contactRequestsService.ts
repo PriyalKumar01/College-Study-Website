@@ -153,3 +153,7 @@ export async function markContactRequestResolved(
         .update({
           title: `[CONTACT_REQUEST:RESOLVED] ${req.name} | ${req.whatsapp}`,
           body: updatedBody,
+        })
+        .eq('id', requestId);
+
+      if (error) throw error;
