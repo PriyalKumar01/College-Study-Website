@@ -10,8 +10,10 @@ const ScrollToTop = () => {
 
   // Immediately scroll both window and AppLayout <main> container to top on every route navigation
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.pageYOffset > 300) {
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
         setIsVisible(true);
       } else {
         setIsVisible(false);
