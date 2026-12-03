@@ -5091,6 +5091,10 @@ const OwnerDashboard = () => {
                               size="sm"
                               variant="secondary"
                               disabled={resolvingContactId === req.id}
+                              onClick={async () => {
+                                setResolvingContactId(req.id);
+                                await markContactRequestResolved(req.id, req);
+                                setResolvingContactId(null);
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
