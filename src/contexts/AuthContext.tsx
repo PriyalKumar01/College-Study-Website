@@ -93,6 +93,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       if (cleanEmail) {
         query = query.or(`user_id.eq.${userObj.id},email.ilike.${cleanEmail}`);
       } else {
+        query = query.eq('user_id', userObj.id);
+      }
+      const { data } = await query.order('updated_at', { ascending: false }).limit(1).maybeSingle();
+      const dbAvatar = (data?.avatar_url || '').trim();
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
