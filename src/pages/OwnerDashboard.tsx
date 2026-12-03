@@ -5036,6 +5036,9 @@ const OwnerDashboard = () => {
                                 : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                             }`}>
                               {isResolved ? 'Contacted / Resolved' : 'Pending'}
+                            </span>
+                            {req.branch && (
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
