@@ -30,6 +30,10 @@ const ScrollToTop = () => {
       window.clearTimeout(timerId);
     };
   }, [pathname, search]);
+
+  useEffect(() => {
+    const toggleVisibility = (e?: Event) => {
+      const target = e?.target as HTMLElement | Document | null;
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
