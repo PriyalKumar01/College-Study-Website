@@ -5,8 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
 
 const ScrollToTop = () => {
+  const { pathname, search } = useLocation();
   const [isVisible, setIsVisible] = useState(false);
 
+  // Immediately scroll both window and AppLayout <main> container to top on every route navigation
   useEffect(() => {
     const toggleVisibility = () => {
       if (window.pageYOffset > 300) {
