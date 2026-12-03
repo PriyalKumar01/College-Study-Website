@@ -3429,6 +3429,9 @@ const OwnerDashboard = () => {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center group-hover:bg-emerald-100/70 dark:group-hover:bg-emerald-900/40 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:border-emerald-300 dark:group-hover:border-emerald-700 transition-colors">
+                <PhoneCall className="h-5 w-5" />
+              </div>
+              {contactRequests.filter(r => r.status === 'pending').length > 0 && (
             </div>
           </div>
         </div>
