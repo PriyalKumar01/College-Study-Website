@@ -475,6 +475,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           await syncAvatarUrl(freshUser);
         } else if (user) {
           await checkProfileCompletion(user);
+          await syncAvatarUrl(user);
         }
       } catch (err) {
         if (user) {
@@ -527,6 +528,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     localStorage.removeItem('csh_profile_complete');
     if (user?.id) {
       localStorage.removeItem(`profile_completed_${user.id}`);
+      localStorage.removeItem(`csh_avatar_${user.id}`);
+      try { sessionStorage.removeItem(`cached_avatar_${user.id}`); } catch {}
     }
     await supabase.auth.signOut();
     setUser(null);
