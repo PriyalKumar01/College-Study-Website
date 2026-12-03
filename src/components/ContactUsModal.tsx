@@ -9,3 +9,7 @@ import { useNavigate } from 'react-router-dom';
 
 export interface ContactUsModalProps {
   isOpen: boolean;
+  onClose: () => void;
+}
+
+export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose }) => {
