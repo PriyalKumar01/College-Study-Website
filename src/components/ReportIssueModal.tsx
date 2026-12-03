@@ -407,10 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-                    key={issue.id}
-                    className={`p-2.5 rounded-xl border transition-all text-xs space-y-1 ${
-                      isFixed
-                        ? 'border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20'
                         : 'border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/20'
                     }`}
                   >
