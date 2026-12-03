@@ -121,3 +121,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
             status: isResolved ? 'resolved' : 'pending',
             createdAt: parsed.createdAt || row.created_at,
             resolvedAt: parsed.resolvedAt,
+          });
+        } catch {}
+      }
+    }
