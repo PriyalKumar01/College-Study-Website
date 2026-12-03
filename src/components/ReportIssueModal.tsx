@@ -263,6 +263,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Issue Category
+                </label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger className="h-9 text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                    <SelectValue placeholder="Select Category" />
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
