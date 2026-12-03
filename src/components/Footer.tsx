@@ -136,10 +136,12 @@ const Footer = () => {
 
           {/* Support & Partner */}
           <div className="lg:col-span-2 space-y-3">
-
-          {/* Help & Support Column */}
-          <div>
-            <h3 className="font-extrabold text-white mb-6 uppercase tracking-widest text-xs text-emerald-400">Support</h3>
+            <h3 className="font-bold text-amber-400 mb-3 uppercase tracking-wider text-[11px]">
+              Support &amp; More
+            </h3>
+            <div className="space-y-2 text-xs">
+              <a
+                href="mailto:collegestudy.support@gmail.com"
             <div className="space-y-4 text-sm">
               <div className="flex items-start gap-2.5">
                 <Mail className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
