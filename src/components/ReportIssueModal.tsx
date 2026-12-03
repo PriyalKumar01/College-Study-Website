@@ -407,14 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-              You haven't reported any issues yet. If you notice any bug or missing paper, report it above.
-            </p>
-          ) : (
-            <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
-              {userIssues.map((issue) => {
-                const isFixed = issue.status === 'fixed';
-                return (
-                  <div
                     key={issue.id}
                     className={`p-2.5 rounded-xl border transition-all text-xs space-y-1 ${
                       isFixed
