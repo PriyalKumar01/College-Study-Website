@@ -5071,6 +5071,10 @@ const OwnerDashboard = () => {
                               onClick={() => window.open(waUrl, '_blank', 'noopener,noreferrer')}
                               className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 px-3 rounded-md gap-1.5"
                             >
+                              <MessageSquare className="h-3.5 w-3.5" />
+                              WhatsApp
+                            </Button>
+                          )}
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
