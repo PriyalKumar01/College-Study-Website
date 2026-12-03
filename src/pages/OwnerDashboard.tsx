@@ -4968,6 +4968,10 @@ const OwnerDashboard = () => {
                 onClick={loadContactRequests}
                 disabled={isLoadingContacts}
                 className="gap-1.5 text-xs font-semibold rounded-md self-start sm:self-auto"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isLoadingContacts ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
