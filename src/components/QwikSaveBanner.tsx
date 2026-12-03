@@ -17,3 +17,7 @@ const QwikSaveBanner = () => {
       setVisible(false);
       return;
     }
+
+    const isEmailAccount =
+      user.app_metadata?.provider === 'email' ||
+      (user.app_metadata?.providers || []).includes('email');
