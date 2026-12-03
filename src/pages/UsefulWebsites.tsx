@@ -26,9 +26,9 @@ export const USEFUL_PORTALS_DATA: UsefulPortal[] = [
     name: 'Qwik Save — Save in One Click',
     url: 'https://qwiksave.vercel.app/',
     category: 'AI & Student Tools',
-    description: 'Convert shared ChatGPT, Claude, DeepSeek & Gemini conversations into clean, private PDF documents in one click without watermarks.',
-    badge: 'Student AI Tool',
-    highlights: ['100% Free for Students', 'Private Client-Side PDF', 'No Account Required'],
+    description: 'Convert ChatGPT & AI chats to clean PDFs, download Instagram Reels, YouTube Shorts/Videos & Facebook Watch, generate private Chat QR codes, and compress/merge/convert JPG, PNG & PPT to PDF.',
+    badge: 'Partner Tool • 100% Free',
+    highlights: ['ChatGPT & AI Chat to PDF', 'Reels, YT & FB Downloader', 'Compress, Merge, IMG & PPT PDF + QR Studio'],
     icon: Sparkles,
   },
   {
