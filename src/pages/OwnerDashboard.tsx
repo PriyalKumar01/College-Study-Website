@@ -5043,6 +5043,10 @@ const OwnerDashboard = () => {
                               </span>
                             )}
                             {req.college && (
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                                {req.college}
+                              </span>
+                            )}
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
