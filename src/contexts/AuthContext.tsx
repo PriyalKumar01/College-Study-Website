@@ -437,6 +437,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           }
 
           await checkProfileCompletion(activeUser);
+          syncAvatarUrl(activeUser);
 
           const resolvedRole = await fetchUserRole(activeUser.email);
           const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
@@ -471,6 +472,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         if (freshUser) {
           setUser(freshUser);
           await checkProfileCompletion(freshUser);
+          await syncAvatarUrl(freshUser);
         } else if (user) {
           await checkProfileCompletion(user);
         }
