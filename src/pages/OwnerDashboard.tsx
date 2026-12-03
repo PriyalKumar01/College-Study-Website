@@ -23,7 +23,7 @@ import {
 import {
   CheckCircle, XCircle, User, Calendar, BookOpen, ShieldAlert,
   Eye, Trash2, Crown, UserPlus, UserMinus, Search, Loader2, FileText, Download, GraduationCap, ExternalLink, Bell, Send, Pencil, Trophy, Coins, Link, Lock, Sparkles, Clock, RefreshCw, RotateCcw, Code2, AlertTriangle, Database, X,
-  UserCheck, MessageSquare, Phone, ShieldCheck, Cloud, CloudUpload
+  UserCheck, MessageSquare, Phone, PhoneCall, Mail, ShieldCheck, Cloud, CloudUpload
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
