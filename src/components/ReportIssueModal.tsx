@@ -385,10 +385,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
           </div>
         </div>
 
-            <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              Issue Category
-            </label>
-            <Select value={category} onValueChange={setCategory}>
+        {/* Pinned Footer matching AdminApplicationModal */}
               <SelectTrigger className="h-9 text-xs rounded-xl border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 focus:ring-1 focus:ring-slate-400">
                 <SelectValue placeholder="Select Category" />
               </SelectTrigger>
