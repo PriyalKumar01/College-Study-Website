@@ -75,10 +75,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
     let active = true;
     supabase
-      // Fetch profile to get real verified branch, college, year
-      supabase
-        .from('profiles')
-        .select('college, branch, year, first_name, last_name')
+      .from('profiles')
+      .select('college, branch, year, first_name, last_name')
+      .or(`id.eq.${user.id},user_id.eq.${user.id}${verifiedEmail ? `,email.ilike.${verifiedEmail}` : ''}`)
+      .order('updated_at', { ascending: false })
         .or(`id.eq.${user.id},user_id.eq.${user.id}`)
         .maybeSingle()
         .then(({ data }) => {
