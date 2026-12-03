@@ -29,3 +29,7 @@ function getLocalRequests(): ContactRequest[] {
 }
 
 function saveLocalRequest(req: ContactRequest) {
+  try {
+    const existing = getLocalRequests();
+    const updated = [req, ...existing.filter((r) => r.id !== req.id)];
+    localStorage.setItem(LOCAL_CONTACT_KEY, JSON.stringify(updated));
