@@ -129,3 +129,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
                 Contact Us &amp; Support Request
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                Share your issue or query — we will reach out via WhatsApp or Email
+              </p>
+            </div>
+          </div>
