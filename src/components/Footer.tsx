@@ -121,10 +121,12 @@ const Footer = () => {
               Tools &amp; Portals
             </h3>
             <div className="grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-1.5 text-xs">
-                <span>HR Contacts Directory</span>
-              </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/ats-friendly-resume")}>
-                <span>ATS Resume Builder</span>
+              {TOOLS_PORTAL_LINKS.map((item) => (
+                <button
+                  key={item.to}
+                  type="button"
+                  onClick={() => handleNavigation(item.to)}
+                  className="text-left text-slate-300/90 hover:text-white transition-colors truncate cursor-pointer"
               </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
                 <span>Placement Roadmap</span>
