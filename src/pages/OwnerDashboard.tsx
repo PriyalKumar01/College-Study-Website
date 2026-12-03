@@ -1319,7 +1319,7 @@ const OwnerDashboard = () => {
   const [allSwiping, setAllSwiping] = useState(false);
 
   // Clickable Modal Section view state (default null so no section is expanded on page load)
-  const [activeModalSection, setActiveModalSection] = useState<'pending' | 'scholarships' | 'premium' | 'gate_access' | 'coding_access' | 'notifications' | 'contributors' | 'admins' | 'admin_applications' | 'emails' | 'all' | 'account_approvals' | 'gate_requests' | 'reported_issues' | null>(null);
+  const [activeModalSection, setActiveModalSection] = useState<'pending' | 'scholarships' | 'premium' | 'gate_access' | 'coding_access' | 'notifications' | 'contributors' | 'admins' | 'admin_applications' | 'emails' | 'all' | 'account_approvals' | 'gate_requests' | 'reported_issues' | 'contact_requests' | null>(null);
   const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
   const [isProcessingApproval, setIsProcessingApproval] = useState<string | null>(null);
   const [contribSearch, setContribSearch] = useState('');
