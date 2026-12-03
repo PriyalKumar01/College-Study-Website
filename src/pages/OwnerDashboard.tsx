@@ -5083,6 +5083,10 @@ const OwnerDashboard = () => {
                               className="text-xs font-semibold h-8 px-3 rounded-md gap-1.5"
                             >
                               <Mail className="h-3.5 w-3.5" />
+                              Email
+                            </Button>
+                          )}
+                          {!isResolved && (
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
