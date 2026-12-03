@@ -101,8 +101,9 @@ const Footer = () => {
             <h3 className="font-bold text-sky-400 mb-3 uppercase tracking-wider text-[11px]">
               Coding &amp; Prep
             </h3>
-                <span>CGPA Calculator</span>
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-1 gap-x-3 gap-y-1.5 text-xs">
+              {CODING_PREP_LINKS.map((item) => (
+                <button
             </div>
           </div>
 
