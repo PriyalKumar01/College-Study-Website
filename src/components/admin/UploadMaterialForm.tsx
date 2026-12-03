@@ -1278,55 +1278,55 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   }`}
                   onClick={() => setMaterialType('notes')}
                 >
-                  <FileText className="h-4 w-4 mr-1.5" />
+                  <FileText className="h-3.5 w-3.5 mr-1.5" />
                   Notes
                 </Badge>
                 <Badge
                   variant={materialType === 'assignments' ? 'default' : 'outline'}
-                  className={`cursor-pointer px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'assignments' 
                       ? 'bg-orange-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => setMaterialType('assignments')}
                 >
-                  <Briefcase className="h-4 w-4 mr-1.5" />
+                  <Briefcase className="h-3.5 w-3.5 mr-1.5" />
                   Assignments
                 </Badge>
                 <Badge
                   variant={materialType === 'book' ? 'default' : 'outline'}
-                  className={`cursor-pointer px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'book' 
                       ? 'bg-emerald-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => setMaterialType('book')}
                 >
-                  <BookOpen className="h-4 w-4 mr-1.5" />
+                  <BookOpen className="h-3.5 w-3.5 mr-1.5" />
                   Book / Reference
                 </Badge>
                 <Badge
                   variant={materialType === 'practical_file' ? 'default' : 'outline'}
-                  className={`cursor-pointer px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'practical_file' 
                       ? 'bg-purple-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => setMaterialType('practical_file')}
                 >
-                  <GraduationCap className="h-4 w-4 mr-1.5" />
+                  <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
                   Practical File / Lab
                 </Badge>
                 <Badge
                   variant={materialType === 'pyqs' ? 'default' : 'outline'}
-                  className={`cursor-pointer px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'pyqs' 
                       ? 'bg-red-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => setMaterialType('pyqs')}
                 >
-                  <Sparkles className="h-4 w-4 mr-1.5" />
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" />
                   Previous Year Questions (PYQs)
                 </Badge>
               </div>
@@ -1335,8 +1335,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
           {/* Title input / builder */}
           {isPyqMode ? (
-            <div className="space-y-4">
-              <Label className="text-sm font-bold flex items-center gap-2 text-amber-500">
+            <div className="space-y-2.5">
+              <Label className="text-xs sm:text-sm font-bold flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                 <span>📋</span> PYQ Title Builder *
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
