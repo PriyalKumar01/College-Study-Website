@@ -85,3 +85,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
       const res = await submitContactRequest({
         name: name.trim(),
         email: verifiedEmail,
+        whatsapp: whatsapp.trim(),
+        branch: branch.trim(),
+        college: college.trim(),
+        reason: reason.trim(),
