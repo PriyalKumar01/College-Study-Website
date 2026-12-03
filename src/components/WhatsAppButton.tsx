@@ -53,9 +53,6 @@ const WhatsAppButton = () => {
             <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-20 animate-ping" />
           </button>
         </div>
-          {/* Ripple effect */}
-          <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-20 animate-ping" />
-        </button>
       </div>
     </div>
   );
