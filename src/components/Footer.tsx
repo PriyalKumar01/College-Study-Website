@@ -26,6 +26,9 @@ const TOOLS_PORTAL_LINKS = [
   { label: 'Dashboard', to: '/dashboard' },
   { label: 'CGPA Calculator', to: '/cgpa-calculator' },
   { label: 'Scholarships', to: '/scholarship-portal' },
+  { label: 'Opportunities', to: '/opportunities' },
+  { label: 'Useful Websites', to: '/useful-websites' },
+  { label: '500+ AI Tools', to: '/useful-ai-tools' },
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
