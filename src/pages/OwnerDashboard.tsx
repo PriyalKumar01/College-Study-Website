@@ -2158,7 +2158,7 @@ const OwnerDashboard = () => {
 
       toast({
         title: 'Access Granted! 🎉',
-        description: `Successfully granted "${grantPlan}" access to ${profile.first_name || emailLower}.`,
+        description: `Successfully granted "${targetPlan}" access to ${profile.first_name || emailLower}.`,
       });
 
       setGrantEmail('');
@@ -2869,19 +2869,19 @@ const OwnerDashboard = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <Button
                 onClick={() => setShowR2SyncModal(true)}
-                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-md rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer relative"
+                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-sm rounded-md transition-all active:scale-95 cursor-pointer relative"
               >
                 <Cloud className="w-4 h-4" />
                 <span>Cloudflare Sync</span>
                 {pendingR2Count > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 text-[10px] font-black rounded-full bg-amber-400 text-slate-900 animate-pulse">
+                  <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-black rounded bg-amber-400 text-slate-900 leading-none">
                     {pendingR2Count}
                   </span>
                 )}
               </Button>
               <Button
                 onClick={() => navigate('/admin/knowledge-base')}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-md rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs gap-2 py-2 px-3.5 shadow-sm rounded-md transition-all active:scale-95 cursor-pointer"
               >
                 <Database className="w-4 h-4" />
                 RAG Knowledge Base
@@ -3392,26 +3392,26 @@ const OwnerDashboard = () => {
 
         {/* ── Control Panel Full Workspace Pop-up Modal ── */}
         <Dialog open={activeModalSection !== null} onOpenChange={(open) => { if (!open) setActiveModalSection(null); }}>
-          <DialogContent className="max-w-6xl w-[96vw] sm:w-[90vw] max-h-[92vh] overflow-y-auto overflow-x-hidden bg-card text-foreground border border-border p-3 sm:p-6 md:p-8 rounded-2xl shadow-2xl space-y-4 sm:space-y-6">
+          <DialogContent className="max-w-6xl w-[96vw] sm:w-[92vw] max-h-[92vh] overflow-y-auto overflow-x-hidden bg-card text-foreground border border-border p-3.5 sm:p-6 rounded-lg shadow-2xl space-y-4 sm:space-y-5">
             <DialogTitle className="sr-only">Owner Control Panel</DialogTitle>
             <DialogDescription className="sr-only">Owner dashboard control workspace pop-up modal</DialogDescription>
             {activeModalSection && (
-              <Tabs value={activeModalSection} className="space-y-6 max-w-full overflow-x-hidden">
-          <TabsContent value="pending" className="space-y-6">
+              <Tabs value={activeModalSection} className="space-y-5 max-w-full overflow-x-hidden">
+          <TabsContent value="pending" className="space-y-5">
             {pendingMaterials.length === 0 ? (
-              <Card className={`border text-center py-16 ${
+              <Card className={`border rounded-lg text-center py-14 ${
                 isDark ? 'border-slate-800 bg-slate-900/40 text-slate-100' : 'border-slate-200 bg-white/70 text-slate-900 shadow-sm'
               }`}>
                 <CardContent>
-                  <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto mb-4 animate-bounce" />
-                  <h3 className="text-xl font-bold mb-2">Queue is Empty!</h3>
+                  <CheckCircle className="h-14 w-14 text-emerald-500 mx-auto mb-3 animate-bounce" />
+                  <h3 className="text-xl font-bold mb-1.5">Queue is Empty!</h3>
                   <p className={`${isDark ? 'text-slate-400' : 'text-slate-650'} text-sm`}>No notes or study materials are pending approval at this time.</p>
                 </CardContent>
               </Card>
             ) : (
               <div className="flex flex-col items-center w-full">
                 {/* Interactive Stack Container */}
-                <div className="relative w-full max-w-md h-[380px] mb-4">
+                <div className="relative w-full max-w-md h-[400px] sm:h-[380px] mb-4">
                   {pendingMaterials.map((material, idx) => {
                     const isTop = idx === pendingStackIndex;
                     const style = getPendingCardStyle(idx);
@@ -3426,7 +3426,7 @@ const OwnerDashboard = () => {
                             : { x: 0, rotate: 0, scale: style.scale, y: style.y, opacity: style.opacity, zIndex: style.zIndex }
                         }
                         transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-                        className={`absolute inset-0 border backdrop-blur-md rounded-3xl p-6 shadow-xl flex flex-col justify-between cursor-pointer select-none text-left ${
+                        className={`absolute inset-0 border backdrop-blur-md rounded-lg p-4 sm:p-5 shadow-xl flex flex-col justify-between cursor-pointer select-none text-left ${
                           isDark 
                             ? 'border-slate-800 bg-slate-900' 
                             : 'border-slate-200 bg-white shadow-sky-100/50'
