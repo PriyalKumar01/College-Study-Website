@@ -127,8 +127,9 @@ const Footer = () => {
                   type="button"
                   onClick={() => handleNavigation(item.to)}
                   className="text-left text-slate-300/90 hover:text-white transition-colors truncate cursor-pointer"
-              </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/premium-content")}>
+                >
+                  {item.label}
+                </button>
                 <span>Placement Roadmap</span>
               </div>
             </div>
