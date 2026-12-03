@@ -85,3 +85,11 @@ export async function submitContactRequest(payload: {
     console.warn('Could not insert contact request to Supabase, using local fallback:', err);
     const localReq: ContactRequest = {
       ...dataPayload,
+      id: `contact-${Date.now()}`,
+    };
+    saveLocalRequest(localReq);
+    return { success: true, request: localReq };
+  }
+}
+
+export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
