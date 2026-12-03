@@ -53,9 +53,6 @@ const WhatsAppButton = () => {
             <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-20 animate-ping" />
           </button>
         </div>
-        
-        {/* WhatsApp Button with refined mobile size */}
-        <button
           className="
             w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20BA5A] 
             text-white shadow-lg flex items-center justify-center
