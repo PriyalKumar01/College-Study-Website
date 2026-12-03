@@ -95,8 +95,9 @@ const Footer = () => {
               ))}
             </div>
           </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/scholarship-portal")}>
-                <span>Scholarships</span>
+
+          {/* Coding & Career Prep Links */}
+          <div className="lg:col-span-2">
               </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/cgpa-calculator")}>
                 <span>CGPA Calculator</span>
