@@ -117,3 +117,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
             branch: parsed.branch,
             college: parsed.college,
             reason: parsed.reason || '',
+            userId: parsed.userId,
+            status: isResolved ? 'resolved' : 'pending',
+            createdAt: parsed.createdAt || row.created_at,
+            resolvedAt: parsed.resolvedAt,
