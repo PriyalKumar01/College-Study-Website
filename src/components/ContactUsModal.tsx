@@ -293,3 +293,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
               <button
                 type="submit"
                 disabled={submitting}
+                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 rounded-md transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                {submitting ? (
+                  <span>Sending...</span>
