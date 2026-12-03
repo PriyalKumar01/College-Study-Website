@@ -347,6 +347,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                         isFixed
                           ? 'border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20'
                           : 'border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900 dark:text-white truncate">
             </div>
           </div>
           {(studentBranch || studentYear) && (
