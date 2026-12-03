@@ -11,7 +11,7 @@ import {
 export interface UsefulWebsite {
   name: string;
   url: string;
-  category: "HBTU Portals" | "Scholarships & Schemes";
+  category: "HBTU Portals" | "Scholarships & Schemes" | "Partner Tool";
   description: string;
 }
 
