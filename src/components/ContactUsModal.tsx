@@ -65,3 +65,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
     if (!user || !verifiedEmail) {
       toast({
         title: 'Sign In Required',
+        description: 'Please log in with your verified account before requesting support.',
+        variant: 'destructive',
+      });
+      return;
