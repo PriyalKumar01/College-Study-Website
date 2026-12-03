@@ -145,3 +145,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
 
         {!user ? (
           <div className="p-6 py-10 text-center space-y-4">
+            <div className="w-12 h-12 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center mx-auto">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
