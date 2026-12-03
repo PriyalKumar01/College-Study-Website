@@ -638,9 +638,6 @@ const Index = () => {
 
 
 
-          <div className="border-t border-gray-800 mt-12 pt-8 text-center text-sm text-gray-500 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p>&copy; 2026 College Study Hub. All rights reserved.</p>
-            <div className="flex gap-6">
               <span className="hover:text-white cursor-pointer transition-colors">Privacy Policy</span>
               <span className="hover:text-white cursor-pointer transition-colors">Terms of Service</span>
             </div>
