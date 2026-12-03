@@ -175,7 +175,11 @@ const Footer = () => {
               type="button"
               onClick={() => handleNavigation('/privacy-policy')}
               className="hover:text-white hover:underline cursor-pointer transition-colors"
-          <p>&copy; {new Date().getFullYear()} College Study Hub. All rights reserved.</p>
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
           <div className="flex gap-6">
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/privacy")}>Privacy Policy</span>
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/terms")}>Terms of Service</span>
