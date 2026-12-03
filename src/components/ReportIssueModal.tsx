@@ -387,9 +387,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
 
         {/* Pinned Footer matching AdminApplicationModal */}
         <div className="shrink-0 p-3 sm:px-6 sm:py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-2.5">
-                <SelectItem value="Website Glitch / UI Bug">Website Glitch / UI Bug</SelectItem>
-                <SelectItem value="General Feedback / Suggestion">General Suggestion</SelectItem>
-              </SelectContent>
+          <button
             </Select>
           </div>
 
