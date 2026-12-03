@@ -19,7 +19,7 @@ const AIAssistantButton = ({ isOpen, onClick }: AIAssistantButtonProps) => {
   }, []);
 
   return (
-    <div className="fixed right-6 bottom-[160px] md:bottom-24 z-[161]">
+    <div className="fixed right-4 sm:right-6 bottom-[136px] md:bottom-24 z-[161]">
       <div
         className="relative flex items-center cursor-pointer"
         onMouseEnter={() => setShowLabel(true)}
@@ -48,7 +48,7 @@ const AIAssistantButton = ({ isOpen, onClick }: AIAssistantButtonProps) => {
           )}
         </AnimatePresence>
 
-        {/* Main Button — exact 64px matching WhatsApp */}
+        {/* Main Button — matched to WhatsApp size */}
         <motion.button
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
