@@ -638,9 +638,6 @@ const Index = () => {
 
 
 
-                  alt="College Study Hub"
-                  className="h-10 w-auto"
-                />
                 <span className="text-xl font-bold text-white">College Study Hub</span>
               </div>
               <p className="text-gray-400 mb-6 max-w-sm leading-relaxed">
