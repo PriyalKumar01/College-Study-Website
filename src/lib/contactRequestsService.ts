@@ -101,3 +101,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
       .like('title', '[CONTACT_REQUEST%')
       .order('created_at', { ascending: false });
 
+    if (error) throw error;
+
+    const remote: ContactRequest[] = [];
+    if (Array.isArray(data)) {
