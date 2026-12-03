@@ -97,3 +97,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
     const { data, error } = await (supabase as any)
       .from('notifications')
       .select('id, title, body, sent_by, sent_by_email, created_at')
+      .eq('is_active', false)
+      .like('title', '[CONTACT_REQUEST%')
+      .order('created_at', { ascending: false });
+
