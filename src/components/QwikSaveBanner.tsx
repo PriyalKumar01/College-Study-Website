@@ -143,3 +143,7 @@ const QwikSaveBanner = () => {
                         YouTube Shorts, Reels & FB Video Downloader
                       </span>
                       <span className="inline-flex items-center gap-1">
+                        <QrCode className="h-3 w-3 text-emerald-400" />
+                        Private Chat to QR Code
+                      </span>
+                      <span className="inline-flex items-center gap-1">
