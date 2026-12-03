@@ -148,8 +148,9 @@ const Footer = () => {
                 <span>collegestudy.support@gmail.com</span>
               </a>
               <button
-                  <p className="text-slate-355 hover:text-white transition-colors cursor-pointer font-semibold break-all" onClick={() => window.open('mailto:collegestudy.support@gmail.com')}>
-                    collegestudy.support@gmail.com
+                type="button"
+                onClick={() => handleNavigation('/about')}
+                className="block text-left text-slate-300/90 hover:text-white transition-colors cursor-pointer"
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">For queries & verification support</p>
                 </div>
