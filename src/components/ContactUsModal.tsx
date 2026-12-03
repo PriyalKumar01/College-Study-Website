@@ -77,3 +77,11 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
         description: 'Please provide your Name, WhatsApp number, and Reason/Issue for contact.',
         variant: 'destructive',
       });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await submitContactRequest({
+        name: name.trim(),
+        email: verifiedEmail,
