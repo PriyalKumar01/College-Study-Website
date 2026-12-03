@@ -300,7 +300,8 @@ export const UsefulWebsites: React.FC = () => {
                     {portal.logoUrl ? (
                       <div className="bg-white border border-slate-200 rounded-[4px] px-2 py-1 shadow-xs shrink-0">
                         <img
-                    <div className="w-9 h-9 rounded-none sm:rounded-[3px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:border-emerald-500/40 transition-colors shrink-0">
+                          src={portal.logoUrl}
+                          alt={portal.name}
                       <Icon className="h-4 w-4" />
                     </div>
                     <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-none sm:rounded-[2px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/25">
