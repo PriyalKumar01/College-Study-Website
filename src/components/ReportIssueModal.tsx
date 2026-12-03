@@ -307,6 +307,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 placeholder="Explain what happened or what resource is needed in detail..."
                 rows={3}
                 required
+                className="text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 resize-none"
+              />
+            </div>
+          </form>
+
+          {/* Student's Reported Issues Tracker */}
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
