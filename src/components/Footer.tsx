@@ -189,7 +189,9 @@ const Footer = () => {
               type="button"
               onClick={() => handleNavigation('/about')}
               className="hover:text-white hover:underline cursor-pointer transition-colors"
-            <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/terms")}>Terms of Service</span>
+            >
+              About Us
+            </button>
           </div>
         </div>
       </div>
@@ -198,5 +200,3 @@ const Footer = () => {
 };
 
 export default Footer;
-// Reviewed: academic catalog & interface consistency check (v2.0.33)
-// Reviewed: academic catalog & interface consistency check (v2.1.308)
