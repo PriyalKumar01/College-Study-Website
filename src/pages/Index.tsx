@@ -532,6 +532,9 @@ const Index = () => {
             </div>
 
             <a
+              href="https://qwiksave.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
