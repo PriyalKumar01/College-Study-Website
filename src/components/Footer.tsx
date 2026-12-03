@@ -172,7 +172,9 @@ const Footer = () => {
           <p>&copy; {new Date().getFullYear()} College Study. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <button
-        <div className="border-t border-slate-900 mt-12 pt-8 text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-4">
+              type="button"
+              onClick={() => handleNavigation('/privacy-policy')}
+              className="hover:text-white hover:underline cursor-pointer transition-colors"
           <p>&copy; {new Date().getFullYear()} College Study Hub. All rights reserved.</p>
           <div className="flex gap-6">
             <span className="hover:text-white hover:underline cursor-pointer transition-colors" onClick={() => handleNavigation("/privacy")}>Privacy Policy</span>
