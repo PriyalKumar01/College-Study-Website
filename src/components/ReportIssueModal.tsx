@@ -199,6 +199,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
+          <form id="report-issue-form" onSubmit={handleSubmit} className="space-y-3.5">
+            {/* Editable Prefilled Student Info */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
