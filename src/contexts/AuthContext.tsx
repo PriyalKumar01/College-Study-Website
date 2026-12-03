@@ -69,6 +69,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const syncAvatarUrl = async (userObj: User | null) => {
     if (!userObj) {
+      setAvatarUrl('');
+      return;
+    }
+
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
