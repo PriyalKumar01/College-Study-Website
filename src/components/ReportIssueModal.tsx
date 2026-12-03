@@ -227,6 +227,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                 <Input
                   type="email"
                   value={verifiedEmail}
+                  readOnly
+                  disabled
+                  className="h-9 text-xs font-mono rounded-md bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed"
+                />
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
                 {userEmail || user?.email || 'Logged in student'}
               </p>
