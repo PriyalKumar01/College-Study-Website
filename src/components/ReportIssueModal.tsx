@@ -355,6 +355,13 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                         </span>
                         {isFixed ? (
                           <Badge className="bg-emerald-600 text-white rounded text-[10px] px-2 py-0.5 flex items-center gap-1 shrink-0">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Fixed
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/30 rounded text-[10px] px-2 py-0.5 flex items-center gap-1 shrink-0">
+                            <Clock className="w-3 h-3" />
+                            Pending
             </div>
           </div>
           {(studentBranch || studentYear) && (
