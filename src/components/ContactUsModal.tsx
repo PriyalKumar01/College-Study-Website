@@ -37,3 +37,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
     setCollege(meta.college || '');
 
     let active = true;
+    supabase
+      .from('profiles')
+      .select('first_name, last_name, mobile_number, branch, college')
+      .or(`id.eq.${user.id},user_id.eq.${user.id}${verifiedEmail ? `,email.ilike.${verifiedEmail}` : ''}`)
