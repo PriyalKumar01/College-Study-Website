@@ -93,3 +93,7 @@ export async function submitContactRequest(payload: {
 }
 
 export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('notifications')
+      .select('id, title, body, sent_by, sent_by_email, created_at')
