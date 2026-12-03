@@ -1,6 +1,7 @@
 // Support: floating green Phone Call Contact Us button opening the structured callback request modal
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import ContactUsModal from './ContactUsModal';
 
 const WhatsAppButton = () => {
   const { user } = useAuth();
