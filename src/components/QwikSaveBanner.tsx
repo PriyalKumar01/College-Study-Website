@@ -123,3 +123,7 @@ const QwikSaveBanner = () => {
               </div>
             </div>
 
+            <AnimatePresence>
+              {expanded && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
