@@ -37,6 +37,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
     setBranch(meta.branch || '');
     setBatchYear(meta.year ? String(meta.year) : '');
     setCollege(meta.college || '');
+
+    let active = true;
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
