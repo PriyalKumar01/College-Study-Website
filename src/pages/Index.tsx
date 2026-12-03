@@ -490,6 +490,12 @@ const Index = () => {
 
       {/* Qwik Save Partner Spotlight Card */}
       <section className="pt-4 pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-gradient-to-r from-sky-50 via-white to-indigo-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/30 shadow-md p-4 sm:p-6 md:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 flex-1 min-w-0">
+              <div className="bg-white border border-slate-200 rounded-lg p-2.5 sm:p-3 shadow-xs shrink-0 self-start sm:self-center">
+                <img
+                  src="/qwiksave-logo.jpg"
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
