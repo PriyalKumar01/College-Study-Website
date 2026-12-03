@@ -59,6 +59,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
     return () => {
       active = false;
     };
+  }, [isOpen, user, verifiedEmail]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,7 +81,7 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
       id: crypto.randomUUID(),
       first_name: firstName.trim(),
       last_name: lastName.trim(),
-      email: (email || user?.email || '').trim().toLowerCase(),
+      email: verifiedEmail || email.trim().toLowerCase(),
       phone: phone.trim(),
       branch: branch.trim().toUpperCase(),
       batch_year: batchYear.trim(),
