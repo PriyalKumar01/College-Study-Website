@@ -391,14 +391,8 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             type="button"
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
-              Description / Details
-            </label>
-            <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Explain what happened or what resource is needed in detail..."
-              rows={3}
-              required
+          >
+            Cancel
               className="text-xs rounded-xl border-slate-300 dark:border-slate-700 focus:ring-1 focus:ring-slate-400 resize-none"
             />
           </div>
