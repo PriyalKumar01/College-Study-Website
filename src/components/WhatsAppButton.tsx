@@ -43,6 +43,9 @@ const WhatsAppButton = () => {
           >
             {/* Official Material/Android crisp filled handset SVG */}
             <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="w-6 h-6 sm:w-7 sm:h-7 text-white relative z-10 drop-shadow-xs"
           Contact Us
         </div>
         
