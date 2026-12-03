@@ -25,3 +25,7 @@ const QwikSaveBanner = () => {
       user.email_confirmed_at ||
       (user as any).confirmed_at ||
       user.user_metadata?.email_verified === true
+    );
+    if (isEmailAccount && !isConfirmed) {
+      setVisible(false);
+      return;
