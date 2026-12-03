@@ -17,6 +17,8 @@ export interface UsefulWebsite {
 
 export const USEFUL_WEBSITES: UsefulWebsite[] = [
   {
+    name: "Qwik Save — Save in One Click",
+  {
     name: "Student Login (HBTU ERP)",
     url: "https://erp.hbtu.ac.in/NewIndex.html",
     category: "HBTU Portals",
