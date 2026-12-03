@@ -5067,6 +5067,10 @@ const OwnerDashboard = () => {
                         <div className="flex flex-wrap sm:flex-nowrap md:flex-col items-stretch gap-2 shrink-0">
                           {waUrl && (
                             <Button
+                              size="sm"
+                              onClick={() => window.open(waUrl, '_blank', 'noopener,noreferrer')}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 px-3 rounded-md gap-1.5"
+                            >
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
