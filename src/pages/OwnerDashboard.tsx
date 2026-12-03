@@ -5119,6 +5119,10 @@ const OwnerDashboard = () => {
                           </Button>
                         </div>
                       </div>
+                    </Card>
+                  );
+                })}
+              </div>
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
