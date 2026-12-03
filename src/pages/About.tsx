@@ -73,6 +73,48 @@ const About = () => {
   const studentBaseK = Number((rawCount / 1000).toFixed(2)) || 3.29;
   const [stackIndex, setStackIndex] = useState(0);
   const [swiping, setSwiping] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setShowAuthModal(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (loading || user) return;
+
+    const alreadySeen = (() => {
+      try {
+        return Boolean(
+          sessionStorage.getItem('hasSignedUp') ||
+          sessionStorage.getItem('hasSeenInitialPopup')
+        );
+      } catch {
+        return false;
+      }
+    })();
+
+    if (alreadySeen) return;
+
+    const handleScroll = (e: Event) => {
+      const target = e.target as HTMLElement | Document | null;
+      const scrollTop =
+        target && target !== document && 'scrollTop' in target
+          ? (target as HTMLElement).scrollTop
+          : window.scrollY || document.documentElement.scrollTop || 0;
+
+      if (scrollTop > 220) {
+        try {
+          sessionStorage.setItem('hasSeenInitialPopup', 'true');
+        } catch {}
+        setShowAuthModal(true);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, true);
+    return () => window.removeEventListener('scroll', handleScroll, true);
+  }, [loading, user]);
 
   // 12 Curated platform serves representing the actual and newly added modules
   const platformServes = [
@@ -559,6 +601,12 @@ const About = () => {
       </div>
 
       <Footer />
+
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        defaultMode="signup"
+      />
     </div>
   );
 };
