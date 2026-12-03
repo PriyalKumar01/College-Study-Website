@@ -526,6 +526,12 @@ const Index = () => {
                   <span className="inline-flex items-center gap-1">
                     <FileStack className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                     Compress, Merge, IMG &amp; PPT PDF
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <a
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
