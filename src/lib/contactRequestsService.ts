@@ -17,3 +17,7 @@ export interface ContactRequest {
 
 const LOCAL_CONTACT_KEY = 'csh_user_contact_requests';
 
+function getLocalRequests(): ContactRequest[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_CONTACT_KEY);
+    if (!raw) return [];
