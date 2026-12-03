@@ -19,7 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, MessageSquarePlus } from 'lucide-react';
+import { Star, MessageSquarePlus, ExternalLink, FileText, Video, QrCode, FileStack } from 'lucide-react';
 import StudentSuccessStories from '@/components/StudentSuccessStories';
 import { useLiveStudentCount } from '@/hooks/useLiveStudentCount';
 
