@@ -638,12 +638,6 @@ const Index = () => {
 
 
 
-                <div className="hover:text-primary cursor-pointer transition-colors" onClick={() => handleNavigation("/cgpa-calculator")}>CGPA Calculator</div>
-                <div className="hover:text-primary cursor-pointer transition-colors" onClick={() => handleNavigation("/about")}>About Us</div>
-              </div>
-            </div>
-
-            <div>
               <h3 className="font-semibold text-white mb-6 uppercase tracking-wider text-sm">Contact</h3>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
