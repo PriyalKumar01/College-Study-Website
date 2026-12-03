@@ -638,12 +638,6 @@ const Index = () => {
 
 
 
-                Empowering students with comprehensive academic resources, global opportunities, and career development tools.
-              </p>
-              <div className="text-sm">
-                Built with <span className="text-red-500">❤️</span> for the student community.
-              </div>
-            </div>
 
             <div>
               <h3 className="font-semibold text-white mb-6 uppercase tracking-wider text-sm">Quick Links</h3>
