@@ -109,7 +109,7 @@ const Index = () => {
   // If redirected here from a protected route or query parameter while unauthenticated, prompt sign-in/sign-up
   const location = useLocation();
   useEffect(() => {
-    if (user) return;
+    if (loading || user) return;
     const searchParams = new URLSearchParams(location.search);
     const authModalParam = searchParams.get('auth_modal');
     if (authModalParam === 'signup') {
@@ -129,8 +129,9 @@ const Index = () => {
       setAuthMode('signin');
       setShowAuthModal(true);
     }
-  }, [user, location.search, location.state]);
-  // Auto-show signup popup on first visit
+  }, [loading, user, location.search, location.state]);
+
+  // Show auth popup ONLY when guest scrolls down the home page (never before auth loads or if already signed in)
   useEffect(() => {
     if (user) return; // Don't show if logged in
 
