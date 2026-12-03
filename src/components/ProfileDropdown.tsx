@@ -51,7 +51,7 @@ const ProfileDropdown = () => {
         <DropdownMenuLabel className="p-2">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 shrink-0">
-              <AvatarImage src={avatarUrl} />
+              <AvatarImage src={avatarUrl} referrerPolicy="no-referrer" className="object-cover" />
               <AvatarFallback className="bg-primary/10 text-lg font-bold">
                 {firstName ? firstName[0].toUpperCase() : avatarEmoji}
               </AvatarFallback>
