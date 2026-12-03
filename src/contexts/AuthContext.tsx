@@ -87,6 +87,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setAvatarUrl(localAvatar || metaAvatar);
     }
 
+    try {
+      let query = supabase.from('profiles').select('avatar_url');
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
