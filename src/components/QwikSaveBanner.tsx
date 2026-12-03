@@ -159,3 +159,7 @@ const QwikSaveBanner = () => {
                     >
                       qwiksave.vercel.app ↗
                     </a>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
