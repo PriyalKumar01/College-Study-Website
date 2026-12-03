@@ -125,3 +125,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
         } catch {}
       }
     }
+
+    const remoteIds = new Set(remote.map((r) => r.id));
+    const localOnly = getLocalRequests().filter((r) => !remoteIds.has(r.id) && r.id.startsWith('contact-'));
+    return [...remote, ...localOnly];
