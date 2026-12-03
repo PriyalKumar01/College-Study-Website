@@ -4988,6 +4988,10 @@ const OwnerDashboard = () => {
                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
                         : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
+                  >
+                    {filter} ({count})
+                  </button>
+                );
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
