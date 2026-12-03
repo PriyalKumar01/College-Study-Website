@@ -76,3 +76,11 @@ const QwikSaveBanner = () => {
                 <p className="truncate text-[11px] sm:text-xs text-slate-100 font-medium">
                   Introducing <strong className="text-sky-300 font-bold">Qwik Save</strong> — Save AI chats to PDF, download Reels/YT/FB videos, private Chat QR & PDF/PPT tools.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="hidden md:inline-flex items-center gap-0.5 text-[11px] text-sky-300 hover:text-white font-semibold shrink-0 cursor-pointer underline-offset-2 hover:underline"
+                >
+                  {expanded ? (
+                    <>
+                      Less <ChevronUp className="h-3 w-3" />
