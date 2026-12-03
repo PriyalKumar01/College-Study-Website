@@ -49,3 +49,7 @@ export async function submitContactRequest(payload: {
   const dataPayload: Omit<ContactRequest, 'id'> = {
     name: payload.name.trim(),
     email: payload.email.trim().toLowerCase(),
+    whatsapp: payload.whatsapp.trim(),
+    branch: payload.branch?.trim() || undefined,
+    college: payload.college?.trim() || undefined,
+    reason: payload.reason.trim(),
