@@ -149,44 +149,43 @@ const CodingCalendar: React.FC = () => {
 
     // 2. External email (e.g. @gmail.com) -> Verify directly against Supabase premium_purchases table
     try {
-      const { data, error } = await (supabase as any)
+      const { data: rows, error } = await (supabase as any)
         .from('premium_purchases')
         .select('*')
-        .eq('user_id', user.id)
-        .eq('plan', 'coding_calendar')
-        .maybeSingle();
+        .or(`user_id.eq.${user.id},user_email.ilike.${email}`)
+        .in('plan', ['coding_calendar', 'coding_space'])
+        .order('purchased_at', { ascending: false })
+        .limit(10);
 
-      if (data) {
-        if (data.payment_status === 'completed' || data.payment_status === 'free') {
-          setAccessStatus('approved');
-          try {
-            if (!localStorage.getItem('csh_onboarding_seen')) {
-              setShowOnboarding(true);
-            } else {
-              setShowOnboarding(false);
-            }
-          } catch {}
+      if (error) throw error;
 
-          if (showRefreshToast) {
-            toast({
-              title: 'Access Approved! 🎉',
-              description: 'Your Coding Space access has been verified.',
-            });
-          }
-        } else if (data.payment_status === 'pending') {
-          setAccessStatus('pending');
-          setSubmittedAt(data.purchased_at);
-          setShowOnboarding(false);
+      const approvedRow = rows?.find((r: any) =>
+        r.payment_status === 'completed' || r.payment_status === 'free' || r.payment_status === 'approved'
+      );
+      const pendingRow = rows?.find((r: any) =>
+        r.payment_status === 'pending' || r.payment_status === 'pending_approval'
+      );
 
-          if (showRefreshToast) {
-            toast({
-              title: 'Status: Pending Verification ⏳',
-              description: 'Your access request is currently waiting for admin approval.',
-            });
-          }
-        } else {
-          setAccessStatus('none');
-          setShowOnboarding(true);
+      if (approvedRow) {
+        setAccessStatus('approved');
+        setShowOnboarding(false);
+
+        if (showRefreshToast) {
+          toast({
+            title: 'Access Approved',
+            description: 'Your Coding Space access has been verified.',
+          });
+        }
+      } else if (pendingRow) {
+        setAccessStatus('pending');
+        setSubmittedAt(pendingRow.purchased_at);
+        setShowOnboarding(false);
+
+        if (showRefreshToast) {
+          toast({
+            title: 'Status: Pending Verification',
+            description: 'Your access request is currently waiting for owner approval.',
+          });
         }
       } else {
         setAccessStatus('none');
@@ -201,7 +200,7 @@ const CodingCalendar: React.FC = () => {
 
   useEffect(() => {
     checkCodingAccess();
-  }, [user, isOwner, isAdmin]);
+  }, [user?.id, authLoading, isOwner, isAdmin]);
 
   // Handle Onboarding Completion / Access Request
   const handleCompleteAccessRequest = async () => {
@@ -211,13 +210,10 @@ const CodingCalendar: React.FC = () => {
       return;
     }
 
-    const email = (user.email || '').toLowerCase();
+    const email = (user.email || '').toLowerCase().trim();
 
     // Auto-approve HBTU accounts or admins
-    if (isOwner || isAdmin || email.endsWith('@hbtu.ac.in')) {
-      try {
-        localStorage.setItem('csh_onboarding_seen', 'true');
-      } catch {}
+    if (isOwner || isAdmin || email === 'priyalkumar06@gmail.com' || email.endsWith('@hbtu.ac.in')) {
       setShowOnboarding(false);
       setAccessStatus('approved');
       await saveCodingAccessRecord(user.id, email, 'completed', 'auto_approved_hbtu');
