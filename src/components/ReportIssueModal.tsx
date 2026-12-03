@@ -27,8 +27,10 @@ import {
   Send,
   Loader2,
   RefreshCw,
-  ShieldCheck,
-  UserCheck
+  Lock,
+  GraduationCap,
+  Building2,
+  X
 } from 'lucide-react';
 import {
   ReportedIssue,
@@ -52,7 +54,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [userName, setUserName] = useState('');
-  const [userEmail, setUserEmail] = useState('');
   const [studentCollege, setStudentCollege] = useState('');
   const [studentBranch, setStudentBranch] = useState('');
   const [studentYear, setStudentYear] = useState('');
