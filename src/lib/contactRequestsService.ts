@@ -157,3 +157,7 @@ export async function markContactRequestResolved(
         .eq('id', requestId);
 
       if (error) throw error;
+    }
+
+    saveLocalRequest({ ...req, id: requestId, status: 'resolved', resolvedAt });
+    return { success: true };
