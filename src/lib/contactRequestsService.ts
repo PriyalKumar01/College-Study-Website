@@ -161,3 +161,7 @@ export async function markContactRequestResolved(
 
     saveLocalRequest({ ...req, id: requestId, status: 'resolved', resolvedAt });
     return { success: true };
+  } catch (err) {
+    console.warn('Failed updating contact request status:', err);
+    saveLocalRequest({ ...req, id: requestId, status: 'resolved', resolvedAt });
+    return { success: false };
