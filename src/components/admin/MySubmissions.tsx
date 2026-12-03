@@ -86,27 +86,37 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
   }
 
   return (
-    <div className="border border-border bg-card shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
-      <div className="border-b border-border pb-4 flex justify-between items-center flex-wrap gap-2">
-        <div>
-          <h2 className="text-xl font-extrabold text-foreground flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
-            My Submissions
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track the approval status of study materials you have submitted.
-          </p>
-        </div>
-        <Badge variant="outline" className="border-primary/40 text-primary font-bold text-xs px-3 py-1">
-          {materials.length} Total Submissions
-        </Badge>
+    <div className="border border-border bg-card shadow-sm rounded-lg p-3.5 sm:p-5 space-y-3">
+      <div className="border-b border-border pb-2.5 flex justify-between items-center gap-2">
+        <h2 className="text-base sm:text-lg font-extrabold text-foreground flex items-center gap-2">
+          <FileText className="h-4 w-4 text-primary shrink-0" />
+          My Submissions
+        </h2>
+        <span className="border border-primary/30 text-primary bg-primary/5 font-bold text-[11px] px-2.5 py-0.5 rounded-md">
+          {materials.length} Total
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {materials.map((item, index) => {
+      <div className="space-y-1.5 select-none pointer-events-none">
+        {materials.map((item) => {
           const status = statusConfig[item.status] || statusConfig.pending;
+          const dateStr = item.uploaded_at
+            ? new Date(item.uploaded_at).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: '2-digit',
+              })
+            : null;
+          const typeLabel = item.material_type === 'pyqs'
+            ? 'PYQ'
+            : item.material_type === 'assignments'
+              ? 'Assignment'
+              : item.material_type === 'book'
+                ? 'Book'
+                : 'Notes';
+
           return (
-            <motion.div
+            <div
               key={item.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
