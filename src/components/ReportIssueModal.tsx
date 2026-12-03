@@ -99,7 +99,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
     if (!verifiedEmail) return;
     setIsLoadingIssues(true);
     try {
-      const issues = await fetchUserReportedIssues(userEmail || user?.email);
+      const issues = await fetchUserReportedIssues(verifiedEmail);
       setUserIssues(issues);
     } finally {
       setIsLoadingIssues(false);
@@ -107,7 +107,7 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
   };
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && verifiedEmail) {
       loadUserIssues();
     }
   }, [isOpen, userEmail]);
