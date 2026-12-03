@@ -40,6 +40,10 @@ const ScrollToTop = () => {
         mainEl?.scrollTop ||
         window.pageYOffset ||
         document.documentElement.scrollTop ||
+        0;
+      setIsVisible(offset > 300);
+    };
+
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
