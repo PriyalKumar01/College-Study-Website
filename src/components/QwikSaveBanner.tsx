@@ -96,3 +96,7 @@ const QwikSaveBanner = () => {
               <div className="flex items-center gap-1.5 shrink-0">
                 <a
                   href="https://qwiksave.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px] transition-colors shadow-xs whitespace-nowrap"
+                >
