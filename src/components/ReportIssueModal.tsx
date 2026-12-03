@@ -171,14 +171,12 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
       <DialogContent
         hideDefaultClose
         className="max-w-2xl w-[95vw] p-0 gap-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg sm:rounded-[6px] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]"
-            <AlertCircle className="w-5 h-5 text-amber-500" />
-            Report an Issue / Support Ticket
-          </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Found a bug, broken link, or missing notes? Submit below. The support team will resolve it and update your status in real time.
-          </DialogDescription>
-        </DialogHeader>
+      >
+        <DialogTitle className="sr-only">Report an Issue</DialogTitle>
+        <DialogDescription className="sr-only">Submit a support issue or track reported tickets</DialogDescription>
 
+        {/* Pinned Header matching AdminApplicationModal */}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0">
         {/* Student Identity verification banner (Email is fixed & unchangeable) */}
         <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 min-w-0">
