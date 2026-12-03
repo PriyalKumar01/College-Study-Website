@@ -89,6 +89,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     try {
       let query = supabase.from('profiles').select('avatar_url');
+      const cleanEmail = userObj.email?.toLowerCase().trim();
+      if (cleanEmail) {
+        query = query.or(`user_id.eq.${userObj.id},email.ilike.${cleanEmail}`);
+      } else {
 
   const checkAndRejectDisposable = async (email?: string, userObj?: User | null): Promise<boolean> => {
     if (!email) return false;
