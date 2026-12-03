@@ -538,6 +538,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setIsBanned(false);
     setApprovalStatus('approved');
     setIsProfileComplete(false);
+    setAvatarUrl('');
     setLoading(false);
   };
 
@@ -554,6 +555,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     isBanned,
     approvalStatus,
     isProfileComplete,
+    avatarUrl,
     signOut,
     refreshRole,
     refreshApprovalStatus,
