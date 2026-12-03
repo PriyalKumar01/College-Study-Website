@@ -57,6 +57,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
       });
 
     return () => {
+      active = false;
+    };
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
