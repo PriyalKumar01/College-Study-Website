@@ -113,7 +113,6 @@ const AppContent = () => {
                   <WhatsAppButton />
                   <AIAssistant />
                   <CookieConsent />
-                  <StudyDisclaimerModal />
                 </BrowserRouter>
               )}
             </TooltipProvider>
