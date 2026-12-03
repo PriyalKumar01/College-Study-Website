@@ -5,3 +5,7 @@ import { ExternalLink, ChevronDown, ChevronUp, X, Sparkles, FileText, Video, QrC
 import { useAuth } from '@/contexts/AuthContext';
 
 const DISMISS_KEY = 'qwiksave_promo_dismissed_at';
+const REAPPEAR_COOLDOWN_MS = 2 * 60 * 1000; // Re-show politely on next open/after 2 mins
+
+const QwikSaveBanner = () => {
+  const { user, loading, approvalStatus } = useAuth();
