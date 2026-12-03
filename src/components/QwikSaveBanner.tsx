@@ -21,3 +21,7 @@ const QwikSaveBanner = () => {
     const isEmailAccount =
       user.app_metadata?.provider === 'email' ||
       (user.app_metadata?.providers || []).includes('email');
+    const isConfirmed = Boolean(
+      user.email_confirmed_at ||
+      (user as any).confirmed_at ||
+      user.user_metadata?.email_verified === true
