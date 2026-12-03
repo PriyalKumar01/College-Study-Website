@@ -17,3 +17,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  const [name, setName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [branch, setBranch] = useState('');
+  const [college, setCollege] = useState('');
