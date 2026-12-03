@@ -5095,6 +5095,10 @@ const OwnerDashboard = () => {
                                 setResolvingContactId(req.id);
                                 await markContactRequestResolved(req.id, req);
                                 setResolvingContactId(null);
+                                toast({ title: 'Marked Resolved', description: `Marked ${req.name}'s request as resolved.` });
+                                loadContactRequests();
+                              }}
+                              className="text-xs font-bold h-8 px-3 rounded-md gap-1.5"
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
