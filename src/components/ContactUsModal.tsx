@@ -5,3 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { submitContactRequest } from '@/lib/contactRequestsService';
+import { useNavigate } from 'react-router-dom';
+
+export interface ContactUsModalProps {
+  isOpen: boolean;
