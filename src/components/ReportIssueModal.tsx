@@ -398,14 +398,14 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             type="submit"
             form="report-issue-form"
             disabled={isSubmitting}
-            className="w-full h-10 rounded-xl bg-slate-900 hover:bg-black text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 font-bold text-xs gap-1.5 shadow-md shadow-emerald-900/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+            className="h-9 px-5 rounded-md bg-slate-900 hover:bg-black text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 font-bold text-xs uppercase tracking-wider gap-1.5 shadow-xs cursor-pointer"
           >
             {isSubmitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <Send className="w-3.5 h-3.5" />
             )}
-            <span>Submit Issue to Support Team</span>
+            <span>Submit Issue</span>
           </Button>
         </form>
 
