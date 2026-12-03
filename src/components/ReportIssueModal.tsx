@@ -407,10 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
                       {issue.description}
                     </p>
                     <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
