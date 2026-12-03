@@ -139,11 +139,11 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
         subject,
         description,
         userName: userName.trim() || 'Student',
-        userEmail: (userEmail || user?.email || '').trim(),
-        userId: user?.id,
-        college: studentCollege || undefined,
-        branch: studentBranch || undefined,
-        year: studentYear || undefined,
+        userEmail: verifiedEmail,
+        userId: user.id,
+        college: studentCollege.trim() || undefined,
+        branch: studentBranch.trim() || undefined,
+        year: studentYear.trim() || undefined,
       });
 
       if (res.success) {
