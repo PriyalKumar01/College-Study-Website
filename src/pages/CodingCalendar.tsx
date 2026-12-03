@@ -216,10 +216,15 @@ const CodingCalendar: React.FC = () => {
     if (isOwner || isAdmin || email === 'priyalkumar06@gmail.com' || email.endsWith('@hbtu.ac.in')) {
       setShowOnboarding(false);
       setAccessStatus('approved');
-      await saveCodingAccessRecord(user.id, email, 'completed', 'auto_approved_hbtu');
+      await saveCodingAccessRecord(
+        user.id,
+        email,
+        'completed',
+        email.endsWith('@hbtu.ac.in') ? 'auto_approved_hbtu' : 'auto_approved_admin'
+      );
       toast({
-        title: 'Access Granted! 🎉',
-        description: 'Your @hbtu.ac.in student account has been verified.',
+        title: 'Access Granted',
+        description: 'Your account has been verified.',
       });
       return;
     }
@@ -232,16 +237,12 @@ const CodingCalendar: React.FC = () => {
         throw result.error;
       }
 
-      try {
-        localStorage.setItem('csh_onboarding_seen', 'true');
-      } catch {}
-
       setShowOnboarding(false);
       setAccessStatus('pending');
       setSubmittedAt(new Date().toISOString());
 
       toast({
-        title: 'Application Submitted! ⏳',
+        title: 'Application Submitted',
         description: 'Your access request has been sent to the Owner Dashboard for verification.',
       });
     } catch (err: any) {
@@ -389,7 +390,12 @@ const CodingCalendar: React.FC = () => {
           <CodingOnboardingCard
             onCompleteAccessRequest={handleCompleteAccessRequest}
             isSubmitting={isSubmittingAccess}
-            isHbtuOrAdmin={isOwner || isAdmin || (user?.email || '').toLowerCase().endsWith('@hbtu.ac.in')}
+            isHbtuOrAdmin={
+              isOwner ||
+              isAdmin ||
+              (user?.email || '').toLowerCase().trim() === 'priyalkumar06@gmail.com' ||
+              (user?.email || '').toLowerCase().trim().endsWith('@hbtu.ac.in')
+            }
             onSkipOrClose={() => {
               if (accessStatus === 'approved') {
                 try {
