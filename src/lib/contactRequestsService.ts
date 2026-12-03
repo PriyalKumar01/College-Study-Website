@@ -53,3 +53,7 @@ export async function submitContactRequest(payload: {
     branch: payload.branch?.trim() || undefined,
     college: payload.college?.trim() || undefined,
     reason: payload.reason.trim(),
+    userId: payload.userId,
+    status: 'pending',
+    createdAt,
+  };
