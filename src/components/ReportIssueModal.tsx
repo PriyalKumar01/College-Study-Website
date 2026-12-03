@@ -291,6 +291,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g., Missing Unit 3 notes"
+                  required
+                  className="h-9 text-xs rounded-md border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+                />
+              </div>
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
