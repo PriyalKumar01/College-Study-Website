@@ -4949,6 +4949,9 @@ const OwnerDashboard = () => {
           </TabsContent>
 
           {/* ========================================================
+              CONTACT REQUESTS TAB
+             ======================================================== */}
+          <TabsContent value="contact_requests" className="space-y-5">
               ADMIN APPLICATIONS TAB
              ======================================================== */}
           <TabsContent value="admin_applications" className="space-y-6">
