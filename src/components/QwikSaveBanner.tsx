@@ -104,3 +104,7 @@ const QwikSaveBanner = () => {
                   <ExternalLink className="h-3 w-3" />
                 </a>
                 <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="md:hidden p-1 rounded hover:bg-white/10 text-sky-300 cursor-pointer"
+                  aria-label={expanded ? 'Collapse details' : 'Expand details'}
