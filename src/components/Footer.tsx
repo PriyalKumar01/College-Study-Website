@@ -59,8 +59,9 @@ const Footer = () => {
                     e.currentTarget.style.display = 'none';
                   }}
                 />
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
+              </div>
+              <div>
+                <span className="text-lg font-black text-white tracking-wide block leading-none">
                 }}
               />
               <span className="text-xl font-black text-white tracking-wider">College Study Hub</span>
