@@ -514,6 +514,12 @@ const Index = () => {
                   <span className="inline-flex items-center gap-1">
                     <FileText className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                     AI Chat to PDF
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Video className="h-3.5 w-3.5 text-rose-500" />
+                    YT, Reels &amp; FB Downloader
+                  </span>
+                  <span className="inline-flex items-center gap-1">
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
