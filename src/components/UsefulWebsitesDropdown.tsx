@@ -20,6 +20,8 @@ export const USEFUL_WEBSITES: UsefulWebsite[] = [
     name: "Qwik Save — Save in One Click",
     url: "https://qwiksave.vercel.app/",
     category: "Partner Tool",
+    description: "AI chat to PDF, Reels/YT/FB downloader, PDF & PPT tools, QR Studio",
+  },
   {
     name: "Student Login (HBTU ERP)",
     url: "https://erp.hbtu.ac.in/NewIndex.html",
