@@ -11,6 +11,12 @@ const NOTES_LINKS = [
   { label: 'B.Pharma Notes', to: '/bpharma-notes' },
   { label: 'DSA Notes', to: '/dsa-notes' },
   { label: 'Web Dev Notes', to: '/web-development-notes' },
+];
+
+const CODING_PREP_LINKS = [
+  { label: 'Coding Study', to: '/coding-study-material' },
+  { label: 'Coding Calendar', to: '/coding-calendar' },
+  { label: 'GATE Study', to: '/gate-study' },
 import { Mail, Heart, Phone, BookOpen, ExternalLink, HelpCircle } from 'lucide-react';
 
 const Footer = () => {
