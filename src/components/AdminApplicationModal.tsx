@@ -43,6 +43,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
       .from('profiles')
       .select('first_name, last_name, mobile_number, branch, year, college')
       .or(`id.eq.${user.id},user_id.eq.${user.id}${verifiedEmail ? `,email.ilike.${verifiedEmail}` : ''}`)
+      .order('updated_at', { ascending: false })
+      .limit(1)
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
