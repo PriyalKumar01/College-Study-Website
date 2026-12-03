@@ -26,6 +26,10 @@ const ScrollToTop = () => {
     const timerId = window.setTimeout(resetScroll, 50);
 
     return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [pathname, search]);
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
