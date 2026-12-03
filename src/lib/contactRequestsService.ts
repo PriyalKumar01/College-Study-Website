@@ -65,3 +65,7 @@ export async function submitContactRequest(payload: {
         title: `[CONTACT_REQUEST:PENDING] ${dataPayload.name} | ${dataPayload.whatsapp}`,
         body: JSON.stringify(dataPayload),
         sent_by: dataPayload.name,
+        sent_by_email: dataPayload.email,
+        is_active: false,
+      })
+      .select('id, created_at')
