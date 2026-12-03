@@ -5,3 +5,7 @@ export interface ContactRequest {
   id: string;
   name: string;
   email: string;
+  whatsapp: string;
+  branch?: string;
+  college?: string;
+  reason: string;
