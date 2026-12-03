@@ -33,3 +33,7 @@ const QwikSaveBanner = () => {
 
     try {
       const raw = localStorage.getItem(DISMISS_KEY);
+      if (raw) {
+        const elapsed = Date.now() - parseInt(raw, 10);
+        if (!Number.isNaN(elapsed) && elapsed < REAPPEAR_COOLDOWN_MS) {
+          setVisible(false);
