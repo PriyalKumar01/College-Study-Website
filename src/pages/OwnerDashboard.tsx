@@ -1353,6 +1353,10 @@ const OwnerDashboard = () => {
   }, []);
 
   useEffect(() => {
+    loadContactRequests();
+  }, [loadContactRequests]);
+
+  const filteredContactRequests = useMemo(() => {
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
