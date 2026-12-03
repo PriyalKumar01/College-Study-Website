@@ -496,6 +496,9 @@ const Index = () => {
               <div className="bg-white border border-slate-200 rounded-lg p-2.5 sm:p-3 shadow-xs shrink-0 self-start sm:self-center">
                 <img
                   src="/qwiksave-logo.jpg"
+                  alt="Qwik Save Logo"
+                  className="h-11 sm:h-12 w-auto object-contain"
+                />
       {/* Features Section */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
