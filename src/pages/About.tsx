@@ -32,6 +32,8 @@ import {
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import AuthModal from '@/components/AuthModal';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLiveStudentCount } from '@/hooks/useLiveStudentCount';
 
 // Smooth counting animation helper component for the stats widget
