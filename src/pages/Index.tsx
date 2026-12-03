@@ -90,7 +90,7 @@ const HOME_CAROUSEL_SLIDES = [
 ];
 
 const Index = () => {
-  const { user, isOwner } = useAuth();
+  const { user, loading, isOwner } = useAuth();
   const { rawCount } = useLiveStudentCount();
   const navigate = useNavigate();
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -99,14 +99,14 @@ const Index = () => {
   const [hasClosedInitialPopup, setHasClosedInitialPopup] = useState(false);
   const [currentHomeSlide, setCurrentHomeSlide] = useState(0);
 
+  // Close auth modal immediately if user session resolves as logged in
+  useEffect(() => {
+    if (user) {
+      setShowAuthModal(false);
+    }
+  }, [user]);
 
-
-
-
-
-
-
-  // If redirected here from a protected route or query parameter, prompt sign-in/sign-up immediately
+  // If redirected here from a protected route or query parameter while unauthenticated, prompt sign-in/sign-up
   const location = useLocation();
   useEffect(() => {
     if (user) return;
