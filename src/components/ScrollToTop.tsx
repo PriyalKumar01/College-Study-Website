@@ -21,6 +21,7 @@ const ScrollToTop = () => {
       }
     };
 
+    resetScroll();
     window.addEventListener('scroll', toggleVisibility);
 
     return () => window.removeEventListener('scroll', toggleVisibility);
