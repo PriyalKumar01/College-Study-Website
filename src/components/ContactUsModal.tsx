@@ -181,3 +181,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Request Received!</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              Thank you! Your contact request has been logged for review. We will contact you shortly on WhatsApp or your verified email.
+            </p>
+          </div>
+        ) : (
