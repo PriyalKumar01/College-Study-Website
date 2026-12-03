@@ -112,3 +112,6 @@ const QwikSaveBanner = () => {
                   {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                 </button>
                 <button
+                  type="button"
+                  onClick={handleDismiss}
+                  className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
