@@ -77,8 +77,9 @@ const Footer = () => {
             </div>
           </div>
 
-          </div>
-
+          {/* Academic Notes Links */}
+          <div className="lg:col-span-3">
+            <h3 className="font-bold text-indigo-400 mb-3 uppercase tracking-wider text-[11px]">
           {/* Quick Links Column */}
           <div>
             <h3 className="font-extrabold text-white mb-6 uppercase tracking-widest text-xs text-indigo-400">Quick Links</h3>
