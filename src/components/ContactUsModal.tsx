@@ -29,3 +29,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
 
   useEffect(() => {
     if (!isOpen || !user) return;
+    const meta = user.user_metadata || {};
+    const fullName = [meta.first_name, meta.last_name].filter(Boolean).join(' ') || meta.full_name || meta.name || '';
+    setName(fullName);
+    setWhatsapp(meta.mobile_number || '');
