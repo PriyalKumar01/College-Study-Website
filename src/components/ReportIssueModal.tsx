@@ -79,9 +79,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
       .select('college, branch, year, first_name, last_name')
       .or(`id.eq.${user.id},user_id.eq.${user.id}${verifiedEmail ? `,email.ilike.${verifiedEmail}` : ''}`)
       .order('updated_at', { ascending: false })
-        .or(`id.eq.${user.id},user_id.eq.${user.id}`)
-        .maybeSingle()
-        .then(({ data }) => {
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active || !data) return;
           if (data) {
             if (data.college) setStudentCollege(data.college);
             if (data.branch) setStudentBranch(data.branch);
