@@ -407,10 +407,6 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
             )}
             <span>Submit Issue</span>
           </Button>
-          </div>
-
-          {userIssues.length === 0 ? (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 italic py-1">
               You haven't reported any issues yet. If you notice any bug or missing paper, report it above.
             </p>
           ) : (
