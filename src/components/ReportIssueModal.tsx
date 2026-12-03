@@ -303,6 +303,10 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
               </label>
               <Textarea
                 value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Explain what happened or what resource is needed in detail..."
+                rows={3}
+                required
                 {userEmail || user?.email || 'Logged in student'}
               </p>
             </div>
