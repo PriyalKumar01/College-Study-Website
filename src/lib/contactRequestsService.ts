@@ -133,3 +133,7 @@ export async function fetchAllContactRequests(): Promise<ContactRequest[]> {
     console.warn('Error fetching contact requests:', err);
     return getLocalRequests();
   }
+}
+
+export async function markContactRequestResolved(
+  requestId: string,
