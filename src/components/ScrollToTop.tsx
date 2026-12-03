@@ -22,8 +22,10 @@ const ScrollToTop = () => {
     };
 
     resetScroll();
-    window.addEventListener('scroll', toggleVisibility);
+    const rafId = requestAnimationFrame(resetScroll);
+    const timerId = window.setTimeout(resetScroll, 50);
 
+    return () => {
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
