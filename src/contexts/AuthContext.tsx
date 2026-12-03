@@ -102,25 +102,25 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       if (error) {
         console.error('Error fetching role:', error);
-        setUserRole('member');
-        return;
+        const fallbackRole: UserRole = cleanEmail === 'priyalkumar06@gmail.com' ? 'owner' : 'member';
+        setUserRole(fallbackRole);
+        return fallbackRole;
       }
 
       let role: UserRole = 'member';
-      const isSuper = data?.role === 'owner' || data?.role === 'super_admin' || email.toLowerCase() === 'priyalkumar06@gmail.com';
+      const isSuper = data?.role === 'owner' || data?.role === 'super_admin' || cleanEmail === 'priyalkumar06@gmail.com';
       if (isSuper) {
         role = 'owner';
       } else if (data?.role === 'admin') {
         role = 'admin';
       }
       setUserRole(role);
-      setCachedData(`role_${email}`, role);
+      setCachedData(`role_${cleanEmail}`, role);
+      return role;
     } catch {
-      if (email.toLowerCase() === 'priyalkumar06@gmail.com') {
-        setUserRole('owner');
-      } else {
-        setUserRole('member');
-      }
+      const fallbackRole: UserRole = cleanEmail === 'priyalkumar06@gmail.com' ? 'owner' : 'member';
+      setUserRole(fallbackRole);
+      return fallbackRole;
     }
   };
 
@@ -128,7 +128,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     await fetchUserRole(user?.email ?? undefined, true);
   };
 
-  const checkBanAndApproval = async (userObj: User | null, force = false): Promise<boolean> => {
+  const checkBanAndApproval = async (userObj: User | null, force = false, resolvedRole?: UserRole): Promise<boolean> => {
     if (!userObj) {
       setIsBanned(false);
       setApprovalStatus('approved');
@@ -137,7 +137,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     const email = userObj.email?.toLowerCase().trim() || '';
     const domain = email.split('@')[1] || '';
-    const isOwnerOrAdmin = email === 'priyalkumar06@gmail.com' || userRole === 'owner' || userRole === 'admin';
+    const activeRole = resolvedRole || userRole;
+    const isOwnerOrAdmin = email === 'priyalkumar06@gmail.com' || activeRole === 'owner' || activeRole === 'admin';
     const isWhitelisted = isDirectlyAllowedDomain(domain);
 
     // Whitelisted domains & owners are instantly approved without database roundtrips
