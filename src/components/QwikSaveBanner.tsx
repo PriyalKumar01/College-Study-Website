@@ -56,3 +56,7 @@ const QwikSaveBanner = () => {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {}
   };
+
+  return (
+    <AnimatePresence>
+      {visible && (
