@@ -135,3 +135,7 @@ const QwikSaveBanner = () => {
                   <div className="pt-2 pb-1 mt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span className="inline-flex items-center gap-1">
+                        <FileText className="h-3 w-3 text-sky-400" />
+                        ChatGPT & AI Chat to PDF
+                      </span>
+                      <span className="inline-flex items-center gap-1">
