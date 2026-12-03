@@ -86,10 +86,12 @@ const Footer = () => {
               {NOTES_LINKS.map((item) => (
                 <button
                   key={item.to}
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/notes")}>
-                <span>Study Notes</span>
-              </div>
-              <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/opportunities")}>
+                  type="button"
+                  onClick={() => handleNavigation(item.to)}
+                  className="text-left text-slate-300/90 hover:text-white transition-colors truncate cursor-pointer"
+                >
+                  {item.label}
+                </button>
                 <span>Job Openings</span>
               </div>
               <div className="hover:text-white cursor-pointer transition-colors flex items-center gap-1.5" onClick={() => handleNavigation("/scholarship-portal")}>
