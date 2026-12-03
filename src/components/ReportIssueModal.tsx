@@ -83,12 +83,13 @@ export const ReportIssueModal: React.FC<ReportIssueModalProps> = ({
       .maybeSingle()
       .then(({ data }) => {
         if (!active || !data) return;
-          if (data) {
-            if (data.college) setStudentCollege(data.college);
-            if (data.branch) setStudentBranch(data.branch);
-            if (data.year) setStudentYear(String(data.year));
-            const fullName = [data.first_name, data.last_name].filter(Boolean).join(' ');
-            if (fullName) setUserName(fullName);
+        if (data.college) setStudentCollege(data.college);
+        if (data.branch) setStudentBranch(data.branch);
+        if (data.year) setStudentYear(String(data.year));
+        const dbName = [data.first_name, data.last_name].filter(Boolean).join(' ').trim();
+        if (dbName) setUserName(dbName);
+      });
+
           }
         });
     }
