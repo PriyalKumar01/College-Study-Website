@@ -353,15 +353,19 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             if (isUserBanned) return;
 
             syncUserMetadataIfIncomplete(activeUser);
+            setLoading(false);
           }, 0);
         } else if (_event === 'SIGNED_OUT') {
           setUserRole('member');
           setApprovalStatus('approved');
           setIsProfileComplete(false);
+          setLoading(false);
           try {
             localStorage.removeItem('csh_approval_status');
             localStorage.removeItem('csh_profile_complete');
           } catch {}
+        } else {
+          setLoading(false);
         }
       }
     );
@@ -385,19 +389,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           if (isAllowed) {
             setApprovalStatus('approved');
             try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
-          } else {
-            setApprovalStatus('pending');
-            try { localStorage.setItem('csh_approval_status', 'pending'); } catch {}
           }
 
-          checkProfileCompletion(activeUser);
+          await checkProfileCompletion(activeUser);
 
+          const resolvedRole = await fetchUserRole(activeUser.email);
           const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
           if (!isBlocked) {
-            const isUserBanned = await checkBanAndApproval(activeUser);
-            if (!isUserBanned) {
-              await fetchUserRole(activeUser.email);
-            }
+            await checkBanAndApproval(activeUser, false, resolvedRole);
           }
         } else {
           setApprovalStatus('approved');
