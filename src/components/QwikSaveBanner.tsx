@@ -53,3 +53,6 @@ const QwikSaveBanner = () => {
     setVisible(false);
     setExpanded(false);
     try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch {}
+  };
