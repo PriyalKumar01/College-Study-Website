@@ -185,3 +185,7 @@ export const ContactUsModal: React.FC<ContactUsModalProps> = ({ isOpen, onClose 
             </p>
           </div>
         ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
+              {/* Name & WhatsApp Number */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
