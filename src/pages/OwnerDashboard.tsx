@@ -1334,6 +1334,10 @@ const OwnerDashboard = () => {
   // Reported Issues support tickets state
   const [reportedIssues, setReportedIssues] = useState<ReportedIssue[]>([]);
 
+  // Contact Us requests state
+  const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
+  const [isLoadingContacts, setIsLoadingContacts] = useState(false);
+
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [editMatTitle, setEditMatTitle] = useState('');
