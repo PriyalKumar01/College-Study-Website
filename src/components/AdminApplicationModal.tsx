@@ -49,6 +49,8 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
       .then(({ data }) => {
         if (!active || !data) return;
         if (data.first_name) setFirstName(data.first_name);
+        if (data.last_name) setLastName(data.last_name);
+        if (data.mobile_number) setPhone(data.mobile_number);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
