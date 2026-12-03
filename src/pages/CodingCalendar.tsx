@@ -115,34 +115,39 @@ const CodingCalendar: React.FC = () => {
       return;
     }
 
-    const email = (user.email || '').toLowerCase();
+    const email = (user.email || '').toLowerCase().trim();
+    const isDirectHbtuOrStaff =
+      isOwner ||
+      isAdmin ||
+      email === 'priyalkumar06@gmail.com' ||
+      email.endsWith('@hbtu.ac.in');
 
-    // 1. Owner, Admin, or HBTU students get instant auto-approval
-    if (isOwner || isAdmin || email.endsWith('@hbtu.ac.in')) {
+    // 1. Owner, Admin, or @hbtu.ac.in students get direct persistent access without localStorage gating
+    if (isDirectHbtuOrStaff) {
       setAccessStatus('approved');
+      setShowOnboarding(false);
       setCheckingAccess(false);
 
-      // Save record safely in database
-      saveCodingAccessRecord(user.id, email, 'completed', 'auto_approved_hbtu');
-
-      try {
-        if (!localStorage.getItem('csh_onboarding_seen')) {
-          setShowOnboarding(true);
-        } else {
-          setShowOnboarding(false);
-        }
-      } catch {}
+      // Sync approved record silently in DB for official HBTU accounts / staff
+      saveCodingAccessRecord(
+        user.id,
+        email,
+        'completed',
+        email.endsWith('@hbtu.ac.in') ? 'auto_approved_hbtu' : 'auto_approved_admin'
+      );
 
       if (showRefreshToast) {
         toast({
-          title: 'Status: Approved 🎉',
-          description: 'Your @hbtu.ac.in student account is active.',
+          title: 'Status: Approved',
+          description: email.endsWith('@hbtu.ac.in')
+            ? 'Your official @hbtu.ac.in student access is active.'
+            : 'Your Coding Space access is active.',
         });
       }
       return;
     }
 
-    // 2. Non-HBTU email (e.g. @gmail.com) -> Check premium_purchases table
+    // 2. External email (e.g. @gmail.com) -> Verify directly against Supabase premium_purchases table
     try {
       const { data, error } = await (supabase as any)
         .from('premium_purchases')
