@@ -3433,15 +3433,15 @@ const OwnerDashboard = () => {
                         }`}
                       >
                         <div>
-                          <div className="flex justify-between items-start mb-3 gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                            <Badge className="bg-sky-500/10 text-sky-500 hover:bg-sky-500/20 text-[10px] uppercase font-bold border border-sky-500/20 px-2 py-0.5 rounded-full">
-                              {material.material_type === 'pyqs' ? '📄 PYQs' : '📝 Notes'}
-                            </Badge>
-                            <div className="flex items-center gap-2">
-                              <Badge className="bg-purple-500/10 text-purple-400 text-[10px] font-bold border border-purple-500/20 px-2 py-0.5 rounded-full">
+                          <div className="flex justify-between items-center mb-3 gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800 flex-wrap">
+                            <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] uppercase font-bold border border-sky-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
+                              {material.material_type === 'pyqs' ? 'PYQs' : 'Notes'}
+                            </span>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="inline-flex items-center bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-bold border border-purple-500/25 px-2 py-0.5 rounded-md truncate max-w-[170px]">
                                 Sem {material.semester}
-                              </Badge>
-                              <span className="text-[10px] font-mono font-bold text-slate-400">
+                              </span>
+                              <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">
                                 {idx + 1} / {pendingMaterials.length}
                               </span>
                             </div>
@@ -3477,47 +3477,50 @@ const OwnerDashboard = () => {
                         </div>
 
                         {/* Actions */}
-                        <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-850">
-                          <div className="flex gap-2">
+                        <div className="space-y-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                          <div className="grid grid-cols-3 gap-1.5">
                             <Button
                               variant="ghost"
                               size="sm"
-                              className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                              className={`text-[11px] font-semibold h-8 px-1.5 gap-1 rounded-md border w-full ${
                                 isDark 
                                   ? 'text-slate-300 hover:text-white hover:bg-slate-800/50 border-slate-800' 
                                   : 'text-slate-750 hover:text-slate-900 hover:bg-slate-100 border-slate-200'
                               }`}
                               onClick={(e) => { e.stopPropagation(); window.open(material.file_url, '_blank'); }}
                             >
-                              <Eye className="h-3.5 w-3.5" /> Preview
+                              <Eye className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">Preview</span>
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                              className={`text-[11px] font-semibold h-8 px-1.5 gap-1 rounded-md border w-full ${
                                 isDark 
                                   ? 'text-blue-300 hover:text-white hover:bg-blue-900/40 border-slate-800' 
                                   : 'text-blue-700 hover:text-blue-900 hover:bg-blue-50 border-slate-200'
                               }`}
                               onClick={(e) => { e.stopPropagation(); handleOpenEditMaterial(material); }}
                             >
-                              <Pencil className="h-3.5 w-3.5" /> Edit
+                              <Pencil className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">Edit</span>
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className={`flex-1 text-[11px] font-semibold h-8 gap-1 border ${
+                              className={`text-[11px] font-semibold h-8 px-1.5 gap-1 rounded-md border w-full ${
                                 isDark 
                                   ? 'text-slate-300 hover:text-white hover:bg-slate-800/50 border-slate-800' 
                                   : 'text-slate-750 hover:text-slate-900 hover:bg-slate-100 border-slate-200'
                               }`}
                               onClick={(e) => { e.stopPropagation(); handleDownload(material.file_url); }}
                             >
-                              <Download className="h-3.5 w-3.5" /> Download
+                              <Download className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">Save</span>
                             </Button>
                           </div>
 
-                          <div className="flex gap-2">
+                          <div className="grid grid-cols-2 gap-1.5">
                             <Button
                               size="sm"
                               className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8"
