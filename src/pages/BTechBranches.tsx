@@ -34,6 +34,9 @@ import {
   getSemesterSubjects,
   SemesterSubjectItem
 } from "@/data/semesterSubjectsCatalog";
+import { useCommunityNotes } from "@/hooks/useCommunityNotes";
+import { matchesSubject } from "@/utils/subjectMatcher";
+import { isSubjectDeleted, getRenamedSubjectsMap } from "@/lib/customSubjects";
 
 import cseItAimlImg from "@/assets/cse-it-aiml-thumbnail-new.png";
 import meImg from "@/assets/me-thumbnail-new.png";
