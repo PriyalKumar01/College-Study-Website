@@ -376,6 +376,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     id: cn.id,
     title: cn.title,
     url: cn.file_url,
+    isCommunity: true,
+    branchSemester: cn.semester,
+    fileName: cn.file_name,
+    uploadedBy: cn.uploaded_by,
+    userName: cn.user_name,
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
