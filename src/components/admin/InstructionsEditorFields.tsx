@@ -87,3 +87,19 @@ export const InstructionsEditorFields = ({
 }: InstructionsEditorFieldsProps) => {
   const [bulkMode, setBulkMode] = useState(false);
   const [bulkText, setBulkText] = useState('');
+
+  const handleAddPoint = () => {
+    onPointsChange([...points, { heading: '', text: '' }]);
+  };
+
+  const handleUpdatePoint = (index: number, field: 'heading' | 'text', value: string) => {
+    const next = points.map((p, i) => (i === index ? { ...p, [field]: value } : p));
+    onPointsChange(next);
+  };
+
+  const handleRemovePoint = (index: number) => {
+    if (points.length <= 1) {
+      onPointsChange([{ heading: '', text: '' }]);
+      return;
+    }
+    onPointsChange(points.filter((_, i) => i !== index));
