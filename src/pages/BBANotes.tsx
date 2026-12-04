@@ -254,6 +254,11 @@ const BBANotes = () => {
     });
   }, [instructions, selectedSemester]);
 
+  // Extract dynamic subjects added by Owner
+  const dynamicSubjects = useMemo(() => {
+    if (!selectedSemester) return [];
+    return extractDynamicSubjects(relevantNotes, staticSubjects, relevantPlaceholders, {
+      category: 'bba',
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
