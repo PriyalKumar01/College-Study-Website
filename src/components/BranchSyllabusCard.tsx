@@ -28,3 +28,18 @@ export const BranchSyllabusCard = ({
   title,
   subtitle = 'Official HBTU curriculum & syllabus PDF',
   staticUrl,
+  uploadedSyllabi = [],
+  dbSemester,
+  category = 'btech',
+  year,
+  onRefresh,
+}: BranchSyllabusCardProps) => {
+  const { user, isOwner, isAdmin } = useAuth();
+  const { toast } = useToast();
+  const canManage = isOwner || isAdmin;
+
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [uploadTitle, setUploadTitle] = useState(title);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
