@@ -363,6 +363,11 @@ const SeventhSemesterCSENotes = () => {
                 Seminar, Industrial Training, Minor Project, Machine Learning (PE-IV), Software Project Management (PE-III), Software Testing (PE-II), and Open Elective-II.
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
+                  CSE & IT Department
+                </span>
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
+                  {subjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects & Electives
           </div>
         </div>
       </div>
