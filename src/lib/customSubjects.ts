@@ -178,6 +178,11 @@ export async function saveCustomSubject(
   user?: any
 ): Promise<void> {
   try {
+    const trimmedName = subject.name.trim();
+    if (!trimmedName) return;
+
+    // 0. If this subject was previously deleted, un-delete it
+    if (typeof window !== 'undefined') {
     // 1. Save to local storage for immediate offline / quick access
     const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
     const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
