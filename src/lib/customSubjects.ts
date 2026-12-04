@@ -255,6 +255,11 @@ const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'inst
 function isReservedSubjectName(name: string): boolean {
   const lower = (name || '').trim().toLowerCase();
   return (
+    !lower ||
+    lower === 'syllabus' ||
+    lower === 'instructions' ||
+    lower === 'branch instructions' ||
+    lower === 'previous year questions' ||
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
