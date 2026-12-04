@@ -1599,6 +1599,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 </Badge>
                 <Badge
                   variant={finalMaterialType === 'instructions' ? 'default' : 'outline'}
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
+                    finalMaterialType === 'instructions' 
+                      ? 'bg-emerald-700 text-white shadow-sm' 
+                      : 'hover:bg-muted border-border text-foreground'
+                  }`}
               </div>
             </div>
           )}
