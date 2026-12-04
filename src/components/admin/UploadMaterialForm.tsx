@@ -689,6 +689,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         setActiveStep(7);
         onUploadSuccess?.();
         return;
+      }
 
       const finalTitle = effectiveTitle.trim();
 
