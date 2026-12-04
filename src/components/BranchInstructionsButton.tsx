@@ -283,3 +283,18 @@ export const BranchInstructionsButton = ({
                     </div>
                   )}
                 </div>
+              );
+            })}
+
+            {/* Optional Static Curated Guidance (if page had curated instructions) */}
+            {staticInstructions && (
+              <div className="space-y-3">{staticInstructions}</div>
+            )}
+
+            {/* Empty State */}
+            {uploadedInstructions.length === 0 && !staticInstructions && !showAddForm && (
+              <div className="text-center py-10 px-4 border border-dashed border-border rounded-2xl bg-muted/20 space-y-3">
+                <BookOpen className="h-10 w-10 text-muted-foreground mx-auto opacity-50" />
+                <div>
+                  <p className="text-sm font-bold text-foreground">
+                    No instructions added for {branchLabel} yet
