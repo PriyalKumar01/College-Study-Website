@@ -85,7 +85,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [semester, setSemester] = useState('');
   const [subject, setSubject] = useState('');
   const [oeSubject, setOeSubject] = useState('');
-  const [materialType, setMaterialType] = useState<'notes' | 'pyqs' | 'assignments' | 'book' | 'practical_file'>('notes');
+  const [materialType, setMaterialType] = useState<'notes' | 'pyqs' | 'assignments' | 'book' | 'practical_file' | 'syllabus' | 'instructions'>('notes');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
