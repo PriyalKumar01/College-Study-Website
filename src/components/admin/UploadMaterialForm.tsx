@@ -644,19 +644,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         currentUser = authData?.user ?? null;
       }
 
-      const dbSemester = category === 'btech'
-        ? (isFirstYear
-            ? (semester || 'ALL-First Year (All Subjects)')
-            : `${branch}-${semester}`)
-        : (category === 'bsms'
-            ? (isFirstYear
-                ? 'ALL-First Year (All Subjects)'
-                : (semester.startsWith('BSMS-') ? semester : `BSMS-${semester}`))
-            : (category === 'bpharma'
-                ? (semester.startsWith('BPHARMA-') ? semester : `BPHARMA-${semester}`)
-                : (category === 'mba'
-                    ? (semester.startsWith('MBA-') ? semester : `MBA-${semester}`)
-                    : (semester || category))));
+      const dbSemester = getDbSemester(category, semester, isFirstYear ? 'ALL' : branch);
+
+      // Special fast path for point-wise Instructions (no PDF storage upload required)
+      if (isInstructionsMode) {
+        const finalInstrTitle = instrTitle.trim();
 
       const finalTitle = effectiveTitle.trim();
 
