@@ -317,6 +317,11 @@ const FinalYearBranchNotes = () => {
     if (!window.confirm('Delete this material?')) return;
     try {
       if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
+      const { error } = await supabase.from('notes').delete().eq('id', id);
+      if (error) throw error;
+      toast({ title: 'Deleted', description: 'Material removed successfully.' });
+      refreshNotes();
+    } catch (error: any) {
   const activeSubjectItem = allSubjects.find(s => s.name === selectedSubject);
 
   return (
