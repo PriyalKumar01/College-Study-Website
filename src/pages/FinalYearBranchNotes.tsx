@@ -352,6 +352,11 @@ const FinalYearBranchNotes = () => {
                   B.Tech {semParam === '7' ? 'VII' : 'VIII'} Semester • {branchParam}
                 </span>
               </div>
+
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
+                {branchMeta.fullName}
+              </h1>
+              <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
