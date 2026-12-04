@@ -56,11 +56,13 @@ export function useCommunityNotes(category: string, semester?: string | string[]
   const semesterRef = useRef(semester);
   semesterRef.current = semester;
 
-  const [data, setData] = useState<any[]>(() => {
-    const cached = getCachedData<any[]>(cacheKey, DEFAULT_CACHE_TTL_MS) || [];
-    return cached.filter(
-      note => note?.file_url && note.file_url !== '#' && note.material_type !== 'subject_placeholder'
-    );
+  const [rawRows, setRawRows] = useState<any[]>(() => {
+    const cached = getCachedData<any[]>(cacheKey, DEFAULT_CACHE_TTL_MS);
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [loading, setLoading] = useState<boolean>(() => {
+    const cached = getCachedData<any[]>(cacheKey, DEFAULT_CACHE_TTL_MS);
+    return cached === null;
   });
 
   const isMountedRef = useRef(true);
