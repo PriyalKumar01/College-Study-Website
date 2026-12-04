@@ -13,3 +13,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
+  InstructionsEditorFields,
+  InstructionPoint,
+  serializeInstructionsPayload,
+  parseInstructionsPayload,
+} from '@/components/admin/InstructionsEditorFields';
+
+interface BranchInstructionsButtonProps {
+  branchLabel: string;
+  dbSemester: string;
+  category?: string;
+  year?: string;
+  uploadedInstructions?: any[];
+  staticInstructions?: React.ReactNode;
+  onRefresh?: () => void;
+  className?: string;
