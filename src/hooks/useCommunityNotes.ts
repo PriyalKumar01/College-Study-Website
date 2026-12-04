@@ -114,6 +114,8 @@ export function useCommunityNotes(category: string, semester?: string | string[]
       }
     } catch (e) {
       console.error("Failed to fetch community notes", e);
+    } finally {
+      if (isMountedRef.current) setLoading(false);
     }
   }, [category, semesterKey, cacheKey]);
 
