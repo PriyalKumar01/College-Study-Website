@@ -104,6 +104,11 @@ const BPharmaNotes = () => {
               </p>
             </div>
             <div className="shrink-0">
+              <BranchInstructionsButton
+                branchLabel={`B.Pharma ${activeSem}`}
+                dbSemester={`BPHARMA-${activeSem}`}
+                category="bpharma"
+                uploadedInstructions={instructions}
 
           {/* Semester Selector Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-6 scrollbar-none">
