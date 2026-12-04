@@ -261,6 +261,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         if (error || cancelled || !data) return;
 
+        const reserved = new Set([
+          'syllabus',
+          'instructions',
+          'branch instructions',
+          'previous year questions',
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
