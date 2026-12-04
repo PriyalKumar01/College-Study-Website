@@ -24,6 +24,11 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
 
   const customSubjects = safeRows.filter(
     (note) => note && note.material_type === 'subject_placeholder' && note.subject
+  );
+
+  const syllabi = safeRows
+    .filter(
+      (note) =>
 export function useCommunityNotes(category: string, semester?: string | string[]) {
   // Stable serialized key: prevents infinite re-render loops when inline arrays are passed
   const semesterKey = Array.isArray(semester)
