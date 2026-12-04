@@ -106,7 +106,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
       const { data: notes, error } = await query
         .order('uploaded_at', { ascending: true })
         .order('title', { ascending: true })
-        .limit(100);
+        .limit(1000);
 
       if (!error && notes && isMountedRef.current) {
         // Sanitize: filter out placeholders and invalid links
