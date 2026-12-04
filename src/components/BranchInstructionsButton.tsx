@@ -73,3 +73,18 @@ export const BranchInstructionsButton = ({
       const finalTitle = title.trim() || `${branchLabel} Instructions`;
 
       const { error } = await supabase.from('notes').insert({
+        title: finalTitle,
+        subject: 'Instructions',
+        semester: dbSemester,
+        material_type: 'instructions',
+        year: year || null,
+        description: payload,
+        file_url: 'instruction://point-wise',
+        file_name: 'instructions.json',
+        uploaded_by: user.id,
+        user_email: user.email || 'admin@studyhub.com',
+        user_name: user.user_metadata?.first_name || user.email?.split('@')[0] || 'Admin',
+        status: isOwner ? 'approved' : 'pending',
+        approved: isOwner ? true : false,
+        approved_at: isOwner ? new Date().toISOString() : null,
+        approved_by: isOwner ? user.id : null,
