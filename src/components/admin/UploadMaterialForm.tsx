@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
-  getSubjects, getSemesters,
+  getSubjects, getSemesters, SubjectInfo,
   OPEN_ELECTIVE_I_ENGG_SUBJECTS, OPEN_ELECTIVE_I_TECH_SUBJECTS, ALL_OPEN_ELECTIVE_I_SUBJECTS, OPEN_ELECTIVE_II_SUBJECTS,
   isTechnologyBranch
 } from '@/data/courseStructure';
