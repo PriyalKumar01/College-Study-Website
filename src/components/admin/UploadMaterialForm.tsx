@@ -1594,6 +1594,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     }
                   }}
                 >
+                  <FileText className="h-3.5 w-3.5 mr-1.5" />
+                  Syllabus
+                </Badge>
+                <Badge
+                  variant={finalMaterialType === 'instructions' ? 'default' : 'outline'}
               </div>
             </div>
           )}
