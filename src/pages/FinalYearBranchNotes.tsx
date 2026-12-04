@@ -644,6 +644,15 @@ const FinalYearBranchNotes = () => {
                               >
                                 <Download className="h-3.5 w-3.5 text-foreground" />
                               </button>
+                              {isOwner && note.id && (
+                                <button
+                                  onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
+                                  className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
+                                  title="Delete Material"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
