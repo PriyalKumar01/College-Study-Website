@@ -96,7 +96,7 @@ const FinalYearBranchNotes = () => {
   const relevantNotes = useMemo(() => {
     if (!communityNotes) return [];
     return communityNotes.filter(n => {
-      if (n.material_type === 'subject_placeholder') return false;
+      if (n.material_type === 'subject_placeholder' || n.material_type === 'syllabus' || n.material_type === 'instructions') return false;
       const sem = (n.semester || '').toLowerCase();
       const br = (n.branch || '').toLowerCase();
       const targetSem = `${semParam}th semester`.toLowerCase();
