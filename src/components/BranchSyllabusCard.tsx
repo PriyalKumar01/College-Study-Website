@@ -103,3 +103,18 @@ export const BranchSyllabusCard = ({
         approved: isOwner ? true : false,
         approved_at: isOwner ? new Date().toISOString() : null,
         approved_by: isOwner ? user.id : null,
+      });
+
+      if (insertErr) {
+        await supabase.storage.from('study-materials').remove([filePath]).catch(() => {});
+        throw insertErr;
+      }
+
+      clearCachePrefix('notes');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notes_updated'));
+      }
+
+      toast({
+        title: isOwner ? 'Syllabus Published! 📜' : 'Syllabus Submitted for Approval!',
+        description: isOwner
