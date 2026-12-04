@@ -133,3 +133,18 @@ export const InstructionsEditorFields = ({
       <div className="space-y-1.5">
         <Label htmlFor="instr-intro" className="text-xs sm:text-sm font-semibold text-foreground">
           Intro / Overview Note (optional)
+        </Label>
+        <Textarea
+          id="instr-intro"
+          value={intro}
+          onChange={e => onIntroChange(e.target.value)}
+          placeholder="e.g., Important tips for scoring 8.5+ SGPA in this semester..."
+          rows={2}
+          className="bg-background border-border text-foreground rounded-md text-xs sm:text-sm"
+        />
+      </div>
+
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <Label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+            <ListChecks className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
