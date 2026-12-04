@@ -178,6 +178,7 @@ const SeventhSemesterCSENotes = () => {
       const cnDesc = (cn.description || '').trim();
       const cnSubNorm = normalizeSub(cnSub);
       const cnDescNorm = normalizeSub(cnDesc);
+      const subNameNorm = normalizeSub(sub.name);
 
         if (sub.id === 'oe2') {
           return (
