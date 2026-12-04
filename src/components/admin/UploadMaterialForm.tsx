@@ -236,6 +236,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         if (isFirstYear) {
           semList.push(
             'ALL-First Year (All Subjects)',
+            'ALL-1st Semester',
+            'ALL-2nd Semester',
+            'ALL-1st Year',
+            '1st Year',
+            'btech-first-year'
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
