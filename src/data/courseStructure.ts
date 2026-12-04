@@ -1085,7 +1085,7 @@ export function getSubjectsOnly(
       .forEach(sub => uniqueMap.set(sub.name.toLowerCase(), sub));
     return Array.from(uniqueMap.values());
   }
-  return list;
+  return combined;
 }
 
 /** Get semesters for a given category and year */
