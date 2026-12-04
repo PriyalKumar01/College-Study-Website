@@ -118,9 +118,7 @@ export async function deleteSubject(
         .eq('material_type', 'subject_placeholder');
 
       if (semester) {
-        const dbSemester = category === 'btech'
-          ? (branch && semester ? `${branch}-${semester}` : semester)
-          : semester;
+        const dbSemester = getDbSemester(category || 'btech', semester, branch);
         query = query.eq('semester', dbSemester);
       }
       await query;
