@@ -253,3 +253,18 @@ export const BranchInstructionsButton = ({
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
+                    )}
+                  </div>
+
+                  {parsed.intro && (
+                    <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      {parsed.intro}
+                    </div>
+                  )}
+
+                  {parsed.points.length > 0 && (
+                    <div className="space-y-2">
+                      {parsed.points.map((pt, pIdx) => (
+                        <div
+                          key={pIdx}
+                          className="flex items-start gap-3 p-3 rounded-xl bg-card border border-border/70"
