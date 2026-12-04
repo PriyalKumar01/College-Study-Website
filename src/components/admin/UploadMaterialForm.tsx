@@ -276,6 +276,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         const seen = new Map<string, SubjectInfo>();
         data.forEach((row: any) => {
           const rawSub = (row.subject || '').trim();
+          if (!rawSub) return;
+          if (row.material_type === 'syllabus' || row.material_type === 'instructions') return;
+          if (reserved.has(rawSub.toLowerCase())) return;
+          if (!seen.has(rawSub.toLowerCase())) {
+            seen.set(rawSub.toLowerCase(), {
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
