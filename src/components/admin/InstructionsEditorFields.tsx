@@ -193,3 +193,18 @@ export const InstructionsEditorFields = ({
             </div>
           </div>
         )}
+
+        <div className="space-y-2.5">
+          {points.map((pt, idx) => (
+            <div
+              key={idx}
+              className="p-3 rounded-xl border border-border bg-background space-y-2 relative"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  Point #{idx + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRemovePoint(idx)}
+                  className="text-muted-foreground hover:text-red-500 p-1 rounded transition-colors cursor-pointer"
