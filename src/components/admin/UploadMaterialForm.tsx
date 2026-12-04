@@ -654,6 +654,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         const { error: instrInsertError } = await supabase.from('notes').insert({
           title: finalInstrTitle,
           subject: 'Instructions',
+          semester: dbSemester,
+          material_type: 'instructions',
+          year: year || null,
+          description: serializedInstr,
+          file_url: 'instruction://point-wise',
 
       const finalTitle = effectiveTitle.trim();
 
