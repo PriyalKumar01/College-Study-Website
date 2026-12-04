@@ -210,6 +210,11 @@ const BTechBranches = () => {
     const reserved = new Set(['syllabus', 'instructions', 'branch instructions', 'previous year questions', 'previous year questions (pyqs)', 'all mid & ese pyqs', 'pyqs', 'assignments', 'assignments - all subjects']);
 
     const extractBranchCode = (semTag?: string): string => {
+      if (!semTag) return 'CSE/IT';
+      const prefix = semTag.split('-')[0]?.toUpperCase();
+      if (prefix === 'CSE' || prefix === 'IT') return 'CSE/IT';
+      return prefix || 'CSE/IT';
+    };
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
