@@ -266,6 +266,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           'instructions',
           'branch instructions',
           'previous year questions',
+          'previous year questions (pyqs)',
+          'all mid & ese pyqs',
+          'pyqs',
+          'assignments',
+          'assignments - all subjects',
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
