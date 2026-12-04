@@ -84,6 +84,8 @@ export function useCommunityNotes(category: string, semester?: string | string[]
       }
     }
 
+    if (isMountedRef.current) setLoading(true);
+
     try {
       let query = supabase
         .from('notes')
