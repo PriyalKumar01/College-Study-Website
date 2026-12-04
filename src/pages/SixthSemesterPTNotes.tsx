@@ -164,6 +164,8 @@ const SixthSemesterPTNotes = () => {
           <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="flex items-center gap-2 text-sm mb-4 opacity-70 hover:opacity-100 transition-opacity">
             <ArrowLeft className="h-4 w-4" /> Back to Branches
           </button>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
           <h1 className="text-3xl md:text-4xl font-bold mb-1">6th Semester PT Notes 🧶</h1>
           <p className="opacity-70 text-sm">Polymer Technology · 6th Semester B.Tech</p>
         </div>
