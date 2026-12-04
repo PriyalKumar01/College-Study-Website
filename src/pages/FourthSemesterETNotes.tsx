@@ -31,7 +31,7 @@ const FourthSemesterETNotes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-4th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-4th Semester');
 
   const handleDeleteCommunityNote = async (id: string) => {
     if (!window.confirm('Delete this user-uploaded material?')) return;
