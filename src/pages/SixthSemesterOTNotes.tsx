@@ -168,6 +168,11 @@ const SixthSemesterOTNotes = () => {
             <div className="min-w-0 flex-1">
           <h1 className="text-3xl md:text-4xl font-bold mb-1">6th Semester OT Notes 🛢️</h1>
           <p className="opacity-70 text-sm">Oil Technology · 6th Semester B.Tech</p>
+            </div>
+            <div className="shrink-0 md:pt-1">
+              <BranchInstructionsButton
+                branchLabel="OT 6th Semester"
+                dbSemester="OT-6th Semester"
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
