@@ -30,7 +30,7 @@ const FourthSemesterCENotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-4th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-4th Semester');
 
   const handleDeleteCommunityNote = async (id: string, fileName: string) => {
     if (!user || !isOwner) return;
