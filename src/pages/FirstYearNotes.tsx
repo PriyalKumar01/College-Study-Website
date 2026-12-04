@@ -802,7 +802,11 @@ const FirstYearNotes = () => {
 
   // Combine static and community notes + dynamic custom subjects
   const subjects: Subject[] = useMemo(() => {
-    return staticSubjects.map(sub => {
+    const dynamicSubs: Subject[] = extractDynamicSubjects(allCommunityNotes, staticSubjects, remoteCustomSubjects, {
+      category: 'btech',
+      semester: 'ALL-First Year (All Subjects)',
+      branch: 'ALL',
+    }).map(ds => ({
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
