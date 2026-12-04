@@ -382,6 +382,8 @@ const BSMSSem3Notes = () => {
           >
             <ArrowLeft className="h-4 w-4 mr-1" /> Back to BS-MS Years
           </button>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">BS-MS Science Notes</p>
           <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
             3rd Semester<br />
