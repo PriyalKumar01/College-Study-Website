@@ -371,6 +371,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 
   const combined = [...activeStatic, ...(dynamicSubs as unknown as T[])];
   const safeNotes = communityNotes || [];
+
+  const defaultMapNote = (cn: any) => ({
+    id: cn.id,
+    title: cn.title,
+    url: cn.file_url,
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
