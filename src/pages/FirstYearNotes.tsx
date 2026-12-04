@@ -800,7 +800,7 @@ const FirstYearNotes = () => {
     return communityNotes || [];
   }, [communityNotes]);
 
-  // Combine static and community notes
+  // Combine static and community notes + dynamic custom subjects
   const subjects: Subject[] = useMemo(() => {
     return staticSubjects.map(sub => {
       const matchedCommunityNotes = allCommunityNotes
