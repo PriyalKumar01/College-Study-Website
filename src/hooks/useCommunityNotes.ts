@@ -133,5 +133,14 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     };
   }, [fetchNotes]);
 
-  return { data, refetch: () => fetchNotes(true) };
+  const partitioned = useMemo(() => partitionApprovedRows(rawRows), [rawRows]);
+
+  return {
+    data: partitioned.data,
+    customSubjects: partitioned.customSubjects,
+    syllabi: partitioned.syllabi,
+    instructions: partitioned.instructions,
+    loading,
+    refetch: () => fetchNotes(true),
+  };
 }
