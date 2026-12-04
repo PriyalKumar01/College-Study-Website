@@ -118,3 +118,18 @@ export const InstructionsEditorFields = ({
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
+        <Label htmlFor="instr-title" className="text-xs sm:text-sm font-bold text-foreground">
+          Instructions Title *
+        </Label>
+        <Input
+          id="instr-title"
+          value={title}
+          onChange={e => onTitleChange(e.target.value)}
+          placeholder={titlePlaceholder}
+          className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="instr-intro" className="text-xs sm:text-sm font-semibold text-foreground">
+          Intro / Overview Note (optional)
