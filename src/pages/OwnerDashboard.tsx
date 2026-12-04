@@ -4492,7 +4492,15 @@ const OwnerDashboard = () => {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
                           <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] uppercase font-bold border border-sky-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
-                            {material.material_type === 'pyqs' ? 'PYQs' : material.material_type === 'assignments' ? 'Assignment' : 'Notes'}
+                            {material.material_type === 'pyqs'
+                              ? 'PYQs'
+                              : material.material_type === 'assignments'
+                                ? 'Assignment'
+                                : material.material_type === 'syllabus'
+                                  ? 'Syllabus'
+                                  : material.material_type === 'instructions'
+                                    ? 'Instructions'
+                                    : 'Notes'}
                           </span>
                           <span className={`inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border whitespace-nowrap ${
                             material.status === 'pending'
