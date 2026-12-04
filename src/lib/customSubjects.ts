@@ -188,6 +188,7 @@ export async function saveCustomSubject(
       const deleted = getDeletedSubjects().filter(d => d !== nameLower && d !== contextualKey);
       localStorage.setItem(DELETED_SUBJECTS_STORAGE_KEY, JSON.stringify(deleted));
     }
+
     // 1. Save to local storage for immediate offline / quick access
     const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
     const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
