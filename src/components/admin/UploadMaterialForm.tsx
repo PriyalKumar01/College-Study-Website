@@ -1584,6 +1584,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     finalMaterialType === 'syllabus' 
                       ? 'bg-teal-600 text-white shadow-sm' 
+                      : 'hover:bg-muted border-border text-foreground'
+                  }`}
+                  onClick={() => {
+                    setSubject('Syllabus');
+                    setMaterialType('syllabus');
               </div>
             </div>
           )}
