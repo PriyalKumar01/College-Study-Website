@@ -1377,6 +1377,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-foreground">Upload Syllabus PDF</p>
                         <p className="text-[10px] text-muted-foreground truncate">Shows at top of branch page</p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
               {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
               {isOeSelected && (
                 <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
