@@ -368,6 +368,11 @@ const SeventhSemesterCSENotes = () => {
                 </span>
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
                   {subjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects & Electives
+                </span>
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
+                  7th Semester
+                </span>
+              </div>
           </div>
         </div>
       </div>
