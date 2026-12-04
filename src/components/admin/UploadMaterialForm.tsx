@@ -33,6 +33,10 @@ import {
 } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import {
+  InstructionsEditorFields,
+  InstructionPoint,
+  serializeInstructionsPayload
+} from '@/components/admin/InstructionsEditorFields';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { MilestoneCelebrationModal } from '@/components/MilestoneCelebrationModal';
