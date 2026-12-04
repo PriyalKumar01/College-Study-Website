@@ -290,6 +290,11 @@ export function extractDynamicSubjects(
       matchesSubject(original, sub.name, sub.id)
     );
     if (isAlreadyStatic) return;
+
+    const key = resolvedName.toLowerCase();
+    if (!customMap.has(key)) {
+      customMap.set(key, {
+        id: key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `custom-${customMap.size + 1}`,
         icon: '📚',
         color: 'bg-indigo-600',
         notes: [],
