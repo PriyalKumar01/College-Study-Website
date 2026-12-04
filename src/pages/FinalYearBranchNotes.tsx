@@ -85,6 +85,11 @@ const FinalYearBranchNotes = () => {
 
   const {
     data: communityNotes,
+    customSubjects: remoteCustomSubjects,
+    syllabi,
+    instructions,
+    loading: notesLoading,
+    refetch: refreshNotes,
 
   // Filter notes relevant to this branch and semester
   const relevantNotes = useMemo(() => {
