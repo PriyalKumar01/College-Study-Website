@@ -358,6 +358,11 @@ const SeventhSemesterCSENotes = () => {
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
                 Computer Science & Engineering
+              </h1>
+              <p className="text-sm opacity-70 max-w-2xl leading-relaxed">
+                Seminar, Industrial Training, Minor Project, Machine Learning (PE-IV), Software Project Management (PE-III), Software Testing (PE-II), and Open Elective-II.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
           </div>
         </div>
       </div>
