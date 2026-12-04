@@ -135,20 +135,13 @@ const MBANotes = () => {
       cn.subject === sub.name ||
       cn.subject === (sub as any).fullName ||
       cn.subject === sub.id ||
-      (cn.subject && cn.subject.toLowerCase() === sub.name.toLowerCase())
-    );
-    return {
-      ...sub,
-      notes: [
-        ...sub.notes,
-        ...matched.map(m => ({
-          id: m.id,
-          title: m.title,
-          url: m.file_url,
-          fileName: m.file_name,
-        }))
-      ]
-    };
+      matchesSubject(cn.subject, sub.name, sub.id),
+    mapNote: (m) => ({
+      id: m.id,
+      title: m.title,
+      url: m.file_url,
+      fileName: m.file_name,
+    }),
   });
 
   const allPyqs = [
