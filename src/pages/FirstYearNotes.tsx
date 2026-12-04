@@ -1337,6 +1337,16 @@ const FirstYearNotes = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 flex-1 w-full space-y-6">
+        <BranchSyllabusCard
+          title="1st Year B.Tech Official Syllabus"
+          subtitle="Complete 1st Year revised curriculum & course structure (HBTU Kanpur)"
+          staticUrl="https://hbtu.ac.in/naac/CS/B.Tech.%201st%20Year%20Course%20C-06222026063347.pdf"
+          uploadedSyllabi={syllabi}
+          dbSemester="ALL-First Year (All Subjects)"
+          category="btech"
+          year="1st"
+          onRefresh={refreshNotes}
+        />
 
         {/* ══════════ NAVIGATION TABS ══════════ */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-2 border-b border-border">
