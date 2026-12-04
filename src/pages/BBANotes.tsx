@@ -229,6 +229,11 @@ const BBANotes = () => {
     });
   }, [communityNotes, selectedSemester]);
 
+  const relevantPlaceholders = useMemo(() => {
+    if (!remoteCustomSubjects || !selectedSemester) return [];
+    return remoteCustomSubjects.filter(n => {
+      const sem = (n.semester || '').toLowerCase();
+      const targetSem = selectedSemester.toLowerCase();
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
