@@ -333,6 +333,8 @@ const BSMSSem5Notes = () => {
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
               />
+            </div>
+          </div>
         </div>
       </div>
 
