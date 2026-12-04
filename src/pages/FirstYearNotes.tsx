@@ -1871,6 +1871,11 @@ const FirstYearNotes = () => {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <h3 className="font-extrabold text-sm sm:text-base text-foreground">{item.title}</h3>
+                          <p className="text-[11px] text-muted-foreground">
+                            Added by {item.user_name || 'Admin'}
+                          </p>
+                        </div>
+                        {isOwner && (
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
