@@ -296,6 +296,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     };
 
     fetchRemoteSubjects();
+    return () => {
+      cancelled = true;
+    };
+  }, [category, semester, branch, isFirstYear, customRefresh, selectedCategory?.hasSemesters]);
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
