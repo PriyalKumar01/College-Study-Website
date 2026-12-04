@@ -236,7 +236,7 @@ const ThirdSemesterEENotes = () => {
     }
   ];
 
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects);
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'EE' });
   const allSubjectsList = [...staticSubjects, ...dynamicCustomSubjects];
 
   const subjects = allSubjectsList.map((sub) => ({
