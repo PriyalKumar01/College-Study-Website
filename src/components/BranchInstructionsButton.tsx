@@ -238,3 +238,18 @@ export const BranchInstructionsButton = ({
                       </div>
                       <div>
                         <h3 className="font-extrabold text-sm sm:text-base text-foreground">{item.title}</h3>
+                        <p className="text-[11px] text-muted-foreground">
+                          Added by {item.user_name || 'Admin'}
+                          {item.uploaded_at ? ` • ${new Date(item.uploaded_at).toLocaleDateString('en-IN')}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                    {isOwner && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteInstruction(item.id)}
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                        title="Delete instructions"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
