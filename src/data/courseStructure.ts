@@ -1077,7 +1077,13 @@ export function getSubjectsOnly(
   const combined = [...list, ...custom];
 
   if (typeof window !== 'undefined') {
-    return list.filter(sub => !isSubjectDeleted(sub.name, category, semester, branch));
+    const renamedMap = getRenamedSubjectsMap();
+    const uniqueMap = new Map<string, SubjectInfo>();
+    combined
+      .filter(sub => !isSubjectDeleted(sub.name, category, semester, branch))
+      .map(sub => renamedMap[sub.name] ? { ...sub, name: renamedMap[sub.name], fullName: renamedMap[sub.name] } : sub)
+      .forEach(sub => uniqueMap.set(sub.name.toLowerCase(), sub));
+    return Array.from(uniqueMap.values());
   }
   return list;
 }
