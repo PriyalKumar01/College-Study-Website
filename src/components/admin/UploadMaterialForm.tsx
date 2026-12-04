@@ -221,6 +221,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   // Fetch custom subjects from Supabase for the currently selected context so all devices stay synced
   useEffect(() => {
     if (!category || (!semester && selectedCategory?.hasSemesters)) {
+      setRemoteCustomSubjects([]);
+      return;
+    }
+    if (category === 'btech' && !isFirstYear && !branch) {
+      setRemoteCustomSubjects([]);
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
