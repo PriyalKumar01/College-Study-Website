@@ -250,6 +250,11 @@ export async function saveCustomSubject(
   }
 }
 
+const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions']);
+
+function isReservedSubjectName(name: string): boolean {
+  const lower = (name || '').trim().toLowerCase();
+  return (
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
