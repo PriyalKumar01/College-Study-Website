@@ -354,6 +354,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       }
     });
 
+    if (toAdd.length > 0) {
+      merged.splice(insertAt, 0, ...toAdd);
+    }
+    return merged;
+
   const handleCategoryChange = (val: string) => {
     setCategory(val);
     setBranch('');
