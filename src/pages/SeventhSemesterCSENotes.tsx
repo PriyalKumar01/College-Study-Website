@@ -200,6 +200,11 @@ const SeventhSemesterCSENotes = () => {
       if (sub.id === 'minor_project') return cnSubNorm.includes('minorproject');
       if (sub.id === 'ml_pe4') return cnSubNorm.includes('machinelearning') || cnSubNorm.includes('peiv') || cnSubNorm.includes('pe4');
       if (sub.id === 'spm_pe3') return cnSubNorm.includes('softwareprojectmanagement') || cnSubNorm.includes('spm') || cnSubNorm.includes('peiii') || cnSubNorm.includes('pe3');
+      if (sub.id === 'st_pe2') return cnSubNorm.includes('softwaretesting') || cnSubNorm.includes('peii') || cnSubNorm.includes('pe2');
+      if (sub.id === 'pyqs') return cn.material_type === 'pyqs' || cnSubNorm.includes('pyq') || cnSubNorm.includes('previousyear');
+      if (sub.id === 'assignments') return cn.material_type === 'assignments' || cnSubNorm.includes('assignment');
+      return matchesSubject(cnSub, sub.name, sub.id) || cnSubNorm === subNameNorm || cnSubNorm.includes(subNameNorm) || subNameNorm.includes(cnSubNorm);
+    },
   });
 
   useSubjectAutoScroll(subjects, matched => {
