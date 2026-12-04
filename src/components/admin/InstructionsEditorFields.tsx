@@ -58,3 +58,18 @@ export function parseInstructionsPayload(raw: string | null | undefined): Parsed
       if (colonIdx > 0 && colonIdx < 45) {
         return {
           heading: line.slice(0, colonIdx).trim(),
+          text: line.slice(colonIdx + 1).trim(),
+        };
+      }
+      return { heading: '', text: line };
+    }),
+  };
+}
+
+interface InstructionsEditorFieldsProps {
+  title: string;
+  onTitleChange: (val: string) => void;
+  intro: string;
+  onIntroChange: (val: string) => void;
+  points: InstructionPoint[];
+  onPointsChange: (points: InstructionPoint[]) => void;
