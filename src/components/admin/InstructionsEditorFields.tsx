@@ -73,3 +73,17 @@ interface InstructionsEditorFieldsProps {
   onIntroChange: (val: string) => void;
   points: InstructionPoint[];
   onPointsChange: (points: InstructionPoint[]) => void;
+  titlePlaceholder?: string;
+}
+
+export const InstructionsEditorFields = ({
+  title,
+  onTitleChange,
+  intro,
+  onIntroChange,
+  points,
+  onPointsChange,
+  titlePlaceholder = 'e.g., 7th Semester PT — Subject-wise Preparation Guide',
+}: InstructionsEditorFieldsProps) => {
+  const [bulkMode, setBulkMode] = useState(false);
+  const [bulkText, setBulkText] = useState('');
