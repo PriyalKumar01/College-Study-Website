@@ -231,6 +231,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
     let cancelled = false;
     const fetchRemoteSubjects = async () => {
+      try {
+        const semList: string[] = [];
+        if (isFirstYear) {
+          semList.push(
+            'ALL-First Year (All Subjects)',
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
