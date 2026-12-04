@@ -22,7 +22,8 @@ import {
   extractDynamicSubjects,
   saveCustomSubject,
   saveRenamedSubject,
-  deleteSubject
+  deleteSubject,
+  getDbSemester
 } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
