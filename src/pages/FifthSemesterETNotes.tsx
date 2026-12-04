@@ -106,8 +106,11 @@ const FifthSemesterETNotes = () => {
     }
   ];
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-5th Semester');
-  const subjects = staticSubjects.map((sub) => ({
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-5th Semester');
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'ET' });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+
+  const subjects = allSubjectsWithDynamic.map((sub) => ({
     ...sub,
     notes: [
       ...sub.notes,
