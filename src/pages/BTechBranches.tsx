@@ -240,6 +240,11 @@ const BTechBranches = () => {
           playlists: { detailed: [], oneshot: [] },
         };
         base.push(existing);
+      } else if (!existing.branches.includes(branchCode) && branchCode !== 'ALL') {
+        existing.branches.push(branchCode);
+      }
+
+      if (row.material_type !== 'subject_placeholder' && row.file_url && row.file_url !== '#') {
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
