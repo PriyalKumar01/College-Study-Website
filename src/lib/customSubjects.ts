@@ -150,6 +150,11 @@ export function getCustomSubjectsForContext(
     const key = `${category}_${branch || 'ALL'}_${semester || 'ALL'}`;
     const specific = parsed[key] || [];
     const general = parsed[`${category}_ALL_ALL`] || [];
+    // Also check 1st year shared keys
+    const extra: SubjectInfo[] = [];
+    if (
+      category === 'btech' &&
+      semester &&
     const map = new Map<string, SubjectInfo>();
     [...general, ...specific].forEach(s => map.set(s.name, s));
     return Array.from(map.values());
