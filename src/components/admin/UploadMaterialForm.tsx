@@ -1537,7 +1537,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 <Badge
                   variant={finalMaterialType === 'book' ? 'default' : 'outline'}
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
-                    materialType === 'book' 
+                    finalMaterialType === 'book' 
                       ? 'bg-emerald-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
