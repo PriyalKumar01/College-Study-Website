@@ -438,7 +438,7 @@ const BBANotes = () => {
       if (fileName) {
         await supabase.storage.from('study-materials').remove([fileName]);
       }
-      const { error } = await supabase.from('study_materials').delete().eq('id', id);
+      const { error } = await supabase.from('notes').delete().eq('id', id);
       if (error) throw error;
 
       toast({ title: 'Material Deleted', description: 'The study material has been removed.' });
