@@ -163,3 +163,18 @@ export const BranchInstructionsButton = ({
                 <div>
                   <DialogTitle className="text-lg sm:text-2xl font-extrabold tracking-tight text-foreground">
                     Important Instructions &amp; Guidance
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                    Subject-wise preparation tips, exam strategy, and guidance for {branchLabel}.
+                  </DialogDescription>
+                </div>
+              </div>
+
+              {canManage && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setTitle(`${branchLabel} — Study Strategy & Subject Guide`);
+                    setShowAddForm(v => !v);
+                  }}
