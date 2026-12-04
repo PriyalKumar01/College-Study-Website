@@ -299,6 +299,7 @@ export function extractDynamicSubjects(
         fullName: description && !description.startsWith('[') ? description : resolvedName,
         icon: '📚',
         color: 'bg-indigo-600',
+        playlists: { detailed: [], oneshot: [] },
         notes: [],
         isCustom: true
       });
