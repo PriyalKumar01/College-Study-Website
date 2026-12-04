@@ -223,7 +223,11 @@ const BSMSSem6Notes = () => {
           <Button onClick={() => navigate('/bsms-notes/third-year')} variant="outline" className="mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" /> Back to 3rd Year
           </Button>
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">BS-MS 6th Semester Notes 🌌</h1>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">BS-MS 6th Semester Notes 🌌</h1>
+            <BranchInstructionsButton
+                branchLabel="BS-MS 6th Semester"
+                dbSemester="BSMS-6th Semester"
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}
