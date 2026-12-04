@@ -3491,7 +3491,15 @@ const OwnerDashboard = () => {
                         <div>
                           <div className="flex justify-between items-center mb-3 gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800 flex-wrap">
                             <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] uppercase font-bold border border-sky-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
-                              {material.material_type === 'pyqs' ? 'PYQs' : 'Notes'}
+                              {material.material_type === 'pyqs'
+                                ? 'PYQs'
+                                : material.material_type === 'assignments'
+                                  ? 'Assignment'
+                                  : material.material_type === 'syllabus'
+                                    ? 'Syllabus'
+                                    : material.material_type === 'instructions'
+                                      ? 'Instructions'
+                                      : 'Notes'}
                             </span>
                             <div className="flex items-center gap-1.5 min-w-0">
                               <span className="inline-flex items-center bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-bold border border-purple-500/25 px-2 py-0.5 rounded-md truncate max-w-[170px]">
