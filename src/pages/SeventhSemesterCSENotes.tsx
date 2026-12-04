@@ -353,6 +353,11 @@ const SeventhSemesterCSENotes = () => {
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
                   OFFICIAL HBTU CURRICULUM
+                </span>
+                <span className="text-xs opacity-75">B.Tech VII Semester</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
+                Computer Science & Engineering
           </div>
         </div>
       </div>
