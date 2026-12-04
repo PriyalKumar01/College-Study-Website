@@ -191,7 +191,7 @@ const FirstYearNotes = () => {
   };
 
   // Fetch community notes for all 1st year semester tags so no uploads are missed
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
 
 
   const staticSubjects: Subject[] = [
