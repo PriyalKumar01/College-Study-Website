@@ -342,13 +342,11 @@ const FinalYearBranchNotes = () => {
             <ArrowLeft className="h-3.5 w-3.5" /> Back to {semParam}th Semester Branches
           </button>
 
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-              OFFICIAL HBTU CURRICULUM
-            </span>
-            <span className="text-xs text-slate-400">
-              B.Tech {semParam === '7' ? 'VII' : 'VIII'} Semester • {branchParam}
-            </span>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <span className="bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+                  OFFICIAL HBTU CURRICULUM
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
