@@ -1550,7 +1550,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   Book / Reference
                 </Badge>
                 <Badge
-                  variant={materialType === 'practical_file' ? 'default' : 'outline'}
+                  variant={finalMaterialType === 'practical_file' ? 'default' : 'outline'}
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'practical_file' 
                       ? 'bg-purple-600 text-white shadow-sm' 
