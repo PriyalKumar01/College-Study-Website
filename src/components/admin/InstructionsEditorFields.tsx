@@ -43,3 +43,18 @@ export function parseInstructionsPayload(raw: string | null | undefined): Parsed
       };
     }
   } catch {
+    // Fallback to plain-text line parsing
+  }
+
+  const lines = raw
+    .split(/\r?\n/)
+    .map(l => l.replace(/^[\s•\-*\d.)]+/, '').trim())
+    .filter(Boolean);
+
+  return {
+    intro: '',
+    points: lines.map(line => {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 45) {
+        return {
+          heading: line.slice(0, colonIdx).trim(),
