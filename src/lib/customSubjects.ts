@@ -401,6 +401,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     const isAssignCard =
       sub.id === 'assignments' ||
       subNameLower === 'assignments' ||
+      subNameLower.includes('assignments -');
+
+    const matched = safeNotes.filter(cn => {
+      if (options?.customMatcher) {
+        return options.customMatcher(cn, sub);
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
