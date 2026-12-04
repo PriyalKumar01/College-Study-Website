@@ -15,6 +15,8 @@ import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { getSubjectsOnly } from '@/data/courseStructure';
 import {
