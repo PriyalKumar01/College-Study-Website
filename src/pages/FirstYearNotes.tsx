@@ -1901,6 +1901,11 @@ const FirstYearNotes = () => {
                               </p>
                             </div>
                           ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
