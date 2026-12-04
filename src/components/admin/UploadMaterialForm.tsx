@@ -574,6 +574,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     if (isInstructionsMode) {
       if (!instrTitle.trim()) return 'Please enter an instructions title.';
       const hasAnyPoint = instrPoints.some(p => p.text.trim().length > 0 || p.heading.trim().length > 0);
+      if (!hasAnyPoint) return 'Please add at least one instruction point.';
+      return null;
+    }
 
     if (isPyqMode) {
       if (!pyqAcademicYear) return 'Please select PYQ academic year.';
