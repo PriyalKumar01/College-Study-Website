@@ -348,6 +348,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     remoteCustomSubjects.forEach(rs => {
       const resolved = renamedMap[rs.name] || rs.name;
       if (isSubjectDeleted(resolved, category, semester, isFirstYear ? 'ALL' : branch)) return;
+      const alreadyExists = merged.some(m => matchesSubject(resolved, m.name) || m.name.toLowerCase() === resolved.toLowerCase());
+      if (!alreadyExists && !toAdd.some(t => t.name.toLowerCase() === resolved.toLowerCase())) {
+        toAdd.push({ name: resolved, fullName: rs.fullName || resolved });
+      }
+    });
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
