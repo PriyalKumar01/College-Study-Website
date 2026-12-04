@@ -285,15 +285,11 @@ export function extractDynamicSubjects(
     if (isReservedSubjectName(resolvedName)) return;
     if (isSubjectDeleted(resolvedName, context?.category, context?.semester, context?.branch)) return;
 
-  communityNotes.forEach(cn => {
-    if (!cn.subject) return;
-    if (isSubjectDeleted(cn.subject)) return;
-    const isAlreadyStatic = staticSubjects.some(sub => matchesSubject(cn.subject, sub.name, sub.id));
-    if (!isAlreadyStatic && !customMap.has(cn.subject.toLowerCase())) {
-      customMap.set(cn.subject.toLowerCase(), {
-        id: cn.subject.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-        name: cn.subject,
-        fullName: cn.description && !cn.description.startsWith('[') ? cn.description : cn.subject,
+    const isAlreadyStatic = staticSubjects.some(sub =>
+      matchesSubject(resolvedName, sub.name, sub.id) ||
+      matchesSubject(original, sub.name, sub.id)
+    );
+    if (isAlreadyStatic) return;
         icon: '📚',
         color: 'bg-indigo-600',
         notes: [],
