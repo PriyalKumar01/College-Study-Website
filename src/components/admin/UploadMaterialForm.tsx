@@ -241,6 +241,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             'ALL-1st Year',
             '1st Year',
             'btech-first-year'
+          );
+        } else {
+          const primarySem = getDbSemester(category, semester, branch);
+          semList.push(primarySem);
+          if (category === 'btech' && (branch === 'CSE' || branch === 'IT' || branch === 'CSE-AIML')) {
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
