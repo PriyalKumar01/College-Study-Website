@@ -10,6 +10,8 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload } from '@/lib/downloadUtils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
