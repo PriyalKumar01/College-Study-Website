@@ -29,7 +29,7 @@ const ThirdSemesterCENotes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-3rd Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-3rd Semester');
 
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const staticSubjects = [
