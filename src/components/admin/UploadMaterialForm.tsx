@@ -664,6 +664,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           user_email: currentUser?.email || 'admin@studyhub.com',
           user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
           status: isOwner ? 'approved' : 'pending',
+          approved: isOwner ? true : false,
+          approved_at: isOwner ? new Date().toISOString() : null,
+          approved_by: isOwner ? currentUser?.id : null,
+        });
+
 
       const finalTitle = effectiveTitle.trim();
 
