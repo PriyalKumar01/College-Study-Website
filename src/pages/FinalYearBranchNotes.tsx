@@ -14,6 +14,8 @@ import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { getSubjectsOnly, SubjectInfo } from '@/data/courseStructure';
 import {
