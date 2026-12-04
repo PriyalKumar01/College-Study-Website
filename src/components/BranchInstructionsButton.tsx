@@ -178,3 +178,18 @@ export const BranchInstructionsButton = ({
                     setTitle(`${branchLabel} — Study Strategy & Subject Guide`);
                     setShowAddForm(v => !v);
                   }}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold gap-1.5"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {showAddForm ? 'Close Editor' : 'Add Instructions'}
+                </Button>
+              )}
+            </div>
+          </DialogHeader>
+
+          {/* Inline Admin / Owner Add Point-wise Instructions Form */}
+          {canManage && showAddForm && (
+            <form
+              onSubmit={handleSaveInstructions}
+              className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-4"
+            >
