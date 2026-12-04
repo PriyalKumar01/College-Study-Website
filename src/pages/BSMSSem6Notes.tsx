@@ -254,19 +254,16 @@ const BSMSSem6Notes = () => {
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }} className="mb-8">
-          <Card className="gradient-card border-2 border-primary/20 shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" />BS-MS 6th Sem Syllabus</CardTitle>
-              <CardDescription>Official syllabus for BS-MS 6th Semester</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => handleDownload(syllabus.url, syllabus.title)} className="btn-hero" disabled={syllabus.url === '#'}>
-                <Download className="h-4 w-4 mr-2" />{syllabus.url === '#' ? 'Coming Soon' : 'Download Syllabus'}
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <BranchSyllabusCard
+          title={syllabus.title}
+          subtitle="Official syllabus structure for BS-MS 6th Semester (HBTU Kanpur)"
+          staticUrl={syllabus.url}
+          uploadedSyllabi={syllabi}
+          dbSemester="BSMS-6th Semester"
+          category="bsms"
+          year="3rd"
+          onRefresh={refreshNotes}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {subjects.map((subject, index) => (
