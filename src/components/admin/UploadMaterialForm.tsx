@@ -1511,7 +1511,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-blue-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
-                  onClick={() => setMaterialType('notes')}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('notes');
+                  }}
                 >
                   <FileText className="h-3.5 w-3.5 mr-1.5" />
                   Notes
