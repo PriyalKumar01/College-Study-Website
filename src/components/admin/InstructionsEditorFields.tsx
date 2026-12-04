@@ -223,3 +223,15 @@ export const InstructionsEditorFields = ({
                 <Textarea
                   value={pt.text}
                   onChange={e => handleUpdatePoint(idx, 'text', e.target.value)}
+                  placeholder="Write what & how to study for this subject/exam..."
+                  rows={2}
+                  className="sm:col-span-2 text-xs bg-card min-h-[34px]"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
