@@ -209,9 +209,7 @@ export async function saveCustomSubject(
       currentUser = authData?.user ?? null;
     }
 
-    const dbSemester = category === 'btech'
-      ? (branch && semester ? `${branch}-${semester}` : (semester || category))
-      : (semester || category);
+    const dbSemester = getDbSemester(category, semester, branch);
 
     if (currentUser) {
       await supabase.from('notes').insert({
