@@ -19,6 +19,9 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
+import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
 
 const SecondSemesterNotes = () => {
   const navigate = useNavigate();
