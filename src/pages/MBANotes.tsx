@@ -133,7 +133,7 @@ const MBANotes = () => {
     semester: '1st Semester',
     customMatcher: (cn, sub) =>
       cn.subject === sub.name ||
-      cn.subject === sub.fullName ||
+      cn.subject === (sub as any).fullName ||
       cn.subject === sub.id ||
       (cn.subject && cn.subject.toLowerCase() === sub.name.toLowerCase())
     );
