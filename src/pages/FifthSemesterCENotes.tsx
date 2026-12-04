@@ -310,6 +310,11 @@ const FifthSemesterCENotes = () => {
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">5th Semester</span>
           </div>
+            </div>
+            <div className="shrink-0 md:pt-1">
+              <BranchInstructionsButton
+                branchLabel="CE 5th Semester"
+                dbSemester="CE-5th Semester"
         </div>
       </div>
 
