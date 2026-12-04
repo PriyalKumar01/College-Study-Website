@@ -14,6 +14,11 @@ export function getDbSemester(
   semester?: string,
   branch?: string
 ): string {
+  const sem = (semester || '').trim();
+  if (category === 'btech') {
+    if (!sem) return branch || category;
+    if (
+      sem.startsWith('ALL-') ||
 export function getDeletedSubjects(): string[] {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_SUBJECTS_STORAGE_KEY) : null;
