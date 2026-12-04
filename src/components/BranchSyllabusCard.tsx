@@ -73,3 +73,18 @@ export const BranchSyllabusCard = ({
 
       const { error: uploadErr } = await supabase.storage
         .from('study-materials')
+        .upload(filePath, file, {
+          cacheControl: '31536000',
+          upsert: true,
+          contentType: 'application/pdf',
+        });
+
+      if (uploadErr) throw uploadErr;
+
+      const { data: urlData } = supabase.storage
+        .from('study-materials')
+        .getPublicUrl(filePath);
+
+      const finalTitle = (uploadTitle || title).trim() || title;
+
+      const { error: insertErr } = await supabase.from('notes').insert({
