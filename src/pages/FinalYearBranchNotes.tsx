@@ -102,8 +102,8 @@ const FinalYearBranchNotes = () => {
       const targetBranch = branchParam.toLowerCase();
 
       const semMatches = sem.includes(targetSem) || sem.includes(`${semParam}th`);
-      const branchMatches = br ? br.includes(targetBranch) : (sem.includes(targetBranch));
-      return semMatches && (branchMatches || sem.includes(`${targetBranch}-${targetSem}`));
+      const branchMatches = sem.includes(targetBranch) || sem.startsWith('all-');
+      return semMatches && branchMatches;
     });
   }, [communityNotes, branchParam, semParam]);
 
