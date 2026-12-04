@@ -196,6 +196,14 @@ const MBANotes = () => {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-6 flex-1 w-full mb-12">
+        <BranchSyllabusCard
+          title="MBA Official Syllabus"
+          subtitle="Official syllabus for MBA program (HBTU Kanpur)"
+          uploadedSyllabi={syllabi}
+          dbSemester="MBA-1st Semester"
+          category="mba"
+          onRefresh={refreshNotes}
+        />
         <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground mb-4">Core Subjects</p>
         <div className="grid gap-4">
           {subjects.map((subject, index) => {
