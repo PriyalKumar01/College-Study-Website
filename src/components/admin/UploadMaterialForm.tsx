@@ -226,6 +226,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     }
     if (category === 'btech' && !isFirstYear && !branch) {
       setRemoteCustomSubjects([]);
+      return;
+    }
+
+    let cancelled = false;
+    const fetchRemoteSubjects = async () => {
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
