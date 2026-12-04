@@ -1589,6 +1589,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   onClick={() => {
                     setSubject('Syllabus');
                     setMaterialType('syllabus');
+                    if (!title.trim()) {
+                      setTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim());
+                    }
+                  }}
+                >
               </div>
             </div>
           )}
