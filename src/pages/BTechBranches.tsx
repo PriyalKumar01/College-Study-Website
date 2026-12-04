@@ -200,8 +200,11 @@ const BTechBranches = () => {
   const { data: semCommunityNotes, customSubjects: semCustomPlaceholders } = useCommunityNotes('btech', semesterTagsForQuery);
 
   const allSemesterSubjects = useMemo(() => {
-    return getSemesterSubjects(semesterNum);
-  }, [semesterNum]);
+    const base = getSemesterSubjects(semesterNum).map(item => ({
+      ...item,
+      branches: [...item.branches],
+      notes: [...item.notes],
+    }));
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
