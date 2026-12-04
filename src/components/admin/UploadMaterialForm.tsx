@@ -1402,6 +1402,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     </button>
                   </div>
                 </div>
+              )}
+
               {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
               {isOeSelected && (
                 <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
