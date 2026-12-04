@@ -1801,7 +1801,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           >
             {uploading ? (
               <span className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" /> {isOwner ? 'Uploading PDF & Publishing...' : 'Uploading PDF & Submitting...'}
+                <Loader2 className="h-4 w-4 animate-spin" /> {isOwner ? (isInstructionsMode ? 'Publishing Instructions...' : 'Uploading PDF & Publishing...') : (isInstructionsMode ? 'Submitting Instructions...' : 'Uploading PDF & Submitting...')}
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
