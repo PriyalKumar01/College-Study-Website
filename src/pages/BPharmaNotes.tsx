@@ -109,6 +109,10 @@ const BPharmaNotes = () => {
                 dbSemester={`BPHARMA-${activeSem}`}
                 category="bpharma"
                 uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
+              />
+            </div>
+          </div>
 
           {/* Semester Selector Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-6 scrollbar-none">
