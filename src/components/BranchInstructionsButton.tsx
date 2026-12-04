@@ -268,3 +268,18 @@ export const BranchInstructionsButton = ({
                         <div
                           key={pIdx}
                           className="flex items-start gap-3 p-3 rounded-xl bg-card border border-border/70"
+                        >
+                          <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                            {pIdx + 1}
+                          </span>
+                          <p className="text-xs sm:text-sm leading-relaxed text-foreground/90">
+                            {pt.heading && (
+                              <strong className="text-foreground mr-1.5">{pt.heading}:</strong>
+                            )}
+                            <span className="text-muted-foreground">{pt.text}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
