@@ -684,6 +684,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         });
 
         setInstrTitle('');
+        setInstrIntro('');
+        setInstrPoints([{ heading: '', text: '' }]);
+        setActiveStep(7);
+        onUploadSuccess?.();
+        return;
 
       const finalTitle = effectiveTitle.trim();
 
