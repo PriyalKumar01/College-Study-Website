@@ -58,3 +58,18 @@ export const BranchInstructionsButton = ({
     if (!user || !canManage) return;
 
     const validPoints = points.filter(p => p.text.trim().length > 0 || p.heading.trim().length > 0);
+    if (validPoints.length === 0) {
+      toast({
+        title: 'Add at least one point',
+        description: 'Please write at least one instruction point.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payload = serializeInstructionsPayload(intro, validPoints);
+      const finalTitle = title.trim() || `${branchLabel} Instructions`;
+
+      const { error } = await supabase.from('notes').insert({
