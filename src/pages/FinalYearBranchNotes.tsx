@@ -398,6 +398,16 @@ const FinalYearBranchNotes = () => {
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6 flex-1 w-full">
+        {/* Syllabus Card */}
+        <BranchSyllabusCard
+          title={`${semesterStr} ${branchParam} Syllabus`}
+          subtitle={`Official syllabus structure for ${semesterStr} ${branchParam} (HBTU Kanpur)`}
+          uploadedSyllabi={syllabi}
+          dbSemester={dbSemester}
+          category="btech"
+          year="4th"
+          onRefresh={refreshNotes}
+        />
         {/* Search & Subject Stats Bar */}
         <div className="flex items-center justify-between gap-3 flex-wrap border-b border-border pb-4">
           <div>
