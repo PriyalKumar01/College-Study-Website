@@ -362,6 +362,11 @@ const FinalYearBranchNotes = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 md:pt-2">
+              <BranchInstructionsButton
+                branchLabel={`${branchParam} ${semesterStr}`}
+                dbSemester={dbSemester}
+                category="btech"
+                year="4th"
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
