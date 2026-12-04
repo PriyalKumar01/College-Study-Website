@@ -1526,7 +1526,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-orange-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
-                  onClick={() => setMaterialType('assignments')}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('assignments');
+                  }}
                 >
                   <Briefcase className="h-3.5 w-3.5 mr-1.5" />
                   Assignments
