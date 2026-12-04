@@ -184,8 +184,11 @@ const BBANotes = () => {
 
   const [deletingSubject, setDeletingSubject] = useState<string | null>(null);
 
-  // Fetch approved community notes for BBA
-  const { communityNotes, loading: notesLoading, refreshNotes } = useCommunityNotes('bba');
+  // Fetch approved community notes for BBA across all semesters
+  const BBA_SEM_TAGS = useMemo(() => [
+    'bba',
+    '1st Semester', '2nd Semester', '3rd Semester', '4th Semester', '5th Semester', '6th Semester',
+    'BBA-1st Semester', 'BBA-2nd Semester', 'BBA-3rd Semester', 'BBA-4th Semester', 'BBA-5th Semester', 'BBA-6th Semester',
 
   // Extract static subjects for the active semester
   const staticSubjects = useMemo(() => {
