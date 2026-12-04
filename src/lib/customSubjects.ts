@@ -406,6 +406,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     const matched = safeNotes.filter(cn => {
       if (options?.customMatcher) {
         return options.customMatcher(cn, sub);
+      }
+      if (isPyqCard) {
+        return (
+          cn.material_type === 'pyqs' ||
+          (cn.subject && (cn.subject.toLowerCase().includes('pyq') || cn.subject.toLowerCase().includes('previous year')))
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
