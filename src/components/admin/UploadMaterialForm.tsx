@@ -449,6 +449,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const handleSubjectChange = (val: string) => {
     setSubject(val);
     setOeSubject('');
+    if (materialType === 'syllabus' || materialType === 'instructions') {
+      setMaterialType('notes');
+    }
     if (isOeSubjectValue(val)) {
       // Keep on Step 6 so user can pick their specific Open Elective subject from the secondary dropdown
       setActiveStep(6);
