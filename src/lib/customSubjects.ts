@@ -366,6 +366,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     .filter(sub => !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch))
     .map(sub => {
       const renamed = renamedMap[sub.name];
+      return renamed ? { ...sub, name: renamed } : sub;
+    });
+
+  const combined = [...activeStatic, ...(dynamicSubs as unknown as T[])];
+  const safeNotes = communityNotes || [];
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
