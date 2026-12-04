@@ -1866,6 +1866,11 @@ const FirstYearNotes = () => {
               <div className="space-y-4">
                 {instructions.map((item: any) => {
                   const parsed = parseInstructionsPayload(item.description);
+                  return (
+                    <div key={item.id} className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-extrabold text-sm sm:text-base text-foreground">{item.title}</h3>
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
