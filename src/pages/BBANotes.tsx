@@ -687,6 +687,15 @@ const BBANotes = () => {
 
         {/* Content Container (4 Subjects in a Row on Desktop) */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-1 w-full">
+          <BranchSyllabusCard
+            title={`BBA ${selectedSemester} Syllabus`}
+            subtitle={`Official HBTU Kanpur BBA ${selectedSemester} syllabus`}
+            staticUrl="https://hbtu.ac.in/wp-content/uploads/2024/11/BBA-Syllbus-HBTU-Kanpur.pdf"
+            uploadedSyllabi={semSyllabi}
+            dbSemester={selectedSemester}
+            category="bba"
+            onRefresh={refreshNotes}
+          />
           {/* Controls: Search Bar + Count */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card border border-border p-3.5 rounded-2xl shadow-xs">
             <div className="relative w-full sm:w-80">
