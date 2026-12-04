@@ -133,3 +133,18 @@ export const BranchInstructionsButton = ({
       onRefresh?.();
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/30 border border-emerald-400/30 transition-all hover:scale-[1.01] active:scale-95 cursor-pointer shrink-0 ${className}`}
+      >
+        <Sparkles className="h-4 w-4 text-amber-300 shrink-0" />
+        <span>Instructions &amp; Guidance</span>
+        {totalCount > 0 && (
+          <span className="bg-white/20 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">
+            {totalCount}
