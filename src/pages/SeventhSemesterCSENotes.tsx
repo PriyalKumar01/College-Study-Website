@@ -180,70 +180,11 @@ const SeventhSemesterCSENotes = () => {
       const cnDescNorm = normalizeSub(cnDesc);
       const subNameNorm = normalizeSub(sub.name);
 
-        if (sub.id === 'oe2') {
-          return (
-            cnSubNorm.includes('oe2') ||
-            cnSubNorm.includes('oeii') ||
-            cnSubNorm.includes('openelective') ||
-            cnDescNorm.includes('oe2') ||
-            cnDescNorm.includes('oeii') ||
-            cnDescNorm.includes('openelective') ||
-            cnSubNorm.includes('obe401') || cnSubNorm.includes('och401') || cnSubNorm.includes('oce401') ||
-            cnSubNorm.includes('ocs401') || cnSubNorm.includes('oee401') || cnSubNorm.includes('oet403') ||
-            cnSubNorm.includes('oft401') || cnSubNorm.includes('olt401') || cnSubNorm.includes('ome401') ||
-            cnSubNorm.includes('oot401') || cnSubNorm.includes('opt401') || cnSubNorm.includes('opl401') ||
-            cnSubNorm.includes('oma401') || cnSubNorm.includes('ohs401') || cnSubNorm.includes('ohs403')
-          );
-        }
-        if (sub.id === 'seminar') {
-          return cnSubNorm.includes('seminar');
-        }
-        if (sub.id === 'industrial_training') {
-          return cnSubNorm.includes('industrialtraining') || cnSubNorm.includes('training');
-        }
-        if (sub.id === 'minor_project') {
-          return cnSubNorm.includes('minorproject');
-        }
-        if (sub.id === 'ml_pe4') {
-          return cnSubNorm.includes('machinelearning') || cnSubNorm.includes('peiv') || cnSubNorm.includes('pe4');
-        }
-        if (sub.id === 'spm_pe3') {
-          return (
-            cnSubNorm.includes('softwareprojectmanagement') ||
-            cnSubNorm.includes('spm') ||
-            cnSubNorm.includes('peiii') ||
-            cnSubNorm.includes('pe3')
-          );
-        }
-        if (sub.id === 'st_pe2') {
-          return (
-            cnSubNorm.includes('softwaretesting') ||
-            cnSubNorm.includes('peii') ||
-            cnSubNorm.includes('pe2')
-          );
-        }
-        if (sub.id === 'pyqs') {
-          return cn.material_type === 'pyqs' || cnSubNorm.includes('pyq') || cnSubNorm.includes('previousyear');
-        }
-        if (sub.id === 'assignments') {
-          return cn.material_type === 'assignments' || cnSubNorm.includes('assignment');
-        }
-        return cnSubNorm === subNameNorm || cnSubNorm.includes(subNameNorm) || subNameNorm.includes(cnSubNorm);
-      })
-      .map(cn => ({
-        id: cn.id,
-        title: cn.title,
-        url: cn.file_url,
-        isCommunity: true,
-        fileName: cn.file_name,
-        uploadedBy: cn.uploaded_by,
-        userName: cn.user_name,
-      }));
-
-    return {
-      ...sub,
-      notes: [...sub.notes, ...matchedCommunity],
-    };
+      if (sub.id === 'oe2') {
+        return (
+          cnSubNorm.includes('oe2') ||
+          cnSubNorm.includes('oeii') ||
+          cnSubNorm.includes('openelective') ||
   });
 
   useSubjectAutoScroll(subjects, matched => {
