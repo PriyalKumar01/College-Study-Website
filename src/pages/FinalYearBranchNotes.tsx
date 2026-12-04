@@ -312,6 +312,11 @@ const FinalYearBranchNotes = () => {
     }
   };
 
+  const handleDeleteCommunityNote = async (id: string, fileName?: string) => {
+    if (!user || !isOwner) return;
+    if (!window.confirm('Delete this material?')) return;
+    try {
+      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
   const activeSubjectItem = allSubjects.find(s => s.name === selectedSubject);
 
   return (
