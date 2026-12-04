@@ -2276,6 +2276,7 @@ const OwnerDashboard = () => {
     const { data, error } = await supabase
       .from('notes')
       .select('*')
+      .neq('material_type', 'subject_placeholder')
       .order('uploaded_at', { ascending: false });
     if (!error) setAllMaterials(data || []);
   };
