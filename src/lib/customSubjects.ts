@@ -391,6 +391,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
   return combined.map(sub => {
     if (options?.isSpecialSubject && options.isSpecialSubject(sub)) {
       return sub;
+    }
+
+    const subNameLower = sub.name.toLowerCase();
+    const isPyqCard =
+      sub.id === 'pyqs' ||
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
