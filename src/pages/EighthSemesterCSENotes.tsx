@@ -275,6 +275,11 @@ const EighthSemesterCSENotes = () => {
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Subjects</span>
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">8th Semester</span>
               </div>
+            </div>
+            <div className="shrink-0 md:pt-2">
+              <BranchInstructionsButton
+                branchLabel="8th Semester CSE / IT"
+                dbSemester="CSE-8th Semester"
           </div>
         </div>
       </div>
