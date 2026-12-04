@@ -256,6 +256,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           .from('notes')
           .select('subject, description, material_type')
           .in('semester', semList)
+          .eq('status', 'approved')
+          .limit(500);
+
+        if (error || cancelled || !data) return;
+
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
