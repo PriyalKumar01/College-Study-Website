@@ -1487,6 +1487,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 size="sm"
                 onClick={() => {
                   setCategory(''); setBranch(''); setBranchType(''); setYear(''); setSemester(''); setSubject(''); setOeSubject('');
+                  setMaterialType('notes'); setInstrTitle(''); setInstrIntro(''); setInstrPoints([{ heading: '', text: '' }]);
                   setTitle(''); setDescription(''); setFile(null); setPyqExamType(''); setPyqCustomTitle(''); setMarkAsBest(false);
                   if (fileInputRef.current) fileInputRef.current.value = '';
                   setActiveStep(1);
