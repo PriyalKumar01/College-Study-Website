@@ -1619,6 +1619,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </div>
           )}
 
+          {isInstructionsMode ? (
+            <InstructionsEditorFields
+              title={instrTitle}
+              onTitleChange={setInstrTitle}
+              intro={instrIntro}
           {/* Title input / builder */}
           {isPyqMode ? (
             <div className="space-y-2.5">
