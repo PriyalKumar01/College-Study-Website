@@ -2267,6 +2267,7 @@ const OwnerDashboard = () => {
       .from('notes')
       .select('*')
       .eq('status', 'pending')
+      .neq('material_type', 'subject_placeholder')
       .order('uploaded_at', { ascending: false });
     if (!error) setPendingMaterials(data || []);
   };
