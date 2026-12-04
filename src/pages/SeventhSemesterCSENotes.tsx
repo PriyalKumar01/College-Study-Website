@@ -373,6 +373,11 @@ const SeventhSemesterCSENotes = () => {
                   7th Semester
                 </span>
               </div>
+            </div>
+            <div className="shrink-0 md:pt-2">
+              <BranchInstructionsButton
+                branchLabel="7th Semester CSE / IT"
+                dbSemester="CSE-7th Semester"
           </div>
         </div>
       </div>
