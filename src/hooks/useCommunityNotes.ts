@@ -19,6 +19,11 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     if (!note.file_url || note.file_url === '#' || String(note.file_url).trim() === '') {
       return false;
     }
+    return true;
+  });
+
+  const customSubjects = safeRows.filter(
+    (note) => note && note.material_type === 'subject_placeholder' && note.subject
 export function useCommunityNotes(category: string, semester?: string | string[]) {
   // Stable serialized key: prevents infinite re-render loops when inline arrays are passed
   const semesterKey = Array.isArray(semester)
