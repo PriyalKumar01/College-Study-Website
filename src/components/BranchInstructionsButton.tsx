@@ -118,3 +118,18 @@ export const BranchInstructionsButton = ({
       setSubmitting(false);
     }
   };
+
+  const handleDeleteInstruction = async (id: string) => {
+    if (!isOwner) return;
+    if (!window.confirm('Delete these instructions?')) return;
+    try {
+      const { error } = await supabase.from('notes').delete().eq('id', id);
+      if (error) throw error;
+      clearCachePrefix('notes');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notes_updated'));
+      }
+      toast({ title: 'Deleted', description: 'Instructions removed successfully.' });
+      onRefresh?.();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
