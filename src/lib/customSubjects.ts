@@ -356,6 +356,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     communityNotes,
     staticSubjects,
     customPlaceholders,
+    context
+  );
+
+  const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
