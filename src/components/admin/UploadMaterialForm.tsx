@@ -1805,7 +1805,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
-                <Upload className="h-4 w-4" /> {isOwner ? 'Publish Material Now' : 'Submit Material for Approval'}
+                {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+                {isOwner
+                  ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : 'Publish Material Now')
+                  : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : 'Submit Material for Approval')}
               </span>
             )}
           </Button>
