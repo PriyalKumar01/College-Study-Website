@@ -1861,6 +1861,11 @@ const FirstYearNotes = () => {
 
           {/* Student Guidance Body */}
           <div className="space-y-6 text-sm text-foreground/90 leading-relaxed">
+            {/* Dynamic Admin-Uploaded Instructions */}
+            {instructions && instructions.length > 0 && (
+              <div className="space-y-4">
+                {instructions.map((item: any) => {
+                  const parsed = parseInstructionsPayload(item.description);
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
