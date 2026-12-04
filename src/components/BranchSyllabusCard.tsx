@@ -268,3 +268,18 @@ export const BranchSyllabusCard = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs font-semibold hover:text-primary cursor-pointer"
               >
                 <Download className="h-3 w-3" /> Official Archive Syllabus
+              </button>
+            )}
+          </div>
+        )}
+      </motion.div>
+
+      {/* Quick Upload Syllabus Modal (Admin / Owner) */}
+      <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
+        <DialogContent className="max-w-md w-[95vw] bg-card text-foreground border border-border rounded-2xl p-6">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-extrabold flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-emerald-500" />
+              Upload Syllabus PDF
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
