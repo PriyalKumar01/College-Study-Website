@@ -546,6 +546,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   };
 
   const derivedMaterialType = 
+    subject === 'Syllabus' ? 'syllabus' :
+    subject === 'Instructions' ? 'instructions' :
     subject === 'Previous Year Questions' || subject === 'Previous Year Questions (PYQs)' ? 'pyqs' :
     subject === 'Assignments' || subject === 'Assignments - All Subjects' ? 'assignments' :
     ['dsa', 'coding', 'webdev', 'placement'].includes(category) ? 'notes' :
