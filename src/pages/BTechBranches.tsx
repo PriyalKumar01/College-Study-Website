@@ -220,6 +220,11 @@ const BTechBranches = () => {
     const allDynamicRows = [...(semCustomPlaceholders || []), ...(semCommunityNotes || [])];
     allDynamicRows.forEach((row: any) => {
       const rawSub = (row.subject || '').trim();
+      if (!rawSub || reserved.has(rawSub.toLowerCase())) return;
+      if (row.material_type === 'syllabus' || row.material_type === 'instructions') return;
+      const resolvedName = renamedMap[rawSub] || rawSub;
+      if (isSubjectDeleted(resolvedName)) return;
+
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
