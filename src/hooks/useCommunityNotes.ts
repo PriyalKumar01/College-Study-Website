@@ -77,8 +77,9 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     // 1. Instant cache check (Zero Supabase Egress & Log Ingestion when cache is valid)
     if (!forceRefresh) {
       const cached = getCachedData<any[]>(cacheKey, DEFAULT_CACHE_TTL_MS);
-      if (cached !== null && cached.length >= 0) {
-        setData(cached);
+      if (cached !== null) {
+        setRawRows(cached);
+        setLoading(false);
         return; // Return immediately to prevent hammering Supabase on every render
       }
     }
