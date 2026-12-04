@@ -210,7 +210,16 @@ const SixthSemesterBTNotes = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+        <BranchSyllabusCard
+          title={"BT 6th Semester Syllabus"}
+          subtitle="Official syllabus structure for BT 6th Semester (HBTU Kanpur)"
+          uploadedSyllabi={syllabi}
+          dbSemester="BT-6th Semester"
+          category="btech"
+          year="3rd"
+          onRefresh={refreshNotes}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {subjects.map((subject, index) => {
             if (subject.isSpecial) {
