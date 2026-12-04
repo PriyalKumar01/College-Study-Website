@@ -90,6 +90,7 @@ const FinalYearBranchNotes = () => {
     instructions,
     loading: notesLoading,
     refetch: refreshNotes,
+  } = useCommunityNotes('btech', semTags);
 
   // Filter notes relevant to this branch and semester
   const relevantNotes = useMemo(() => {
