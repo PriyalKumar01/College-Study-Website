@@ -190,6 +190,15 @@ const BTechBranches = () => {
   };
 
   // ════════════ SUBJECT FILTER ACROSS BRANCHES ════════════
+  const semesterOrd = semesterNum === '1' ? '1st' : semesterNum === '2' ? '2nd' : semesterNum === '3' ? '3rd' : `${semesterNum}th`;
+  const semesterTagsForQuery = useMemo(() => {
+    const semLabel = `${semesterOrd} Semester`;
+    const codes = ['CSE', 'IT', 'CSE-AIML', 'ET', 'EE', 'ME', 'CE', 'CHE', 'BE', 'LFT', 'PT', 'PL', 'FT', 'OT', 'BT', 'ALL'];
+    return codes.map(c => `${c}-${semLabel}`);
+  }, [semesterOrd]);
+
+  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders } = useCommunityNotes('btech', semesterTagsForQuery);
+
   const allSemesterSubjects = useMemo(() => {
     return getSemesterSubjects(semesterNum);
   }, [semesterNum]);
