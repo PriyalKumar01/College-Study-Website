@@ -216,6 +216,11 @@ const BTechBranches = () => {
       return prefix || 'CSE/IT';
     };
 
+    // 1. Ensure custom subjects from placeholders + community notes exist
+    const allDynamicRows = [...(semCustomPlaceholders || []), ...(semCommunityNotes || [])];
+    allDynamicRows.forEach((row: any) => {
+      const rawSub = (row.subject || '').trim();
+
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
   const [selectedSubjectKeys, setSelectedSubjectKeys] = useState<string[]>(() => {
