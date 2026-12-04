@@ -386,6 +386,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     uploaded_at: cn.uploaded_at,
   });
 
+  const mapFn = options?.mapNote || defaultMapNote;
+
+  return combined.map(sub => {
+    if (options?.isSpecialSubject && options.isSpecialSubject(sub)) {
+      return sub;
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
