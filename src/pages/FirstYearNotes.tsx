@@ -1886,6 +1886,11 @@ const FirstYearNotes = () => {
                         )}
                       </div>
                       {parsed.intro && (
+                        <p className="text-xs sm:text-sm text-muted-foreground">{parsed.intro}</p>
+                      )}
+                      {parsed.points.length > 0 && (
+                        <div className="space-y-2">
+                          {parsed.points.map((pt, idx) => (
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
