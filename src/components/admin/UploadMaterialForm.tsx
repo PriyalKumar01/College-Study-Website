@@ -1556,7 +1556,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-purple-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
-                  onClick={() => setMaterialType('practical_file')}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('practical_file');
+                  }}
                 >
                   <GraduationCap className="h-3.5 w-3.5 mr-1.5" />
                   Practical File / Lab
