@@ -232,6 +232,11 @@ export async function saveCustomSubject(
           description: subject.fullName || trimmedName,
           status: 'approved',
           approved: true,
+          approved_at: new Date().toISOString(),
+          uploaded_by: currentUser.id,
+          user_email: currentUser.email || 'admin@studyhub.com',
+          user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
+        });
     }
 
     // 3. Invalidate cache and broadcast update
