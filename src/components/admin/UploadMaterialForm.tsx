@@ -1541,7 +1541,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-emerald-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
-                  onClick={() => setMaterialType('book')}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('book');
+                  }}
                 >
                   <BookOpen className="h-3.5 w-3.5 mr-1.5" />
                   Book / Reference
