@@ -223,3 +223,18 @@ export const BranchInstructionsButton = ({
           )}
 
           {/* Uploaded Dynamic Instructions */}
+          <div className="space-y-4">
+            {uploadedInstructions.map((item) => {
+              const parsed = parseInstructionsPayload(item.description);
+              return (
+                <div
+                  key={item.id}
+                  className="p-4 sm:p-5 rounded-2xl border border-border bg-background/60 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <ListChecks className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-extrabold text-sm sm:text-base text-foreground">{item.title}</h3>
