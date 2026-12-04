@@ -56,6 +56,10 @@ import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { matchesSubject } from '@/utils/subjectMatcher';
+import { parseInstructionsPayload } from '@/components/admin/InstructionsEditorFields';
 
 interface NoteItem {
   id?: string;
