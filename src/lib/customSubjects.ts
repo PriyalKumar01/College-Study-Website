@@ -9,6 +9,11 @@ const CUSTOM_SUBJECTS_STORAGE_KEY = 'studyhub_custom_subjects_v1';
 const RENAMED_SUBJECTS_STORAGE_KEY = 'studyhub_renamed_subjects_v1';
 const DELETED_SUBJECTS_STORAGE_KEY = 'studyhub_deleted_subjects_v1';
 
+export function getDbSemester(
+  category: string,
+  semester?: string,
+  branch?: string
+): string {
 export function getDeletedSubjects(): string[] {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_SUBJECTS_STORAGE_KEY) : null;
