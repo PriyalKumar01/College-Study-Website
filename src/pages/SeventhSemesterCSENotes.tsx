@@ -185,6 +185,11 @@ const SeventhSemesterCSENotes = () => {
           cnSubNorm.includes('oe2') ||
           cnSubNorm.includes('oeii') ||
           cnSubNorm.includes('openelective') ||
+          cnDescNorm.includes('oe2') ||
+          cnDescNorm.includes('oeii') ||
+          cnDescNorm.includes('openelective') ||
+          cnSubNorm.includes('obe401') || cnSubNorm.includes('och401') || cnSubNorm.includes('oce401') ||
+          cnSubNorm.includes('ocs401') || cnSubNorm.includes('oee401') || cnSubNorm.includes('oet403') ||
   });
 
   useSubjectAutoScroll(subjects, matched => {
