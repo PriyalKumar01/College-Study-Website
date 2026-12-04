@@ -139,7 +139,10 @@ const FifthSemesterPTNotes = () => {
     }
   ];
 
-  const subjects: any[] = staticSubjects.map(sub => {
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'PT' });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+
+  const subjects: any[] = allSubjectsWithDynamic.map(sub => {
     const unifiedStaticNotes = getUnifiedSubjectNotes(5, sub.name, sub.notes);
     return {
       ...sub,
