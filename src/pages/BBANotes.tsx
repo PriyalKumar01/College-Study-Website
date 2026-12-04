@@ -239,6 +239,11 @@ const BBANotes = () => {
   }, [remoteCustomSubjects, selectedSemester]);
 
   const semSyllabi = useMemo(() => {
+    if (!selectedSemester) return syllabi || [];
+    return (syllabi || []).filter(s => {
+      const sem = (s.semester || '').toLowerCase();
+      return sem === 'bba' || sem.includes(selectedSemester.toLowerCase());
+    });
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
