@@ -260,6 +260,11 @@ function isReservedSubjectName(name: string): boolean {
     lower === 'instructions' ||
     lower === 'branch instructions' ||
     lower === 'previous year questions' ||
+    lower === 'previous year questions (pyqs)' ||
+    lower === 'all mid & ese pyqs' ||
+    lower === 'pyqs' ||
+    lower === 'assignments' ||
+    lower === 'assignments - all subjects'
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
