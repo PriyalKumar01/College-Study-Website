@@ -328,3 +328,9 @@ export const BranchInstructionsButton = ({
             >
               Close
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
