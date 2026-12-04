@@ -217,6 +217,11 @@ export async function saveCustomSubject(
         .from('notes')
         .select('id')
         .eq('semester', dbSemester)
+        .eq('material_type', 'subject_placeholder')
+        .ilike('subject', trimmedName)
+        .limit(1);
+
+      if (!existing || existing.length === 0) {
     }
 
     // 3. Invalidate cache and broadcast update
