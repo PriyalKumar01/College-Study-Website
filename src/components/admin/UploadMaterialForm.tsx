@@ -674,6 +674,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         clearCachePrefix('notes');
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new Event('studyhub_notes_updated'));
+        }
+
+        toast({
+          title: isOwner ? '📋 Instructions Published!' : '📤 Instructions Submitted!',
+          description: isOwner
 
       const finalTitle = effectiveTitle.trim();
 
