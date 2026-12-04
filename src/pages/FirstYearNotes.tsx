@@ -1891,6 +1891,11 @@ const FirstYearNotes = () => {
                       {parsed.points.length > 0 && (
                         <div className="space-y-2">
                           {parsed.points.map((pt, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-card border border-border/60">
+                              <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">
+                                {idx + 1}
+                              </span>
+                              <p className="text-xs sm:text-sm">
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
