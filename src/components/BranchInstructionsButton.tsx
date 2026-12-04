@@ -28,3 +28,18 @@ interface BranchInstructionsButtonProps {
   staticInstructions?: React.ReactNode;
   onRefresh?: () => void;
   className?: string;
+}
+
+export const BranchInstructionsButton = ({
+  branchLabel,
+  dbSemester,
+  category = 'btech',
+  year,
+  uploadedInstructions = [],
+  staticInstructions,
+  onRefresh,
+  className = '',
+}: BranchInstructionsButtonProps) => {
+  const { user, isOwner, isAdmin } = useAuth();
+  const { toast } = useToast();
+  const canManage = isOwner || isAdmin;
