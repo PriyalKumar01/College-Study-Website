@@ -554,6 +554,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     null;
 
   const finalMaterialType = derivedMaterialType || materialType;
+  const isInstructionsMode = finalMaterialType === 'instructions';
+  const isSyllabusMode = finalMaterialType === 'syllabus';
 
   // Returns null if valid, or a friendly reason string if not
   const getValidationError = (): string | null => {
