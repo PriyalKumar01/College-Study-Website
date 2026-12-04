@@ -235,6 +235,11 @@ const BTechBranches = () => {
           name: resolvedName,
           icon: '📚',
           color: 'bg-indigo-600',
+          branches: [branchCode],
+          notes: [],
+          playlists: { detailed: [], oneshot: [] },
+        };
+        base.push(existing);
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
