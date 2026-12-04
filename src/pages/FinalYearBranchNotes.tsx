@@ -131,8 +131,12 @@ const FinalYearBranchNotes = () => {
 
   // Dynamic subjects added by Owner or through community notes
   const dynamicSubjects = useMemo(() => {
-    return extractDynamicSubjects(communityNotes, staticSubjects);
-  }, [communityNotes, staticSubjects, refreshKey]);
+    return extractDynamicSubjects(relevantNotes, staticSubjects, relevantPlaceholders, {
+      category: 'btech',
+      semester: semesterStr,
+      branch: branchParam,
+    });
+  }, [relevantNotes, staticSubjects, relevantPlaceholders, semesterStr, branchParam, refreshKey]);
 
   // Merge subjects and add OE-II + PYQs + Assignments
   const allSubjects = useMemo(() => {
