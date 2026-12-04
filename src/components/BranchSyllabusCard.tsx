@@ -238,3 +238,18 @@ export const BranchSyllabusCard = ({
             <span className="text-[11px] font-semibold text-muted-foreground">Additional Syllabus Files:</span>
             {uploadedSyllabi.slice(1).map((syl) => (
               <div key={syl.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs">
+                <button
+                  onClick={() => viewInBrowser(syl.file_url, syl.title)}
+                  className="font-semibold hover:text-primary cursor-pointer"
+                >
+                  {syl.title}
+                </button>
+                <button
+                  onClick={() => smartDownload(syl.file_url, `${syl.title}.pdf`)}
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                  title="Download"
+                >
+                  <Download className="h-3 w-3" />
+                </button>
+                {isOwner && (
+                  <button
