@@ -113,7 +113,13 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
               ? 'Assignment'
               : item.material_type === 'book'
                 ? 'Book'
-                : 'Notes';
+                : item.material_type === 'syllabus'
+                  ? 'Syllabus'
+                  : item.material_type === 'instructions'
+                    ? 'Instructions'
+                    : item.material_type === 'practical_file'
+                      ? 'Lab File'
+                      : 'Notes';
 
           return (
             <div
