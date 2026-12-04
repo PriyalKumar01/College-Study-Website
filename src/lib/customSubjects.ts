@@ -162,7 +162,7 @@ export function getCustomSubjectsForContext(
       extra.push(...(parsed['btech_ALL_ALL-2nd Semester'] || []));
     }
     const map = new Map<string, SubjectInfo>();
-    [...general, ...specific].forEach(s => map.set(s.name, s));
+    [...general, ...extra, ...specific].forEach(s => map.set(s.name.toLowerCase(), s));
     return Array.from(map.values());
   } catch (e) {
     console.error('Failed to load custom subjects', e);
