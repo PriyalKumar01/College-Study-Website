@@ -415,6 +415,8 @@ const ThirdSemesterPTNotes = () => {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> B.Tech Notes
           </button>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Harcourt Butler Technical University, Kanpur</p>
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-3">
             3rd Semester<br />
