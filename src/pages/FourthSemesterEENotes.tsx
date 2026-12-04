@@ -498,30 +498,16 @@ const FourthSemesterEENotes = () => {
           </div>
         </div>
 
-        {/* Syllabus */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
-          className="border border-border rounded-xl p-5 bg-card flex items-center justify-between gap-4 flex-wrap"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-foreground/10 flex items-center justify-center">
-              <FileText className="h-5 w-5 text-foreground" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground text-sm">4th Semester Syllabus</p>
-              <p className="text-xs text-muted-foreground">Official syllabus for 4th semester B.Tech EE</p>
-            </div>
-          </div>
-          <button
-            onClick={() => handleDownload(syllabus.url, syllabus.title)}
-            className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase py-2.5 px-5 rounded-lg bg-foreground text-background hover:opacity-80 transition-opacity"
-            disabled={syllabus.url === '#'}
-          >
-            <Download className="h-3.5 w-3.5" /> Download Syllabus
-          </button>
-        </motion.div>
+        <BranchSyllabusCard
+          title={syllabus.title}
+          subtitle="Official syllabus structure for EE 4th Semester (HBTU Kanpur)"
+          staticUrl={syllabus.url}
+          uploadedSyllabi={syllabi}
+          dbSemester="EE-4th Semester"
+          category="btech"
+          year="2nd"
+          onRefresh={refreshNotes}
+        />
 
         {/* Subjects Grid */}
         <div>
