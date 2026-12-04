@@ -10,6 +10,8 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { matchesSubject } from '@/utils/subjectMatcher';
 
 const MBANotes = () => {
   const navigate = useNavigate();
