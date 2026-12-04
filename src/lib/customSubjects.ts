@@ -396,6 +396,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     const subNameLower = sub.name.toLowerCase();
     const isPyqCard =
       sub.id === 'pyqs' ||
+      subNameLower.includes('previous year') ||
+      subNameLower.includes('pyq');
+    const isAssignCard =
+      sub.id === 'assignments' ||
+      subNameLower === 'assignments' ||
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
