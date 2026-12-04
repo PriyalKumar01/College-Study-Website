@@ -322,6 +322,10 @@ const FinalYearBranchNotes = () => {
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
     } catch (error: any) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
   const activeSubjectItem = allSubjects.find(s => s.name === selectedSubject);
 
   return (
