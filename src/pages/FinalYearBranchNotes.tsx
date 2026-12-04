@@ -623,7 +623,7 @@ const FinalYearBranchNotes = () => {
                                   </p>
                                 )}
                                 <span className="text-[10px] text-muted-foreground/75 font-mono">
-                                  Uploaded: {new Date(note.created_at || Date.now()).toLocaleDateString()}
+                                  Uploaded: {new Date(note.uploaded_at || note.created_at || Date.now()).toLocaleDateString()}
                                 </span>
                               </div>
                             </div>
