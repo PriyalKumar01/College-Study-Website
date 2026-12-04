@@ -15,6 +15,10 @@ import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
+import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 
 interface SubjectItem {
