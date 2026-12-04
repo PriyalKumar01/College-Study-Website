@@ -118,3 +118,18 @@ export const BranchSyllabusCard = ({
       toast({
         title: isOwner ? 'Syllabus Published! 📜' : 'Syllabus Submitted for Approval!',
         description: isOwner
+          ? `${finalTitle} is now live at the top of this page.`
+          : 'Your syllabus PDF has been submitted for owner approval.',
+      });
+
+      setFile(null);
+      setShowUploadModal(false);
+      onRefresh?.();
+    } catch (err: any) {
+      toast({ title: 'Upload failed', description: err?.message || 'Could not upload syllabus.', variant: 'destructive' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDeleteSyllabus = async (id: string) => {
