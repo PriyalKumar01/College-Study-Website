@@ -103,3 +103,18 @@ export const InstructionsEditorFields = ({
       return;
     }
     onPointsChange(points.filter((_, i) => i !== index));
+  };
+
+  const handleApplyBulk = () => {
+    const parsed = parseInstructionsPayload(bulkText);
+    if (parsed.points.length > 0) {
+      const existingNonEmpty = points.filter(p => p.heading.trim() || p.text.trim());
+      onPointsChange([...existingNonEmpty, ...parsed.points]);
+      setBulkText('');
+      setBulkMode(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
