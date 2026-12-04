@@ -1765,7 +1765,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </div>
           </div>
 
-          {isOwner && (
+          {isOwner && !isInstructionsMode && (
             <div
               onClick={() => setMarkAsBest(v => !v)}
               className={`flex items-center justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
