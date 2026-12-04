@@ -157,7 +157,7 @@ const SeventhSemesterCSENotes = () => {
     url: '#',
   };
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CSE-7th Semester',
     'IT-7th Semester',
     'CSE-AIML-7th Semester',
