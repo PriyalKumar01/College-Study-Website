@@ -313,3 +313,18 @@ export const BranchInstructionsButton = ({
                     }}
                     className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold gap-1.5"
                   >
+                    <Plus className="h-3.5 w-3.5" /> Add Point-wise Instructions
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-3 border-t border-border flex justify-end">
+            <Button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 font-bold text-xs px-6 rounded-xl"
+            >
+              Close
+            </Button>
