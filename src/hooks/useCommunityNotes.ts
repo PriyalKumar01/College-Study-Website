@@ -4,6 +4,11 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from '@/lib/cacheUtils';
 
+function partitionApprovedRows(rows: any[] | null | undefined) {
+  const safeRows = Array.isArray(rows) ? rows : [];
+
+  const data = safeRows.filter((note) => {
+    if (!note) return false;
 export function useCommunityNotes(category: string, semester?: string | string[]) {
   // Stable serialized key: prevents infinite re-render loops when inline arrays are passed
   const semesterKey = Array.isArray(semester)
