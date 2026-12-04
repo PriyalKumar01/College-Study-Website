@@ -212,21 +212,11 @@ export async function saveCustomSubject(
     const dbSemester = getDbSemester(category, semester, branch);
 
     if (currentUser) {
-      await supabase.from('notes').insert({
-        title: `[SUBJECT] ${subject.name}`,
-        subject: subject.name,
-        semester: dbSemester,
-        material_type: 'subject_placeholder',
-        file_url: '#',
-        file_name: 'subject.meta',
-        description: subject.fullName || subject.name,
-        status: 'approved',
-        approved: true,
-        approved_at: new Date().toISOString(),
-        uploaded_by: currentUser.id,
-        user_email: currentUser.email || 'admin@studyhub.com',
-        user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
-      });
+      // Avoid duplicate placeholders for same subject & semester
+      const { data: existing } = await supabase
+        .from('notes')
+        .select('id')
+        .eq('semester', dbSemester)
     }
 
     // 3. Invalidate cache and broadcast update
