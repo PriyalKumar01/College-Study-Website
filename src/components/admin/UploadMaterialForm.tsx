@@ -209,6 +209,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const effectiveTitle = isPyqMode ? autoPyqTitle : title;
 
   // For 1st year: map the actual semester to the correct subject list
+  const selectedCategory = CATEGORIES.find(c => c.id === category);
   const isFirstYear = (category === 'btech' || category === 'bsms') && year === '1st';
   const mappedSemester = isFirstYear && branchType === 'technology' && semester
     ? (semester === '1st Semester' ? '2nd Semester' : '1st Semester')
