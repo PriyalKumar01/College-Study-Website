@@ -309,6 +309,11 @@ export function extractDynamicSubjects(
   // 1. From Supabase subject_placeholder rows
   if (customPlaceholders && customPlaceholders.length > 0) {
     customPlaceholders.forEach(ph => {
+      addCandidate(ph.subject, ph.description);
+    });
+  }
+
+  // 2. From approved community notes in this semester/branch
 
   return Array.from(customMap.values());
 }
