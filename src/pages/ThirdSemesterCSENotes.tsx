@@ -279,7 +279,10 @@ interface Note {
   userName?: string;
 }
 
-  const subjects = staticSubjects.map((sub) => ({
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'CSE' });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+
+  const subjects = allSubjectsWithDynamic.map((sub) => ({
     ...sub,
     notes: [
       ...sub.notes.map(n => ({ ...n, isCommunity: false } as Note)),
