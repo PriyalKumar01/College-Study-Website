@@ -265,6 +265,11 @@ const EighthSemesterCSENotes = () => {
               <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">8th Semester — B.Tech Notes</p>
               <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-1">
                 CSE / IT
+              </h1>
+              <p className="text-xl font-bold opacity-80 mb-4">
+                (+ CSE- AI & ML)
+              </p>
+              <p className="text-sm opacity-60 mb-8 max-w-xl">Comprehensive study materials, notes, playlists, and PYQs for CSE, IT and CSE (AI & ML) 8th Semester.</p>
           </div>
         </div>
       </div>
