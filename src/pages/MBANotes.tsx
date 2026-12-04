@@ -189,6 +189,8 @@ const MBANotes = () => {
                 category="mba"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
+              />
+            </div>
           </div>
         </div>
       </div>
