@@ -812,6 +812,11 @@ const FirstYearNotes = () => {
       fullName: ds.fullName || ds.name,
       category: 'core' as const,
       icon: '📚',
+      color: 'bg-indigo-600',
+      playlists: {},
+      notes: [],
+    }));
+
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
