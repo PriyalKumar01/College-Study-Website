@@ -179,6 +179,11 @@ const MBANotes = () => {
               <p className="text-sm opacity-50 mb-8">Master of Business Administration — Comprehensive study materials and resources</p>
               <div className="flex flex-wrap gap-2">
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">MBA Department</span>
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.length} Core Subjects</span>
+              </div>
+            </div>
+            <div className="shrink-0 md:pt-2">
+              <BranchInstructionsButton
           </div>
         </div>
       </div>
