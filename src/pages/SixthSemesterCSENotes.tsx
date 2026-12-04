@@ -385,6 +385,8 @@ const SixthSemesterCSENotes = () => {
           <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">6th Semester — B.Tech Notes</p>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-1">
             CSE / IT
