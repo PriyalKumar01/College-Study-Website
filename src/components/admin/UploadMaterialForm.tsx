@@ -669,6 +669,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           approved_by: isOwner ? currentUser?.id : null,
         });
 
+        if (instrInsertError) throw instrInsertError;
+
+        clearCachePrefix('notes');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('studyhub_notes_updated'));
 
       const finalTitle = effectiveTitle.trim();
 
