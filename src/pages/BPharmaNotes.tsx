@@ -41,6 +41,11 @@ const BPharmaNotes = () => {
   };
 
   const semSubjects = getSubjectsOnly('bpharma', activeSem);
+  const dynamicSubs = extractDynamicSubjects(communityNotes, semSubjects.map(s => ({ id: s.name, name: s.name })), remoteCustomSubjects, {
+    category: 'bpharma',
+    semester: activeSem,
+  });
+  const allSemSubjects = [...semSubjects, ...dynamicSubs.map(d => ({ name: d.name, fullName: d.fullName || d.name }))];
 
   // Group community notes by subject or special tags
   const subjectsWithNotes = semSubjects.map(sub => {
