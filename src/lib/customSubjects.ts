@@ -227,6 +227,11 @@ export async function saveCustomSubject(
           subject: trimmedName,
           semester: dbSemester,
           material_type: 'subject_placeholder',
+          file_url: '#',
+          file_name: 'subject.meta',
+          description: subject.fullName || trimmedName,
+          status: 'approved',
+          approved: true,
     }
 
     // 3. Invalidate cache and broadcast update
