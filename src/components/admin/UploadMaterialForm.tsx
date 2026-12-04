@@ -1565,7 +1565,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   Practical File / Lab
                 </Badge>
                 <Badge
-                  variant={materialType === 'pyqs' ? 'default' : 'outline'}
+                  variant={finalMaterialType === 'pyqs' ? 'default' : 'outline'}
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'pyqs' 
                       ? 'bg-red-600 text-white shadow-sm' 
