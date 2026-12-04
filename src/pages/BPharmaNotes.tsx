@@ -134,7 +134,15 @@ const BPharmaNotes = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-10">
+      <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-10 space-y-6">
+        <BranchSyllabusCard
+          title={`B.Pharma ${activeSem} Syllabus`}
+          subtitle={`Official syllabus structure for B.Pharma ${activeSem} (HBTU Kanpur)`}
+          uploadedSyllabi={syllabi}
+          dbSemester={`BPHARMA-${activeSem}`}
+          category="bpharma"
+          onRefresh={refreshNotes}
+        />
         <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
           <div>
             <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
