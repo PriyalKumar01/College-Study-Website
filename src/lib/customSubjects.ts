@@ -336,6 +336,11 @@ export function extractDynamicSubjects(
  * Preserves all static subject properties, static notes, playlists, and ordering.
  */
 export function mergeSubjectsWithDynamic<T extends { id: string; name: string; notes: any[] }>(
+  staticSubjects: T[],
+  communityNotes: any[] | undefined,
+  customPlaceholders?: any[],
+  options?: {
+    category?: string;
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
