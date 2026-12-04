@@ -28,7 +28,7 @@ const FifthSemesterBENotes = () => {
   const navigate = useNavigate();
 
   // Semester key MUST match what the upload form stores: 'BE-5th Semester'
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'BE-5th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'BE-5th Semester');
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
