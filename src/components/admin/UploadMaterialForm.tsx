@@ -252,6 +252,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           }
         }
 
+        const { data, error } = await supabase
+          .from('notes')
+          .select('subject, description, material_type')
+          .in('semester', semList)
+
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState('');
