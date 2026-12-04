@@ -1604,6 +1604,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-emerald-700 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
+                  onClick={() => {
+                    setSubject('Instructions');
+                    setMaterialType('instructions');
+                    if (!instrTitle.trim()) {
+                      setInstrTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} — Preparation Instructions`.trim());
               </div>
             </div>
           )}
