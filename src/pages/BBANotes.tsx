@@ -234,6 +234,11 @@ const BBANotes = () => {
     return remoteCustomSubjects.filter(n => {
       const sem = (n.semester || '').toLowerCase();
       const targetSem = selectedSemester.toLowerCase();
+      return sem.includes(targetSem) || sem.includes(selectedSemester.replace(' Semester', '').toLowerCase());
+    });
+  }, [remoteCustomSubjects, selectedSemester]);
+
+  const semSyllabi = useMemo(() => {
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
