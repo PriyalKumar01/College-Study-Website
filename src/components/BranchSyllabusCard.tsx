@@ -88,3 +88,18 @@ export const BranchSyllabusCard = ({
       const finalTitle = (uploadTitle || title).trim() || title;
 
       const { error: insertErr } = await supabase.from('notes').insert({
+        title: finalTitle,
+        subject: 'Syllabus',
+        semester: dbSemester,
+        material_type: 'syllabus',
+        year: year || null,
+        description: `Official Syllabus for ${dbSemester}`,
+        file_url: urlData.publicUrl,
+        file_name: file.name,
+        uploaded_by: user.id,
+        user_email: user.email || 'admin@studyhub.com',
+        user_name: user.user_metadata?.first_name || user.email?.split('@')[0] || 'Admin',
+        status: isOwner ? 'approved' : 'pending',
+        approved: isOwner ? true : false,
+        approved_at: isOwner ? new Date().toISOString() : null,
+        approved_by: isOwner ? user.id : null,
