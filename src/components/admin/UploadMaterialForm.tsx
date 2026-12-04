@@ -333,6 +333,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       ? getSubjects(category || 'btech', semester || 'ALL-First Year (All Subjects)', 'ALL')
       : (category && semester
           ? getSubjects(category, semester, branch)
+          : []);
+
+    if (base.length === 0 && remoteCustomSubjects.length === 0) return [];
+
+    const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
