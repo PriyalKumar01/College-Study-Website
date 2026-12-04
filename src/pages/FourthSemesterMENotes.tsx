@@ -447,6 +447,11 @@ const FourthSemesterMENotes = () => {
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">4th Semester</span>
           </div>
+            </div>
+            <div className="shrink-0 md:pt-1">
+              <BranchInstructionsButton
+                branchLabel="ME 4th Semester"
+                dbSemester="ME-4th Semester"
         </div>
       </div>
 
