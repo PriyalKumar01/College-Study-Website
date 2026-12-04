@@ -93,6 +93,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [dragOver, setDragOver] = useState(false);
   const [markAsBest, setMarkAsBest] = useState(false);
 
+  // Instructions builder state
+  const [instrTitle, setInstrTitle] = useState('');
+  const [instrIntro, setInstrIntro] = useState('');
+  const [instrPoints, setInstrPoints] = useState<InstructionPoint[]>([{ heading: '', text: '' }]);
+
   // Active expanded step state (1 to 6)
   const [activeStep, setActiveStep] = useState<number>(1);
 
