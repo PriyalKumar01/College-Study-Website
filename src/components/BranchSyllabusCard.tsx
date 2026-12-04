@@ -223,3 +223,18 @@ export const BranchSyllabusCard = ({
               </button>
             ) : (
               <button
+                disabled
+                className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase py-2.5 px-5 rounded-xl bg-muted text-muted-foreground cursor-not-allowed opacity-70"
+              >
+                <Download className="h-3.5 w-3.5" /> Syllabus Coming Soon
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* If both uploaded syllabi and static URL exist, or multiple uploaded syllabi exist, list extra links */}
+        {(uploadedSyllabi.length > 1 || (latestUploaded && validStaticUrl)) && (
+          <div className="pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold text-muted-foreground">Additional Syllabus Files:</span>
+            {uploadedSyllabi.slice(1).map((syl) => (
+              <div key={syl.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs">
