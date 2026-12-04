@@ -14,6 +14,11 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
       note.material_type === 'syllabus' ||
       note.material_type === 'instructions'
     ) {
+      return false;
+    }
+    if (!note.file_url || note.file_url === '#' || String(note.file_url).trim() === '') {
+      return false;
+    }
 export function useCommunityNotes(category: string, semester?: string | string[]) {
   // Stable serialized key: prevents infinite re-render loops when inline arrays are passed
   const semesterKey = Array.isArray(semester)
