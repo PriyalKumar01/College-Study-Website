@@ -103,3 +103,18 @@ export const BranchInstructionsButton = ({
           ? `Instructions are now live in ${branchLabel}.`
           : 'Your point-wise instructions have been submitted for owner approval.',
       });
+
+      setIntro('');
+      setPoints([{ heading: '', text: '' }]);
+      setShowAddForm(false);
+      onRefresh?.();
+    } catch (err: any) {
+      toast({
+        title: 'Failed to save instructions',
+        description: err?.message || 'Could not save instructions.',
+        variant: 'destructive',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
