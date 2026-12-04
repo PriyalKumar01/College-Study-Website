@@ -34,7 +34,7 @@ const FifthSemesterLFTNotes = () => {
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   // Semester key MUST match what the upload form stores: 'LFT-5th Semester'
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'LFT-5th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'LFT-5th Semester');
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev =>
