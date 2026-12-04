@@ -253,3 +253,18 @@ export const BranchSyllabusCard = ({
                 </button>
                 {isOwner && (
                   <button
+                    onClick={() => handleDeleteSyllabus(syl.id)}
+                    className="text-red-500 hover:text-red-600 cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {latestUploaded && validStaticUrl && (
+              <button
+                onClick={() => smartDownload(validStaticUrl, `${title}.pdf`)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs font-semibold hover:text-primary cursor-pointer"
+              >
+                <Download className="h-3 w-3" /> Official Archive Syllabus
