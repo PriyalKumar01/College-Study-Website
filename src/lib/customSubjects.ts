@@ -190,13 +190,15 @@ export async function saveCustomSubject(
     }
 
     // 1. Save to local storage for immediate offline / quick access
-    const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
-    const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
-    const key = `${category}_${branch || 'ALL'}_${semester || 'ALL'}`;
-    if (!parsed[key]) parsed[key] = [];
-    if (!parsed[key].some(s => s.name.toLowerCase() === subject.name.toLowerCase())) {
-      parsed[key].push(subject);
-      localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(parsed));
+    if (typeof window !== 'undefined') {
+      const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
+      const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
+      const key = `${category}_${branch || 'ALL'}_${semester || 'ALL'}`;
+      if (!parsed[key]) parsed[key] = [];
+      if (!parsed[key].some(s => s.name.toLowerCase() === trimmedName.toLowerCase())) {
+        parsed[key].push({ ...subject, name: trimmedName });
+        localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(parsed));
+      }
     }
 
     // 2. Persist to Supabase notes table as an approved placeholder
