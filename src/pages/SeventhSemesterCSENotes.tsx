@@ -205,6 +205,11 @@ const SeventhSemesterCSENotes = () => {
       if (sub.id === 'assignments') return cn.material_type === 'assignments' || cnSubNorm.includes('assignment');
       return matchesSubject(cnSub, sub.name, sub.id) || cnSubNorm === subNameNorm || cnSubNorm.includes(subNameNorm) || subNameNorm.includes(cnSubNorm);
     },
+    mapNote: (cn) => ({
+      id: cn.id,
+      title: cn.title,
+      url: cn.file_url,
+      isCommunity: true,
   });
 
   useSubjectAutoScroll(subjects, matched => {
