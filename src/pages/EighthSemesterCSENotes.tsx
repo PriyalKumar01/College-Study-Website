@@ -155,16 +155,12 @@ const EighthSemesterCSENotes = () => {
     url: '#'
   };
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-8th Semester', 'IT-8th Semester', 'CSE-AIML-8th Semester']);
-  const subjects = staticSubjects.map((sub) => ({
-    ...sub,
-    notes: [
-      ...sub.notes,
-      ...(communityNotes || [])
-        .filter((cn) => cn.subject === sub.name || cn.subject === sub.id)
-        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name })),
-    ],
-  }));
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-8th Semester', 'IT-8th Semester', 'CSE-AIML-8th Semester']);
+  const subjects = mergeSubjectsWithDynamic(staticSubjects, communityNotes, remoteCustomSubjects, {
+    category: 'btech',
+    semester: '8th Semester',
+    branch: 'CSE',
+  });
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
