@@ -23,7 +23,11 @@ import {
   OPEN_ELECTIVE_I_ENGG_SUBJECTS, OPEN_ELECTIVE_I_TECH_SUBJECTS, ALL_OPEN_ELECTIVE_I_SUBJECTS, OPEN_ELECTIVE_II_SUBJECTS,
   isTechnologyBranch
 } from '@/data/courseStructure';
-import { saveCustomSubject, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
+import {
+  saveCustomSubject,
+  saveRenamedSubject,
+  deleteSubject,
+  getDbSemester,
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { MilestoneCelebrationModal } from '@/components/MilestoneCelebrationModal';
