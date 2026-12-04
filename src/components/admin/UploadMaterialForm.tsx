@@ -564,8 +564,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     if (selectedCategory?.hasYears && !year) return 'Please select a year.';
     if (selectedCategory?.hasSemesters && !isFirstYear && !semester) return 'Please select a semester.';
     if (selectedCategory?.hasBranches && !isFirstYear && !branch) return 'Please select a branch.';
-    if (availableSubjects.length > 0 && !subject) return 'Please select a subject.';
-    if (isOeSelected && !oeSubject) return `Please choose your ${isOeISelected ? 'O.E-I' : 'O.E-II'} subject.`;
+    if (availableSubjects.length > 0 && !subject && !isInstructionsMode && !isSyllabusMode) {
+      return 'Please select a subject.';
+    }
+    if (isOeSelected && !oeSubject && !isInstructionsMode && !isSyllabusMode) {
+      return `Please choose your ${isOeISelected ? 'O.E-I' : 'O.E-II'} subject.`;
 
     if (isPyqMode) {
       if (!pyqAcademicYear) return 'Please select PYQ academic year.';
