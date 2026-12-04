@@ -260,18 +260,11 @@ const EighthSemesterCSENotes = () => {
           <button onClick={() => navigate('/btech-notes/fourth-year/semester-8')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
-          <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">8th Semester — B.Tech Notes</p>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-1">
-            CSE / IT
-          </h1>
-          <p className="text-xl font-bold opacity-80 mb-4">
-            (+ CSE- AI & ML)
-          </p>
-          <p className="text-sm opacity-60 mb-8 max-w-xl">Comprehensive study materials, notes, playlists, and PYQs for CSE, IT and CSE (AI & ML) 8th Semester.</p>
-          <div className="flex flex-wrap gap-2">
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">CSE / IT / CSE-AIML</span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Subjects</span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">8th Semester</span>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">8th Semester — B.Tech Notes</p>
+              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-1">
+                CSE / IT
           </div>
         </div>
       </div>
