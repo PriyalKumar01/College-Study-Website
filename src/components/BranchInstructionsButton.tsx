@@ -298,3 +298,18 @@ export const BranchInstructionsButton = ({
                 <div>
                   <p className="text-sm font-bold text-foreground">
                     No instructions added for {branchLabel} yet
+                  </p>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">
+                    Follow your official syllabus PDF, solve at least 2–3 years of PYQs, and review class notes unit-wise.
+                  </p>
+                </div>
+                {canManage && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setTitle(`${branchLabel} — Study Strategy & Subject Guide`);
+                      setShowAddForm(true);
+                    }}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold gap-1.5"
+                  >
