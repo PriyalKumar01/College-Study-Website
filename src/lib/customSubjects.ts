@@ -275,8 +275,6 @@ export function extractDynamicSubjects(
   customPlaceholders?: any[],
   context?: { category: string; semester?: string; branch?: string }
 ): any[] {
-  if (!communityNotes || communityNotes.length === 0) return [];
-
   const customMap = new Map<string, any>();
 
   communityNotes.forEach(cn => {
