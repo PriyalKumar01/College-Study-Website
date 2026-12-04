@@ -15,6 +15,9 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
+import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
