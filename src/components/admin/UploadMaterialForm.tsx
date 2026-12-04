@@ -1362,6 +1362,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     <button
                       type="button"
                       onClick={() => {
+                        setSubject('Syllabus');
+                        setOeSubject('');
+                        setMaterialType('syllabus');
+                        setTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim());
+                        setActiveStep(7);
               {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
               {isOeSelected && (
                 <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
