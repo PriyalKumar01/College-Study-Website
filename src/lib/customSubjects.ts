@@ -34,6 +34,11 @@ export function getDbSemester(
       sem.includes('1st') ||
       sem.includes('2nd') ||
       sem.toLowerCase().includes('first')
+    ) {
+      return 'ALL-First Year (All Subjects)';
+    }
+    return sem ? (sem.startsWith('BSMS-') ? sem : `BSMS-${sem}`) : 'bsms';
+  }
 export function getDeletedSubjects(): string[] {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_SUBJECTS_STORAGE_KEY) : null;
