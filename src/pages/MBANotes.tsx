@@ -128,8 +128,10 @@ const MBANotes = () => {
 
   const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('mba', ['mba', 'MBA-1st Semester', 'MBA-2nd Semester', 'MBA-3rd Semester', 'MBA-4th Semester']);
 
-  const subjects = staticSubjects.map(sub => {
-    const matched = (communityNotes || []).filter(cn =>
+  const subjects = mergeSubjectsWithDynamic(staticSubjects, communityNotes, remoteCustomSubjects, {
+    category: 'mba',
+    semester: '1st Semester',
+    customMatcher: (cn, sub) =>
       cn.subject === sub.name ||
       cn.subject === sub.fullName ||
       cn.subject === sub.id ||
