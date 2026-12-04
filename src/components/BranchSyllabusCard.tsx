@@ -58,3 +58,18 @@ export const BranchSyllabusCard = ({
     }
     if (file.type !== 'application/pdf') {
       toast({ title: 'Invalid file', description: 'Only PDF files are accepted.', variant: 'destructive' });
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast({ title: 'File too large', description: 'Maximum file size is 20MB.', variant: 'destructive' });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const rand = Math.random().toString(36).slice(2, 10);
+      const safeSem = dbSemester.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const filePath = `${category}/syllabus/${safeSem}/${Date.now()}-${rand}.pdf`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from('study-materials')
