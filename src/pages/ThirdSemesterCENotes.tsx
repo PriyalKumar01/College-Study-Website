@@ -348,6 +348,11 @@ interface Note {
               <BranchInstructionsButton
                 branchLabel="CE 3rd Semester"
                 dbSemester="CE-3rd Semester"
+                category="btech"
+                year="2nd"
+                uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
+              />
         </div>
       </div>
 
