@@ -873,7 +873,7 @@ const FirstYearNotes = () => {
         notes: [...sub.notes, ...matchedCommunityNotes]
       };
     });
-  }, [allCommunityNotes]);
+  }, [allCommunityNotes, remoteCustomSubjects]);
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
