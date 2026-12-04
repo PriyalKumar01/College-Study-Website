@@ -208,3 +208,18 @@ export const InstructionsEditorFields = ({
                   type="button"
                   onClick={() => handleRemovePoint(idx)}
                   className="text-muted-foreground hover:text-red-500 p-1 rounded transition-colors cursor-pointer"
+                  title="Remove point"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Input
+                  value={pt.heading}
+                  onChange={e => handleUpdatePoint(idx, 'heading', e.target.value)}
+                  placeholder="Subject / Topic (optional)"
+                  className="h-8 text-xs bg-card"
+                />
+                <Textarea
+                  value={pt.text}
+                  onChange={e => handleUpdatePoint(idx, 'text', e.target.value)}
