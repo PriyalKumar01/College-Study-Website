@@ -271,6 +271,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           'pyqs',
           'assignments',
           'assignments - all subjects',
+        ]);
+
+        const seen = new Map<string, SubjectInfo>();
+        data.forEach((row: any) => {
+          const rawSub = (row.subject || '').trim();
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
