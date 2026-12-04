@@ -5454,7 +5454,7 @@ const OwnerDashboard = () => {
           </div>
           <div>
             <Label className="text-xs font-semibold">Material Type</Label>
-            <Select value={['notes', 'pyqs', 'assignments', 'book', 'practical_file'].includes(editMatType) ? editMatType : (editMatType || 'notes')} onValueChange={setEditMatType}>
+            <Select value={['notes', 'pyqs', 'assignments', 'book', 'practical_file', 'syllabus', 'instructions'].includes(editMatType) ? editMatType : (editMatType || 'notes')} onValueChange={setEditMatType}>
               <SelectTrigger className="mt-1 text-xs">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
