@@ -308,6 +308,15 @@ const FifthSemesterBTNotes = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+        <BranchSyllabusCard
+          title={"BT 5th Semester Syllabus"}
+          subtitle="Official syllabus structure for BT 5th Semester (HBTU Kanpur)"
+          uploadedSyllabi={syllabi}
+          dbSemester="BT-5th Semester"
+          category="btech"
+          year="3rd"
+          onRefresh={refreshNotes}
+        />
         <div>
           <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground mb-5">Study Resources</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
