@@ -1073,6 +1073,9 @@ export function getSubjectsOnly(
     list = SUBJECTS[key] || SUBJECTS[`${category.toUpperCase()}-${semester}`] || [];
   }
 
+  const custom = typeof window !== 'undefined' ? getCustomSubjectsForContext(category, semester, branch) : [];
+  const combined = [...list, ...custom];
+
   if (typeof window !== 'undefined') {
     return list.filter(sub => !isSubjectDeleted(sub.name, category, semester, branch));
   }
