@@ -184,6 +184,11 @@ const MBANotes = () => {
             </div>
             <div className="shrink-0 md:pt-2">
               <BranchInstructionsButton
+                branchLabel="MBA Program"
+                dbSemester="MBA-1st Semester"
+                category="mba"
+                uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
           </div>
         </div>
       </div>
