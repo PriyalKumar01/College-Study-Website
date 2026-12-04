@@ -358,6 +358,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       merged.splice(insertAt, 0, ...toAdd);
     }
     return merged;
+  }, [isFirstYear, category, semester, branch, remoteCustomSubjects, customRefresh]);
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
