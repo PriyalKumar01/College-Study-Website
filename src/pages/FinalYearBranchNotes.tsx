@@ -75,8 +75,11 @@ const FinalYearBranchNotes = () => {
 
   const [deletingSubject, setDeletingSubject] = useState<string | null>(null);
 
-  // Fetch approved community notes for BTech
-  const { communityNotes, loading: notesLoading, refreshNotes } = useCommunityNotes('btech');
+  // Fetch approved community notes, custom subjects, syllabi & instructions for this branch and semester
+  const dbSemester = getDbSemester('btech', semesterStr, branchParam);
+  const semTags = useMemo(() => [
+    dbSemester,
+    `${branchParam}-${semParam}th Semester`,
 
   // Filter notes relevant to this branch and semester
   const relevantNotes = useMemo(() => {
