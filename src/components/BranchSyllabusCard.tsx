@@ -43,3 +43,18 @@ export const BranchSyllabusCard = ({
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const validStaticUrl = staticUrl && staticUrl !== '#' && staticUrl.trim() !== '' ? staticUrl : null;
+  const latestUploaded = uploadedSyllabi.length > 0 ? uploadedSyllabi[0] : null;
+  const primaryUrl = latestUploaded?.file_url || validStaticUrl;
+  const primaryTitle = latestUploaded?.title || title;
+
+  const handleUploadSyllabus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !canManage) return;
+    if (!file) {
+      toast({ title: 'PDF required', description: 'Please choose a syllabus PDF file.', variant: 'destructive' });
+      return;
+    }
+    if (file.type !== 'application/pdf') {
+      toast({ title: 'Invalid file', description: 'Only PDF files are accepted.', variant: 'destructive' });
