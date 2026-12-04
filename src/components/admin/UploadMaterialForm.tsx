@@ -28,6 +28,11 @@ import {
   saveRenamedSubject,
   deleteSubject,
   getDbSemester,
+  isSubjectDeleted,
+  getRenamedSubjectsMap
+} from '@/lib/customSubjects';
+import { matchesSubject } from '@/utils/subjectMatcher';
+import {
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { syncContributorCount } from '@/lib/contributorSync';
 import { MilestoneCelebrationModal } from '@/components/MilestoneCelebrationModal';
