@@ -109,16 +109,8 @@ export function useCommunityNotes(category: string, semester?: string | string[]
         .limit(1000);
 
       if (!error && notes && isMountedRef.current) {
-        // Sanitize: filter out placeholders and invalid links
-        // Preserves original working URLs (R2 for synced notes, Supabase for fresh uploads)
-        const sanitizedNotes = notes.filter((note) => {
-          if (!note.file_url || note.file_url === '#' || note.file_url.trim() === '') return false;
-          if (note.material_type === 'subject_placeholder') return false;
-          return true;
-        });
-
-        setCachedData(cacheKey, sanitizedNotes);
-        setData(sanitizedNotes);
+        setCachedData(cacheKey, notes);
+        setRawRows(notes);
       }
     } catch (e) {
       console.error("Failed to fetch community notes", e);
