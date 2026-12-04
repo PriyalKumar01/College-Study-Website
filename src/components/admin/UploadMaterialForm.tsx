@@ -291,6 +291,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           setRemoteCustomSubjects(Array.from(seen.values()));
         }
       } catch (err) {
+        console.warn('Could not load remote custom subjects:', err);
+      }
+    };
+
+    fetchRemoteSubjects();
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
