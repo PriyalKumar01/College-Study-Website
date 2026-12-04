@@ -195,6 +195,11 @@ const SixthSemesterBTNotes = () => {
             <span className="opacity-60">Biotechnology Notes</span>
           </h1>
           <p className="text-sm opacity-50 mb-8">B.Tech. Biotechnology — 6th Semester resources</p>
+            </div>
+            <div className="shrink-0 md:pt-1">
+              <BranchInstructionsButton
+                branchLabel="BT 6th Semester"
+                dbSemester="BT-6th Semester"
         </div>
       </div>
 
