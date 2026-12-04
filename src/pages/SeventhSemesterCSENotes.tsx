@@ -168,14 +168,11 @@ const SeventhSemesterCSENotes = () => {
 
   const normalizeSub = (s: string) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-  const subjects = staticSubjects.map(sub => {
-    const matchedCommunity = (communityNotes || [])
-      .filter(cn => {
-        const cnSub = (cn.subject || '').trim();
-        const cnDesc = (cn.description || '').trim();
-        const cnSubNorm = normalizeSub(cnSub);
-        const cnDescNorm = normalizeSub(cnDesc);
-        const subNameNorm = normalizeSub(sub.name);
+  const subjects = mergeSubjectsWithDynamic(staticSubjects, communityNotes, remoteCustomSubjects, {
+    category: 'btech',
+    semester: '7th Semester',
+    branch: 'CSE',
+    isSpecialSubject: (s) => s.id === 'oe2',
 
         if (sub.id === 'oe2') {
           return (
