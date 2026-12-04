@@ -194,6 +194,10 @@ const BBANotes = () => {
     data: communityNotes,
     customSubjects: remoteCustomSubjects,
     syllabi,
+    instructions,
+    loading: notesLoading,
+    refetch: refreshNotes,
+  } = useCommunityNotes('bba', BBA_SEM_TAGS);
 
   // Extract static subjects for the active semester
   const staticSubjects = useMemo(() => {
