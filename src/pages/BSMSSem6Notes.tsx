@@ -228,6 +228,11 @@ const BSMSSem6Notes = () => {
             <BranchInstructionsButton
                 branchLabel="BS-MS 6th Semester"
                 dbSemester="BSMS-6th Semester"
+                category="bsms"
+                year="3rd"
+                uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
+              />
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}
