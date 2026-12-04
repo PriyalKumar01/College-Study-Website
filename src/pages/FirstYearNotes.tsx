@@ -817,6 +817,7 @@ const FirstYearNotes = () => {
       notes: [],
     }));
 
+    return [...staticSubjects, ...dynamicSubs].map(sub => {
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
