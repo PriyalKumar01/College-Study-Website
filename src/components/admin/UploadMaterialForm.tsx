@@ -569,6 +569,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     }
     if (isOeSelected && !oeSubject && !isInstructionsMode && !isSyllabusMode) {
       return `Please choose your ${isOeISelected ? 'O.E-I' : 'O.E-II'} subject.`;
+    }
+
+    if (isInstructionsMode) {
+      if (!instrTitle.trim()) return 'Please enter an instructions title.';
+      const hasAnyPoint = instrPoints.some(p => p.text.trim().length > 0 || p.heading.trim().length > 0);
 
     if (isPyqMode) {
       if (!pyqAcademicYear) return 'Please select PYQ academic year.';
