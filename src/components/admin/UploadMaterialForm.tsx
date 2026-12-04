@@ -659,6 +659,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           year: year || null,
           description: serializedInstr,
           file_url: 'instruction://point-wise',
+          file_name: 'instructions.json',
+          uploaded_by: currentUser?.id || 'admin',
+          user_email: currentUser?.email || 'admin@studyhub.com',
+          user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+          status: isOwner ? 'approved' : 'pending',
 
       const finalTitle = effectiveTitle.trim();
 
