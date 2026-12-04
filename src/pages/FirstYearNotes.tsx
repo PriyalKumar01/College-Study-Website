@@ -832,6 +832,10 @@ const FirstYearNotes = () => {
             if (cn.material_type === 'pyqs' || s.includes('pyq')) return true;
           }
 
+          if (sub.id === 'assignments') {
+            if (cn.material_type === 'assignments' || s.includes('assignment')) return true;
+          }
+
           // Engineering Mathematics-I handles DMA 101, 102, elementary math
           if (sub.id === 'math') {
             if (s.includes('dma') || s.includes('math') || s.includes('dma 101') || s.includes('dma 102')) {
