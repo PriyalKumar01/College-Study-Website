@@ -289,6 +289,8 @@ const FifthSemesterETNotes = () => {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to 5th Semester
           </button>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Electronics Engineering Notes</p>
           <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
             5th Semester<br />
