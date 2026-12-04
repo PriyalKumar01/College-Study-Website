@@ -193,3 +193,18 @@ export const BranchSyllabusCard = ({
                 {isOwner && latestUploaded?.id && (
                   <button
                     onClick={() => handleDeleteSyllabus(latestUploaded.id)}
+                    className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                    title="Delete uploaded syllabus"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {canManage && (
+                  <button
+                    onClick={() => {
+                      setUploadTitle(title);
+                      setShowUploadModal(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2.5 px-3.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Syllabus
