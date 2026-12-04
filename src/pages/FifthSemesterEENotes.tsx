@@ -303,6 +303,8 @@ const FifthSemesterEENotes = () => {
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
               />
+            </div>
+          </div>
         </div>
       </div>
 
