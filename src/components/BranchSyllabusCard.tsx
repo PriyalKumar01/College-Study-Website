@@ -12,3 +12,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
+interface BranchSyllabusCardProps {
+  title: string;
+  subtitle?: string;
+  staticUrl?: string;
+  uploadedSyllabi?: any[];
+  dbSemester: string;
+  category?: string;
+  year?: string;
+  onRefresh?: () => void;
+}
+
+export const BranchSyllabusCard = ({
+  title,
+  subtitle = 'Official HBTU curriculum & syllabus PDF',
+  staticUrl,
