@@ -178,3 +178,18 @@ export const InstructionsEditorFields = ({
           <div className="p-3 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
             <p className="text-[11px] text-muted-foreground">
               Paste one instruction per line (use <code className="px-1 bg-muted rounded">Subject: tip</code> format to auto-fill Subject heading):
+            </p>
+            <Textarea
+              value={bulkText}
+              onChange={e => setBulkText(e.target.value)}
+              placeholder={"RCC: Solve all numerical examples from Unit 1-3 and PYQs\nCorrosion Control: Focus on electrochemical mechanisms and diagrams"}
+              rows={4}
+              className="bg-background text-xs"
+            />
+            <div className="flex justify-end">
+              <Button type="button" size="sm" onClick={handleApplyBulk} className="h-7 text-xs font-bold">
+                Convert Lines to Points
+              </Button>
+            </div>
+          </div>
+        )}
