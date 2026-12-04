@@ -222,6 +222,11 @@ export async function saveCustomSubject(
         .limit(1);
 
       if (!existing || existing.length === 0) {
+        await supabase.from('notes').insert({
+          title: `[SUBJECT] ${trimmedName}`,
+          subject: trimmedName,
+          semester: dbSemester,
+          material_type: 'subject_placeholder',
     }
 
     // 3. Invalidate cache and broadcast update
