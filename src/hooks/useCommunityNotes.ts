@@ -1,6 +1,6 @@
 /** React Query hook for fetching curated community uploaded materials */
 // Community notes fetching and caching hook (Zero-Egress & Anti-Loop Protected)
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from '@/lib/cacheUtils';
 
