@@ -225,6 +225,11 @@ const BTechBranches = () => {
       const resolvedName = renamedMap[rawSub] || rawSub;
       if (isSubjectDeleted(resolvedName)) return;
 
+      const branchCode = extractBranchCode(row.semester);
+      let existing = base.find(s => matchesSubject(resolvedName, s.name, s.id));
+      if (!existing) {
+        const key = resolvedName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        existing = {
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
