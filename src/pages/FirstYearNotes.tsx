@@ -807,6 +807,11 @@ const FirstYearNotes = () => {
       semester: 'ALL-First Year (All Subjects)',
       branch: 'ALL',
     }).map(ds => ({
+      id: ds.id,
+      name: ds.name,
+      fullName: ds.fullName || ds.name,
+      category: 'core' as const,
+      icon: '📚',
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
