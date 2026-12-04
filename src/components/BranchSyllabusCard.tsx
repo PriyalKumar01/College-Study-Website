@@ -133,3 +133,18 @@ export const BranchSyllabusCard = ({
   };
 
   const handleDeleteSyllabus = async (id: string) => {
+    if (!isOwner) return;
+    if (!window.confirm('Delete this uploaded syllabus?')) return;
+    try {
+      const { error } = await supabase.from('notes').delete().eq('id', id);
+      if (error) throw error;
+      clearCachePrefix('notes');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notes_updated'));
+      }
+      toast({ title: 'Deleted', description: 'Syllabus removed successfully.' });
+      onRefresh?.();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
+  };
