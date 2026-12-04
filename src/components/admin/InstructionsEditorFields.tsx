@@ -148,3 +148,18 @@ export const InstructionsEditorFields = ({
         <div className="flex items-center justify-between flex-wrap gap-2">
           <Label className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
             <ListChecks className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            Point-wise Instructions *
+          </Label>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setBulkMode(v => !v)}
+              className="h-7 text-[11px] font-semibold"
+            >
+              <Sparkles className="h-3 w-3 mr-1" />
+              {bulkMode ? 'Close Paste Box' : 'Paste Multiple Lines'}
+            </Button>
+            <Button
+              type="button"
