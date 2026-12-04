@@ -222,7 +222,7 @@ const BBANotes = () => {
   const relevantNotes = useMemo(() => {
     if (!communityNotes || !selectedSemester) return [];
     return communityNotes.filter(n => {
-      if (n.material_type === 'subject_placeholder') return false;
+      if (n.material_type === 'subject_placeholder' || n.material_type === 'syllabus' || n.material_type === 'instructions') return false;
       const sem = (n.semester || '').toLowerCase();
       const targetSem = selectedSemester.toLowerCase();
       return sem.includes(targetSem) || sem.includes(selectedSemester.replace(' Semester', '').toLowerCase());
