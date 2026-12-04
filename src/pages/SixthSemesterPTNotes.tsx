@@ -182,7 +182,16 @@ const SixthSemesterPTNotes = () => {
           </div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <BranchSyllabusCard
+          title={"PT 6th Semester Syllabus"}
+          subtitle="Official syllabus structure for PT 6th Semester (HBTU Kanpur)"
+          uploadedSyllabi={syllabi}
+          dbSemester="PT-6th Semester"
+          category="btech"
+          year="3rd"
+          onRefresh={refreshNotes}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {subjects.map((subject, index) => (
             <motion.div key={subject.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
