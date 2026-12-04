@@ -126,7 +126,7 @@ const MBANotes = () => {
     { title: 'End Sem PYQs (2024-25)', url: 'https://drive.google.com/uc?export=download&id=1Zj5gxZ82y_eJNyjItA0thc-XxIJaNN26', sem: '2nd' }
   ];
 
-  const { data: communityNotes } = useCommunityNotes('mba', ['mba', 'MBA-1st Semester', 'MBA-2nd Semester', 'MBA-3rd Semester', 'MBA-4th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('mba', ['mba', 'MBA-1st Semester', 'MBA-2nd Semester', 'MBA-3rd Semester', 'MBA-4th Semester']);
 
   const subjects = staticSubjects.map(sub => {
     const matched = (communityNotes || []).filter(cn =>
