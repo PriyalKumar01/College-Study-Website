@@ -163,3 +163,18 @@ export const InstructionsEditorFields = ({
             </Button>
             <Button
               type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleAddPoint}
+              className="h-7 text-[11px] font-bold border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+            >
+              <Plus className="h-3 w-3 mr-1" />
+              Add Point
+            </Button>
+          </div>
+        </div>
+
+        {bulkMode && (
+          <div className="p-3 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
+            <p className="text-[11px] text-muted-foreground">
+              Paste one instruction per line (use <code className="px-1 bg-muted rounded">Subject: tip</code> format to auto-fill Subject heading):
