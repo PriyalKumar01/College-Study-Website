@@ -271,7 +271,9 @@ function isReservedSubjectName(name: string): boolean {
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
-  staticSubjects: any[]
+  staticSubjects: any[],
+  customPlaceholders?: any[],
+  context?: { category: string; semester?: string; branch?: string }
 ): any[] {
   if (!communityNotes || communityNotes.length === 0) return [];
 
