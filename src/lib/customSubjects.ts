@@ -155,6 +155,11 @@ export function getCustomSubjectsForContext(
     if (
       category === 'btech' &&
       semester &&
+      (semester.includes('1st') || semester.includes('2nd') || semester.toLowerCase().includes('first'))
+    ) {
+      extra.push(...(parsed['btech_ALL_ALL-First Year (All Subjects)'] || []));
+      extra.push(...(parsed['btech_ALL_ALL-1st Semester'] || []));
+      extra.push(...(parsed['btech_ALL_ALL-2nd Semester'] || []));
     const map = new Map<string, SubjectInfo>();
     [...general, ...specific].forEach(s => map.set(s.name, s));
     return Array.from(map.values());
