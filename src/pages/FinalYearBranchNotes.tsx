@@ -367,6 +367,10 @@ const FinalYearBranchNotes = () => {
                 dbSemester={dbSemester}
                 category="btech"
                 year="4th"
+                uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
+              />
+            </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
