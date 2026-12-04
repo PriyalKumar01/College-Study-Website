@@ -80,6 +80,11 @@ const FinalYearBranchNotes = () => {
   const semTags = useMemo(() => [
     dbSemester,
     `${branchParam}-${semParam}th Semester`,
+    `ALL-${semesterStr}`,
+  ], [dbSemester, branchParam, semParam, semesterStr]);
+
+  const {
+    data: communityNotes,
 
   // Filter notes relevant to this branch and semester
   const relevantNotes = useMemo(() => {
