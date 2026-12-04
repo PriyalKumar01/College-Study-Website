@@ -39,6 +39,11 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
 
   const instructions = safeRows
     .filter((note) => note && note.material_type === 'instructions')
+    .sort((a, b) => new Date(b.uploaded_at || 0).getTime() - new Date(a.uploaded_at || 0).getTime());
+
+  return { data, customSubjects, syllabi, instructions };
+}
+
 export function useCommunityNotes(category: string, semester?: string | string[]) {
   // Stable serialized key: prevents infinite re-render loops when inline arrays are passed
   const semesterKey = Array.isArray(semester)
