@@ -43,3 +43,18 @@ export const BranchInstructionsButton = ({
   const { user, isOwner, isAdmin } = useAuth();
   const { toast } = useToast();
   const canManage = isOwner || isAdmin;
+
+  const [open, setOpen] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [title, setTitle] = useState(`${branchLabel} — Preparation & Subject Instructions`);
+  const [intro, setIntro] = useState('');
+  const [points, setPoints] = useState<InstructionPoint[]>([{ heading: '', text: '' }]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const totalCount = uploadedInstructions.length;
+
+  const handleSaveInstructions = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !canManage) return;
+
+    const validPoints = points.filter(p => p.text.trim().length > 0 || p.heading.trim().length > 0);
