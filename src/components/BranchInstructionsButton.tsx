@@ -193,3 +193,18 @@ export const BranchInstructionsButton = ({
               onSubmit={handleSaveInstructions}
               className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-4"
             >
+              <InstructionsEditorFields
+                title={title}
+                onTitleChange={setTitle}
+                intro={intro}
+                onIntroChange={setIntro}
+                points={points}
+                onPointsChange={setPoints}
+                titlePlaceholder={`e.g., ${branchLabel} — Subject-wise Study Plan`}
+              />
+              <div className="flex justify-end gap-2 pt-2 border-t border-border">
+                <Button type="button" variant="outline" size="sm" onClick={() => setShowAddForm(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
