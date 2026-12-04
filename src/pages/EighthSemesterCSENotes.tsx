@@ -270,6 +270,11 @@ const EighthSemesterCSENotes = () => {
                 (+ CSE- AI & ML)
               </p>
               <p className="text-sm opacity-60 mb-8 max-w-xl">Comprehensive study materials, notes, playlists, and PYQs for CSE, IT and CSE (AI & ML) 8th Semester.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">CSE / IT / CSE-AIML</span>
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Subjects</span>
+                <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">8th Semester</span>
+              </div>
           </div>
         </div>
       </div>
