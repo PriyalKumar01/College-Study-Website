@@ -255,6 +255,7 @@ const BTechBranches = () => {
     });
 
     return base;
+  }, [semesterNum, semCommunityNotes, semCustomPlaceholders]);
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
