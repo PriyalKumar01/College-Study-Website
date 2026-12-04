@@ -328,3 +328,16 @@ export const BranchSyllabusCard = ({
                 Cancel
               </Button>
               <Button type="submit" size="sm" disabled={uploading} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+                {uploading ? (
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Uploading...</>
+                ) : (
+                  <><Upload className="h-3.5 w-3.5 mr-1.5" /> {isOwner ? 'Publish Syllabus' : 'Submit Syllabus'}</>
+                )}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
