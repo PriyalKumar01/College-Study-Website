@@ -265,6 +265,9 @@ function isReservedSubjectName(name: string): boolean {
     lower === 'pyqs' ||
     lower === 'assignments' ||
     lower === 'assignments - all subjects'
+  );
+}
+
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
