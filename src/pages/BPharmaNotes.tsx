@@ -48,11 +48,11 @@ const BPharmaNotes = () => {
   const allSemSubjects = [...semSubjects, ...dynamicSubs.map(d => ({ name: d.name, fullName: d.fullName || d.name }))];
 
   // Group community notes by subject or special tags
-  const subjectsWithNotes = semSubjects.map(sub => {
-    const matched = (communityNotes || []).filter(cn => 
-      cn.subject === sub.name || 
-      cn.subject === sub.fullName || 
-      (cn.subject && cn.subject.toLowerCase() === sub.name.toLowerCase())
+  const subjectsWithNotes = allSemSubjects.map(sub => {
+    const matched = (communityNotes || []).filter(cn =>
+      matchesSubject(cn.subject, sub.name) ||
+      cn.subject === sub.name ||
+      cn.subject === sub.fullName
     );
     return {
       ...sub,
