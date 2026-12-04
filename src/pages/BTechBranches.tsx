@@ -250,6 +250,11 @@ const BTechBranches = () => {
             title: row.title,
             url: row.file_url,
           });
+        }
+      }
+    });
+
+    return base;
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
