@@ -421,6 +421,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       }
       if (cn.material_type === 'pyqs' || cn.material_type === 'assignments') {
         // Still allow matching if the admin explicitly uploaded under this exact subject name
+        return matchesSubject(cn.subject, sub.name, sub.id);
+      }
+      return matchesSubject(cn.subject, sub.name, sub.id);
+    });
+
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
