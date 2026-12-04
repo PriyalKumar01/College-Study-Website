@@ -13,3 +13,18 @@ export interface InstructionPoint {
 export interface ParsedInstructions {
   intro?: string;
   points: InstructionPoint[];
+}
+
+export function serializeInstructionsPayload(intro: string, points: InstructionPoint[]): string {
+  const cleanedPoints = points
+    .map(p => ({ heading: p.heading.trim(), text: p.text.trim() }))
+    .filter(p => p.text.length > 0 || p.heading.length > 0);
+  return JSON.stringify({
+    intro: intro.trim(),
+    points: cleanedPoints,
+  });
+}
+
+export function parseInstructionsPayload(raw: string | null | undefined): ParsedInstructions {
+  if (!raw || !raw.trim()) {
+    return { intro: '', points: [] };
