@@ -244,6 +244,11 @@ const BBANotes = () => {
       const sem = (s.semester || '').toLowerCase();
       return sem === 'bba' || sem.includes(selectedSemester.toLowerCase());
     });
+  }, [syllabi, selectedSemester]);
+
+  const semInstructions = useMemo(() => {
+    if (!selectedSemester) return instructions || [];
+    return (instructions || []).filter(i => {
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
