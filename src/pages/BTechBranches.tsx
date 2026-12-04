@@ -245,6 +245,11 @@ const BTechBranches = () => {
       }
 
       if (row.material_type !== 'subject_placeholder' && row.file_url && row.file_url !== '#') {
+        if (!existing.notes.some(n => n.url === row.file_url)) {
+          existing.notes.push({
+            title: row.title,
+            url: row.file_url,
+          });
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
