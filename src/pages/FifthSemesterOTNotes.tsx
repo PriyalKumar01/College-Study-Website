@@ -33,7 +33,7 @@ const FifthSemesterOTNotes = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'OT-5th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'OT-5th Semester');
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev => 
