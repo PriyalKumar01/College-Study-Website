@@ -33,7 +33,7 @@ const FirstSemesterNotes = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'ALL-1st Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'ALL-1st Semester');
 
   const subjectPlaylists = {
     chemistry: {
