@@ -5464,7 +5464,9 @@ const OwnerDashboard = () => {
                 <SelectItem value="assignments">Assignments</SelectItem>
                 <SelectItem value="book">Book</SelectItem>
                 <SelectItem value="practical_file">Practical File</SelectItem>
-                {!['notes', 'pyqs', 'assignments', 'book', 'practical_file'].includes(editMatType) && editMatType && (
+                <SelectItem value="syllabus">Syllabus</SelectItem>
+                <SelectItem value="instructions">Instructions</SelectItem>
+                {!['notes', 'pyqs', 'assignments', 'book', 'practical_file', 'syllabus', 'instructions'].includes(editMatType) && editMatType && (
                   <SelectItem value={editMatType}>{editMatType}</SelectItem>
                 )}
               </SelectContent>
