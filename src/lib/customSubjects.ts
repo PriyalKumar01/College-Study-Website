@@ -411,6 +411,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
         return (
           cn.material_type === 'pyqs' ||
           (cn.subject && (cn.subject.toLowerCase().includes('pyq') || cn.subject.toLowerCase().includes('previous year')))
+        );
+      }
+      if (isAssignCard) {
+        return (
+          cn.material_type === 'assignments' ||
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
