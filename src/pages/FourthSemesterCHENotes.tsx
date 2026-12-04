@@ -219,7 +219,10 @@ const FourthSemesterCHENotes = () => {
     url: 'https://drive.google.com/file/d/1MhO63XR0C3lz4ZI7RfuOLLbc4wT2rjkw/view?usp=drivesdk'
   };
 
-  const subjects: any[] = staticSubjects.map(sub => ({
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '4th Semester', branch: 'CHE' });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+
+  const subjects: any[] = allSubjectsWithDynamic.map(sub => ({
     ...sub,
     notes: [
       ...sub.notes,
