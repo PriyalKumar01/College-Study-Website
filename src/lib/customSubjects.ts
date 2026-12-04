@@ -324,6 +324,9 @@ export function extractDynamicSubjects(
 
   // 3. From localStorage custom subjects for this context (instant local reflection)
   if (context && typeof window !== 'undefined') {
+    const localSubs = getCustomSubjectsForContext(context.category, context.semester, context.branch);
+    localSubs.forEach(ls => addCandidate(ls.name, ls.fullName));
+  }
 
   return Array.from(customMap.values());
 }
