@@ -1571,7 +1571,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       ? 'bg-red-600 text-white shadow-sm' 
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
-                  onClick={() => setMaterialType('pyqs')}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('pyqs');
+                  }}
                 >
                   <Sparkles className="h-3.5 w-3.5 mr-1.5" />
                   Previous Year Questions (PYQs)
