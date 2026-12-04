@@ -649,6 +649,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       // Special fast path for point-wise Instructions (no PDF storage upload required)
       if (isInstructionsMode) {
         const finalInstrTitle = instrTitle.trim();
+        const serializedInstr = serializeInstructionsPayload(instrIntro, instrPoints);
+
+        const { error: instrInsertError } = await supabase.from('notes').insert({
+          title: finalInstrTitle,
+          subject: 'Instructions',
 
       const finalTitle = effectiveTitle.trim();
 
