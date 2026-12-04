@@ -31,7 +31,7 @@ const FourthSemesterCSENotes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-4th Semester', 'IT-4th Semester', 'CSE-AIML-4th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-4th Semester', 'IT-4th Semester', 'CSE-AIML-4th Semester']);
 
   const handleWhatsAppShare = (subjectName: string) => {
     const shareUrl = `${window.location.origin}${location.pathname}?subject=${encodeURIComponent(subjectName)}`;
