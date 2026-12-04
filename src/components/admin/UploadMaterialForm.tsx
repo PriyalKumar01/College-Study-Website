@@ -1629,6 +1629,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               onPointsChange={setInstrPoints}
               titlePlaceholder={`e.g., ${branch ? branch + ' ' : ''}${semester} — Study Tips & Subject Guide`}
             />
+          ) : (
+            <>
           {/* Title input / builder */}
           {isPyqMode ? (
             <div className="space-y-2.5">
