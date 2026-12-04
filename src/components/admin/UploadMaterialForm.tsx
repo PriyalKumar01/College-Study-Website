@@ -1500,7 +1500,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           </div>
 
           {/* Material Type Selection */}
-          {!derivedMaterialType && (
+          {(!derivedMaterialType || derivedMaterialType === 'syllabus' || derivedMaterialType === 'instructions') && (
             <div className="space-y-1.5">
               <Label className="text-xs sm:text-sm font-semibold text-foreground">Select Resource / Material Type</Label>
               <div className="flex flex-wrap gap-2">
