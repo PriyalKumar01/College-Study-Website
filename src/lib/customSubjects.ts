@@ -426,6 +426,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       return matchesSubject(cn.subject, sub.name, sub.id);
     });
 
+    const existingUrls = new Set((sub.notes || []).map((n: any) => n.url).filter(Boolean));
+    const communityMapped = matched
+      .filter(cn => !existingUrls.has(cn.file_url))
+      .map(mapFn);
+
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
