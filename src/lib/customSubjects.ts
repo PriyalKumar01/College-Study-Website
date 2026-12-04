@@ -295,6 +295,8 @@ export function extractDynamicSubjects(
     if (!customMap.has(key)) {
       customMap.set(key, {
         id: key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `custom-${customMap.size + 1}`,
+        name: resolvedName,
+        fullName: description && !description.startsWith('[') ? description : resolvedName,
         icon: '📚',
         color: 'bg-indigo-600',
         notes: [],
