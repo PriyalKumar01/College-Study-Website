@@ -28,3 +28,18 @@ export function serializeInstructionsPayload(intro: string, points: InstructionP
 export function parseInstructionsPayload(raw: string | null | undefined): ParsedInstructions {
   if (!raw || !raw.trim()) {
     return { intro: '', points: [] };
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.points)) {
+      return {
+        intro: typeof parsed.intro === 'string' ? parsed.intro : '',
+        points: parsed.points
+          .map((p: any) => ({
+            heading: typeof p?.heading === 'string' ? p.heading : '',
+            text: typeof p?.text === 'string' ? p.text : String(p || ''),
+          }))
+          .filter((p: InstructionPoint) => p.text.trim().length > 0 || p.heading.trim().length > 0),
+      };
+    }
+  } catch {
