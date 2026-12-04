@@ -195,6 +195,11 @@ const SeventhSemesterCSENotes = () => {
           cnSubNorm.includes('oma401') || cnSubNorm.includes('ohs401') || cnSubNorm.includes('ohs403')
         );
       }
+      if (sub.id === 'seminar') return cnSubNorm.includes('seminar');
+      if (sub.id === 'industrial_training') return cnSubNorm.includes('industrialtraining') || cnSubNorm.includes('training');
+      if (sub.id === 'minor_project') return cnSubNorm.includes('minorproject');
+      if (sub.id === 'ml_pe4') return cnSubNorm.includes('machinelearning') || cnSubNorm.includes('peiv') || cnSubNorm.includes('pe4');
+      if (sub.id === 'spm_pe3') return cnSubNorm.includes('softwareprojectmanagement') || cnSubNorm.includes('spm') || cnSubNorm.includes('peiii') || cnSubNorm.includes('pe3');
   });
 
   useSubjectAutoScroll(subjects, matched => {
