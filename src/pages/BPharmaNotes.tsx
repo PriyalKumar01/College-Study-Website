@@ -28,7 +28,7 @@ const BPharmaNotes = () => {
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
 
   // Fetch real-time community & admin uploaded materials for B.Pharma
-  const { data: communityNotes } = useCommunityNotes('bpharma', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('bpharma', [
     activeSem,
     `BPHARMA-${activeSem}`,
     'bpharma'
