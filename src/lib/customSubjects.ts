@@ -304,7 +304,11 @@ export function extractDynamicSubjects(
         isCustom: true,
       });
     }
-  });
+  };
+
+  // 1. From Supabase subject_placeholder rows
+  if (customPlaceholders && customPlaceholders.length > 0) {
+    customPlaceholders.forEach(ph => {
 
   return Array.from(customMap.values());
 }
