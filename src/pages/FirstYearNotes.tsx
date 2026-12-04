@@ -1896,6 +1896,11 @@ const FirstYearNotes = () => {
                                 {idx + 1}
                               </span>
                               <p className="text-xs sm:text-sm">
+                                {pt.heading && <strong className="text-foreground mr-1">{pt.heading}:</strong>}
+                                <span className="text-muted-foreground">{pt.text}</span>
+                              </p>
+                            </div>
+                          ))}
             
             {/* Opening Intro Callout */}
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm leading-relaxed space-y-2">
