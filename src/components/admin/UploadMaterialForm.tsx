@@ -287,6 +287,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           }
         });
 
+        if (!cancelled) {
+          setRemoteCustomSubjects(Array.from(seen.values()));
+        }
+      } catch (err) {
+
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState('');
