@@ -210,6 +210,10 @@ const SeventhSemesterCSENotes = () => {
       title: cn.title,
       url: cn.file_url,
       isCommunity: true,
+      fileName: cn.file_name,
+      uploadedBy: cn.uploaded_by,
+      userName: cn.user_name,
+    }),
   });
 
   useSubjectAutoScroll(subjects, matched => {
