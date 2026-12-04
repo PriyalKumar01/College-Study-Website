@@ -742,8 +742,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         console.warn('Could not check contribution count:', cErr);
       }
 
-      const targetSubject = isOeSelected && oeSubject ? oeSubject : (subject || category);
-      const oeDescription = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+      const targetSubject = isSyllabusMode
+        ? 'Syllabus'
+        : isOeSelected && oeSubject
+          ? oeSubject
+          : (subject || category);
+      const oeDescription = isOeSelected && !isSyllabusMode ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
       const finalDescription = description.trim()
         ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
         : oeDescription;
