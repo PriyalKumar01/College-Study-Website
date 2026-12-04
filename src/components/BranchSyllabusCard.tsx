@@ -178,3 +178,18 @@ export const BranchSyllabusCard = ({
           <div className="flex items-center gap-2 flex-wrap">
             {primaryUrl ? (
               <>
+                <button
+                  onClick={() => viewInBrowser(primaryUrl, primaryTitle)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+                >
+                  <Eye className="h-3.5 w-3.5" /> View
+                </button>
+                <button
+                  onClick={() => smartDownload(primaryUrl, `${primaryTitle}.pdf`)}
+                  className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase py-2.5 px-5 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download Syllabus
+                </button>
+                {isOwner && latestUploaded?.id && (
+                  <button
+                    onClick={() => handleDeleteSyllabus(latestUploaded.id)}
