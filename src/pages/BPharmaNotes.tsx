@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { smartDownload } from '@/lib/downloadUtils';
 import { Badge } from '@/components/ui/badge';
