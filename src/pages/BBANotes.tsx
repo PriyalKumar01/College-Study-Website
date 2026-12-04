@@ -259,6 +259,10 @@ const BBANotes = () => {
     if (!selectedSemester) return [];
     return extractDynamicSubjects(relevantNotes, staticSubjects, relevantPlaceholders, {
       category: 'bba',
+      semester: selectedSemester,
+    });
+  }, [relevantNotes, staticSubjects, relevantPlaceholders, selectedSemester, refreshKey]);
+
   // Combined subjects with legacy + community notes
   const allSubjects = useMemo(() => {
     if (!selectedSemester) return [];
