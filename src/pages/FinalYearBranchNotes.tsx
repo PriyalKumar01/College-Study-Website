@@ -107,6 +107,16 @@ const FinalYearBranchNotes = () => {
     });
   }, [communityNotes, branchParam, semParam]);
 
+  const relevantPlaceholders = useMemo(() => {
+    if (!remoteCustomSubjects) return [];
+    return remoteCustomSubjects.filter(n => {
+      const sem = (n.semester || '').toLowerCase();
+      const targetSem = `${semParam}th semester`.toLowerCase();
+      const targetBranch = branchParam.toLowerCase();
+      return sem.includes(targetSem) && (sem.includes(targetBranch) || sem.startsWith('all-'));
+    });
+  }, [remoteCustomSubjects, branchParam, semParam]);
+
   // Load static subjects from courseStructure
   const staticSubjects = useMemo(() => {
     const list = getSubjectsOnly('btech', semesterStr, branchParam);
