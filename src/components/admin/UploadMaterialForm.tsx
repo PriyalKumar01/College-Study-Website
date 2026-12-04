@@ -343,6 +343,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     // Insert remote custom subjects before special sections (PYQs / Assignments)
     const specialIdx = merged.findIndex(s => s.type === 'pyqs' || s.type === 'assignments');
     const insertAt = specialIdx >= 0 ? specialIdx : merged.length;
+    const toAdd: SubjectInfo[] = [];
+
+    remoteCustomSubjects.forEach(rs => {
+      const resolved = renamedMap[rs.name] || rs.name;
+      if (isSubjectDeleted(resolved, category, semester, isFirstYear ? 'ALL' : branch)) return;
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
