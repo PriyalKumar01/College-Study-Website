@@ -131,7 +131,16 @@ const FourthSemesterBENotes = () => {
     notes: [
       ...sub.notes,
       ...(communityNotes || [])
-        .filter((cn: any) => cn.subject === sub.name || cn.subject === sub.id)
+        .filter((cn: any) => {
+          if ((sub as any).isSpecial) return false;
+          if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
+            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
+          }
+          if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
+            return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
+          }
+          return cn.subject === sub.name || cn.subject === sub.id || matchesSubject(cn.subject, sub.name, sub.id);
+        })
         .map((cn: any) => ({
           id: cn.id,
           title: cn.title,
