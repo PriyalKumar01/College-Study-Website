@@ -29,6 +29,11 @@ export function getDbSemester(
     }
     return sem.startsWith(`${branch}-`) ? sem : `${branch}-${sem}`;
   }
+  if (category === 'bsms') {
+    if (
+      sem.includes('1st') ||
+      sem.includes('2nd') ||
+      sem.toLowerCase().includes('first')
 export function getDeletedSubjects(): string[] {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_SUBJECTS_STORAGE_KEY) : null;
