@@ -1609,6 +1609,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     setMaterialType('instructions');
                     if (!instrTitle.trim()) {
                       setInstrTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} — Preparation Instructions`.trim());
+                    }
+                  }}
+                >
+                  <ListChecks className="h-3.5 w-3.5 mr-1.5" />
+                  Instructions
               </div>
             </div>
           )}
