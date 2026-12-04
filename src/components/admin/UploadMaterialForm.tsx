@@ -1505,7 +1505,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               <Label className="text-xs sm:text-sm font-semibold text-foreground">Select Resource / Material Type</Label>
               <div className="flex flex-wrap gap-2">
                 <Badge
-                  variant={materialType === 'notes' ? 'default' : 'outline'}
+                  variant={finalMaterialType === 'notes' ? 'default' : 'outline'}
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     materialType === 'notes' 
                       ? 'bg-blue-600 text-white shadow-sm' 
