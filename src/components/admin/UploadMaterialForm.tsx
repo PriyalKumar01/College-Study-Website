@@ -328,11 +328,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   }, [category]);
 
   const availableSemesters = category ? getSemesters(category, year) : [];
-  const availableSubjects = isFirstYear
-    ? BTECH_FIRST_YEAR_SUBJECTS
-    : (category && semester
-        ? getSubjects(category, semester, branch)
-        : []);
+  const availableSubjects = useMemo(() => {
+    const base = isFirstYear
+      ? getSubjects(category || 'btech', semester || 'ALL-First Year (All Subjects)', 'ALL')
+      : (category && semester
+          ? getSubjects(category, semester, branch)
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
