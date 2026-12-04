@@ -256,8 +256,11 @@ const SixthSemesterCSENotes = () => {
     }
   ];
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-6th Semester', 'IT-6th Semester', 'CSE-AIML-6th Semester']);
-  const subjects = staticSubjects.map((sub) => ({
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-6th Semester', 'IT-6th Semester', 'CSE-AIML-6th Semester']);
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'CSE' });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+
+  const subjects = allSubjectsWithDynamic.map((sub) => ({
     ...sub,
     notes: [
       ...sub.notes,
