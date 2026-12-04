@@ -148,3 +148,18 @@ export const BranchSyllabusCard = ({
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     }
   };
+
+  return (
+    <>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05, duration: 0.3 }}
+        className="border border-border rounded-2xl p-4 sm:p-5 bg-card flex flex-col gap-3 shadow-xs"
+      >
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-foreground/10 flex items-center justify-center shrink-0">
+              <FileText className="h-5 w-5 text-foreground" />
+            </div>
+            <div className="min-w-0">
