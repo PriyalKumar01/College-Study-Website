@@ -320,8 +320,6 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   } | null>(null);
 
   // Derived data
-  const selectedCategory = CATEGORIES.find(c => c.id === category);
-
   const categoryYears = useMemo(() => {
     if (category === 'bsms') return BSMS_YEARS;
     if (category === 'bpharma') return BPHARMA_YEARS;
