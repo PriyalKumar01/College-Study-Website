@@ -664,15 +664,13 @@ const BBANotes = () => {
 
               {/* Action buttons */}
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href="https://hbtu.ac.in/wp-content/uploads/2024/11/BBA-Syllbus-HBTU-Kanpur.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer"
-                >
-                  <ExternalLink className="h-3.5 w-3.5 text-blue-400" />
-                  <span>HBTU Syllabus (PDF)</span>
-                </a>
+                <BranchInstructionsButton
+                  branchLabel={`BBA ${selectedSemester}`}
+                  dbSemester={selectedSemester}
+                  category="bba"
+                  uploadedInstructions={semInstructions}
+                  onRefresh={refreshNotes}
+                />
 
                 {isOwner && (
                   <button
