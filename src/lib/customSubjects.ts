@@ -346,6 +346,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     isSpecialSubject?: (sub: T) => boolean;
     customMatcher?: (cn: any, sub: T) => boolean;
     mapNote?: (cn: any) => any;
+  }
+): T[] {
+  const context = options?.category
+    ? { category: options.category, semester: options.semester, branch: options.branch }
+    : undefined;
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
