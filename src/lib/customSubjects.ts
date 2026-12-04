@@ -301,7 +301,7 @@ export function extractDynamicSubjects(
         color: 'bg-indigo-600',
         playlists: { detailed: [], oneshot: [] },
         notes: [],
-        isCustom: true
+        isCustom: true,
       });
     }
   });
