@@ -25,7 +25,7 @@ const SixthSemesterBTNotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'BT-6th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'BT-6th Semester');
 
   const staticSubjects = [
     {
