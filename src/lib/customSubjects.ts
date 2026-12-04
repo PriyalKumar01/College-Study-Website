@@ -361,6 +361,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 
   const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
 
+  // Filter out deleted static subjects and apply renames
+  const activeStatic = staticSubjects
+    .filter(sub => !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch))
+    .map(sub => {
+      const renamed = renamedMap[sub.name];
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
