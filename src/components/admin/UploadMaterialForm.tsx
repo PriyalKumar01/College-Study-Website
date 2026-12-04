@@ -1790,6 +1790,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               />
             </div>
           )}
+            </>
+          )}
 
           {/* Submit Button */}
           <Button
