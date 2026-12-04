@@ -455,6 +455,8 @@ const FourthSemesterFTNotes = () => {
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
               />
+            </div>
+          </div>
         </div>
       </div>
 
