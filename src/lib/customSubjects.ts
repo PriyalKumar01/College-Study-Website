@@ -44,6 +44,10 @@ export function getDbSemester(
   }
   if (category === 'mba') {
     return sem ? (sem.startsWith('MBA-') ? sem : `MBA-${sem}`) : 'mba';
+  }
+  return sem || category;
+}
+
 export function getDeletedSubjects(): string[] {
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_SUBJECTS_STORAGE_KEY) : null;
