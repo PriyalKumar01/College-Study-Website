@@ -208,3 +208,18 @@ export const BranchInstructionsButton = ({
                 </Button>
                 <Button
                   type="submit"
+                  size="sm"
+                  disabled={submitting}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                >
+                  {submitting ? (
+                    <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Saving...</>
+                  ) : (
+                    isOwner ? 'Publish Instructions' : 'Submit Instructions'
+                  )}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {/* Uploaded Dynamic Instructions */}
