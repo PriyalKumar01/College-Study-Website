@@ -298,3 +298,18 @@ export const BranchSyllabusCard = ({
               />
             </div>
             <div className="space-y-1.5">
+              <Label className="text-xs font-bold">Syllabus PDF (Max 20MB) *</Label>
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-border hover:border-primary/60 rounded-xl p-5 text-center cursor-pointer transition-colors bg-background"
+              >
+                {file ? (
+                  <div className="flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="h-5 w-5" />
+                    <span className="text-xs font-bold truncate max-w-[220px]">{file.name}</span>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Upload className="h-6 w-6 mx-auto text-primary" />
+                    <p className="text-xs text-muted-foreground">Click to select Syllabus PDF</p>
+                  </div>
