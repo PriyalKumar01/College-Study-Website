@@ -373,13 +373,6 @@ const FinalYearBranchNotes = () => {
             </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
-            {branchMeta.fullName}
-          </h1>
-          <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-            {branchMeta.description}
-          </p>
-
           <div className="flex flex-wrap items-center gap-2 mt-5">
             <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
               {branchMeta.dept}
