@@ -206,6 +206,11 @@ const BTechBranches = () => {
       notes: [...item.notes],
     }));
 
+    const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+    const reserved = new Set(['syllabus', 'instructions', 'branch instructions', 'previous year questions', 'previous year questions (pyqs)', 'all mid & ese pyqs', 'pyqs', 'assignments', 'assignments - all subjects']);
+
+    const extractBranchCode = (semTag?: string): string => {
+
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
   const [selectedSubjectKeys, setSelectedSubjectKeys] = useState<string[]>(() => {
