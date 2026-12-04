@@ -319,6 +319,11 @@ export function extractDynamicSubjects(
       if (!cn?.subject) return;
       if (RESERVED_SUBJECT_TYPES.has(cn.material_type)) return;
       addCandidate(cn.subject, cn.description);
+    });
+  }
+
+  // 3. From localStorage custom subjects for this context (instant local reflection)
+  if (context && typeof window !== 'undefined') {
 
   return Array.from(customMap.values());
 }
