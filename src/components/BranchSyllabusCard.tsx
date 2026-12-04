@@ -313,3 +313,18 @@ export const BranchSyllabusCard = ({
                     <Upload className="h-6 w-6 mx-auto text-primary" />
                     <p className="text-xs text-muted-foreground">Click to select Syllabus PDF</p>
                   </div>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf"
+                  onChange={e => setFile(e.target.files?.[0] || null)}
+                  className="hidden"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowUploadModal(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" disabled={uploading} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
