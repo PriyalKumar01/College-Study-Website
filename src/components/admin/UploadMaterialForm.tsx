@@ -679,6 +679,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         toast({
           title: isOwner ? '📋 Instructions Published!' : '📤 Instructions Submitted!',
           description: isOwner
+            ? 'Point-wise instructions are now live under the Instructions button on the branch page.'
+            : 'Your instructions have been submitted for owner approval.',
+        });
+
+        setInstrTitle('');
 
       const finalTitle = effectiveTitle.trim();
 
