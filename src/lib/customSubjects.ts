@@ -351,6 +351,11 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
   const context = options?.category
     ? { category: options.category, semester: options.semester, branch: options.branch }
     : undefined;
+
+  const dynamicSubs = extractDynamicSubjects(
+    communityNotes,
+    staticSubjects,
+    customPlaceholders,
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
