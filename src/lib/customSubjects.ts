@@ -331,6 +331,11 @@ export function extractDynamicSubjects(
   return Array.from(customMap.values());
 }
 
+/**
+ * Merges static subjects with dynamic/custom subjects and attaches matching community notes.
+ * Preserves all static subject properties, static notes, playlists, and ordering.
+ */
+export function mergeSubjectsWithDynamic<T extends { id: string; name: string; notes: any[] }>(
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
