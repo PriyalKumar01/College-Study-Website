@@ -436,6 +436,8 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       notes: [...(sub.notes || []), ...communityMapped],
     };
   });
+}
+
 export async function deleteCustomSubject(
   subjectName: string,
   semester?: string
