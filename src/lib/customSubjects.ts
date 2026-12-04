@@ -314,6 +314,11 @@ export function extractDynamicSubjects(
   }
 
   // 2. From approved community notes in this semester/branch
+  if (communityNotes && communityNotes.length > 0) {
+    communityNotes.forEach(cn => {
+      if (!cn?.subject) return;
+      if (RESERVED_SUBJECT_TYPES.has(cn.material_type)) return;
+      addCandidate(cn.subject, cn.description);
 
   return Array.from(customMap.values());
 }
