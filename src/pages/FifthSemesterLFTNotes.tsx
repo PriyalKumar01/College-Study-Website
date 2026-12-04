@@ -319,6 +319,15 @@ const FifthSemesterLFTNotes = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+        <BranchSyllabusCard
+          title={"LFT 5th Semester Syllabus"}
+          subtitle="Official syllabus structure for LFT 5th Semester (HBTU Kanpur)"
+          uploadedSyllabi={syllabi}
+          dbSemester="LFT-5th Semester"
+          category="btech"
+          year="3rd"
+          onRefresh={refreshNotes}
+        />
         {/* Subjects Grid */}
         <div>
           <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground mb-5">Study Resources</p>
