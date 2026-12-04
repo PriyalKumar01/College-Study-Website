@@ -405,6 +405,11 @@ const SixthSemesterCSENotes = () => {
               <BranchInstructionsButton
                 branchLabel="CSE / IT 6th Semester"
                 dbSemester="CSE-6th Semester"
+                category="btech"
+                year="3rd"
+                uploadedInstructions={instructions}
+                onRefresh={refreshNotes}
+              />
         </div>
       </div>
 
