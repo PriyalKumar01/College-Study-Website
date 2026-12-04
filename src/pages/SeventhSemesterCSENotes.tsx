@@ -348,28 +348,11 @@ const SeventhSemesterCSENotes = () => {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to 7th Semester Branches
           </button>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-              OFFICIAL HBTU CURRICULUM
-            </span>
-            <span className="text-xs opacity-75">B.Tech VII Semester</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
-            Computer Science & Engineering
-          </h1>
-          <p className="text-sm opacity-70 max-w-2xl leading-relaxed">
-            Seminar, Industrial Training, Minor Project, Machine Learning (PE-IV), Software Project Management (PE-III), Software Testing (PE-II), and Open Elective-II.
-          </p>
-          <div className="flex flex-wrap gap-2 mt-4">
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
-              CSE & IT Department
-            </span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
-              {staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects & Electives
-            </span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
-              7th Semester
-            </span>
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+                  OFFICIAL HBTU CURRICULUM
           </div>
         </div>
       </div>
