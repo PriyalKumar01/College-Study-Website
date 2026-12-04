@@ -1367,6 +1367,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                         setMaterialType('syllabus');
                         setTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim());
                         setActiveStep(7);
+                        scrollToRef(detailsRef);
+                      }}
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl border border-teal-500/30 bg-teal-500/5 hover:bg-teal-500/15 text-left transition-all cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
               {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
               {isOeSelected && (
                 <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
