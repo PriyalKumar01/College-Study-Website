@@ -163,3 +163,18 @@ export const BranchSyllabusCard = ({
               <FileText className="h-5 w-5 text-foreground" />
             </div>
             <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="font-bold text-foreground text-sm truncate">{primaryTitle}</p>
+                {latestUploaded && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    Updated
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{subtitle}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {primaryUrl ? (
+              <>
