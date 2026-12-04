@@ -99,6 +99,11 @@ const BPharmaNotes = () => {
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-3">
                 B.Pharma Notes & Study Resources
               </h1>
+              <p className="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                Curated pharmaceutical sciences resources, lecture notes, lab manuals, and previous year examination question papers.
+              </p>
+            </div>
+            <div className="shrink-0">
 
           {/* Semester Selector Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-6 scrollbar-none">
