@@ -283,3 +283,18 @@ export const BranchSyllabusCard = ({
               Upload Syllabus PDF
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
+              This syllabus PDF will appear at the top of <strong>{dbSemester}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUploadSyllabus} className="space-y-4 mt-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold">Syllabus Title *</Label>
+              <Input
+                value={uploadTitle}
+                onChange={e => setUploadTitle(e.target.value)}
+                placeholder={title}
+                required
+                className="text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
