@@ -230,6 +230,11 @@ const BTechBranches = () => {
       if (!existing) {
         const key = resolvedName.toLowerCase().replace(/[^a-z0-9]/g, '');
         existing = {
+          id: resolvedName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          key,
+          name: resolvedName,
+          icon: '📚',
+          color: 'bg-indigo-600',
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
