@@ -276,6 +276,14 @@ export function extractDynamicSubjects(
   context?: { category: string; semester?: string; branch?: string }
 ): any[] {
   const customMap = new Map<string, any>();
+  const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+
+  const addCandidate = (rawSubject: string, description?: string) => {
+    const original = (rawSubject || '').trim();
+    if (!original) return;
+    const resolvedName = renamedMap[original] || original;
+    if (isReservedSubjectName(resolvedName)) return;
+    if (isSubjectDeleted(resolvedName, context?.category, context?.semester, context?.branch)) return;
 
   communityNotes.forEach(cn => {
     if (!cn.subject) return;
