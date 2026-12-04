@@ -1579,6 +1579,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   <Sparkles className="h-3.5 w-3.5 mr-1.5" />
                   Previous Year Questions (PYQs)
                 </Badge>
+                <Badge
+                  variant={finalMaterialType === 'syllabus' ? 'default' : 'outline'}
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
+                    finalMaterialType === 'syllabus' 
+                      ? 'bg-teal-600 text-white shadow-sm' 
               </div>
             </div>
           )}
