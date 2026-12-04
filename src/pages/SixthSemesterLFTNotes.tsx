@@ -53,7 +53,16 @@ const SixthSemesterLFTNotes = () => {
     notes: [
       ...sub.notes,
       ...(communityNotes || [])
-        .filter((cn) => cn.subject === sub.name || cn.subject === sub.id)
+        .filter((cn) => {
+          if ((sub as any).isSpecial) return false;
+          if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
+            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
+          }
+          if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
+            return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
+          }
+          return cn.subject === sub.name || cn.subject === sub.id || matchesSubject(cn.subject, sub.name, sub.id);
+        })
         .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name })),
     ],
   }));
