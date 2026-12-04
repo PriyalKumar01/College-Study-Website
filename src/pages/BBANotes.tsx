@@ -218,11 +218,6 @@ const BBANotes = () => {
     });
   }, [selectedSemester, refreshKey]);
 
-  // Extract dynamic subjects added by Owner
-  const dynamicSubjects = useMemo(() => {
-    return extractDynamicSubjects(communityNotes, staticSubjects);
-  }, [communityNotes, staticSubjects, refreshKey]);
-
   // Filter notes relevant to the active semester
   const relevantNotes = useMemo(() => {
     if (!communityNotes || !selectedSemester) return [];
