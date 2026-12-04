@@ -88,3 +88,18 @@ export const BranchInstructionsButton = ({
         approved: isOwner ? true : false,
         approved_at: isOwner ? new Date().toISOString() : null,
         approved_by: isOwner ? user.id : null,
+      });
+
+      if (error) throw error;
+
+      clearCachePrefix('notes');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notes_updated'));
+      }
+
+      toast({
+        title: isOwner ? 'Instructions Published! 📋' : 'Instructions Submitted for Approval!',
+        description: isOwner
+          ? `Instructions are now live in ${branchLabel}.`
+          : 'Your point-wise instructions have been submitted for owner approval.',
+      });
