@@ -27,7 +27,7 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 const ThirdSemesterPLNotes = () => {
   const navigate = useNavigate();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-3rd Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-3rd Semester');
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
