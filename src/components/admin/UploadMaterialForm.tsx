@@ -281,6 +281,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           if (reserved.has(rawSub.toLowerCase())) return;
           if (!seen.has(rawSub.toLowerCase())) {
             seen.set(rawSub.toLowerCase(), {
+              name: rawSub,
+              fullName: row.description && !String(row.description).startsWith('[') ? row.description : rawSub,
+            });
+          }
+        });
 
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
