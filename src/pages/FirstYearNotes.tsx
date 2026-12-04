@@ -844,7 +844,7 @@ const FirstYearNotes = () => {
           }
 
           // Direct or substring matches
-          if (s === target || s === code || s === fullName || s.includes(subId) || target.includes(s)) {
+          if (s === target || s === code || s === fullName || s.includes(subId) || target.includes(s) || matchesSubject(cn.subject, sub.name, sub.id)) {
             return true;
           }
 
