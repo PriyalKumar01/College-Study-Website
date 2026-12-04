@@ -237,6 +237,7 @@ export async function saveCustomSubject(
           user_email: currentUser.email || 'admin@studyhub.com',
           user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
         });
+      }
     }
 
     // 3. Invalidate cache and broadcast update
