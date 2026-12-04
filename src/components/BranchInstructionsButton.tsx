@@ -148,3 +148,18 @@ export const BranchInstructionsButton = ({
         {totalCount > 0 && (
           <span className="bg-white/20 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">
             {totalCount}
+          </span>
+        )}
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-3xl w-[95vw] max-h-[85vh] overflow-y-auto p-5 sm:p-8 bg-card text-foreground border border-border rounded-2xl shadow-2xl space-y-5">
+          <DialogHeader className="border-b border-border pb-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap pr-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 shadow-sm">
+                  <Sparkles className="h-5 w-5 text-amber-500" />
+                </div>
+                <div>
+                  <DialogTitle className="text-lg sm:text-2xl font-extrabold tracking-tight text-foreground">
+                    Important Instructions &amp; Guidance
