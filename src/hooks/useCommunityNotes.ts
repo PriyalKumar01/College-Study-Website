@@ -12,7 +12,8 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     if (
       note.material_type === 'subject_placeholder' ||
       note.material_type === 'syllabus' ||
-      note.material_type === 'instructions'
+      note.material_type === 'instructions' ||
+      note.material_type === 'playlist'
     ) {
       return false;
     }
@@ -21,6 +22,24 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     }
     return true;
   });
+
+  const playlists = safeRows.filter(
+    (note) =>
+      note &&
+      note.material_type === 'playlist' &&
+      note.file_url &&
+      note.file_url !== '#' &&
+      String(note.file_url).trim() !== ''
+  );
+
+  // Expose playlists on data array non-enumerably so mergeSubjectsWithDynamic can consume it automatically
+  try {
+    Object.defineProperty(data, '__playlists', {
+      value: playlists,
+      enumerable: false,
+      configurable: true,
+    });
+  } catch {}
 
   const customSubjects = safeRows.filter(
     (note) => note && note.material_type === 'subject_placeholder' && note.subject
