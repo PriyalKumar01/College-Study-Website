@@ -180,6 +180,27 @@ const BBANotes = () => {
   const [isSubmittingRename, setIsSubmittingRename] = useState(false);
 
   const [deletingSubject, setDeletingSubject] = useState<string | null>(null);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
+  const [expandedPlaylists, setExpandedPlaylists] = useState<string[]>([]);
+
+  const togglePlaylistExpansion = (subjectId: string) => {
+    setExpandedPlaylists(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectId: string) => {
+    const sub = allSubjects.find(s => (s.id || s.name) === subjectId || s.name === subjectId);
+    return sub?.playlists || { detailed: [], oneshot: [] };
+  };
 
   // Fetch approved community notes for BBA across all semesters
   const BBA_SEM_TAGS = useMemo(() => [
@@ -192,6 +213,7 @@ const BBANotes = () => {
     customSubjects: remoteCustomSubjects,
     syllabi,
     instructions,
+    playlists: communityPlaylists,
     loading: notesLoading,
     refetch: refreshNotes,
   } = useCommunityNotes('bba', BBA_SEM_TAGS);
@@ -275,37 +297,43 @@ const BBANotes = () => {
 
     const list = Array.from(map.values());
 
-    return list.map(sub => {
-      let legacy: any[] = [];
-      Object.keys(LEGACY_BBA_NOTES).forEach(key => {
-        if (
-          key.toLowerCase() === sub.name.toLowerCase() ||
-          sub.name.toLowerCase().includes(key.toLowerCase()) ||
-          key.toLowerCase().includes(sub.name.toLowerCase())
-        ) {
-          legacy = [...legacy, ...LEGACY_BBA_NOTES[key]];
-        }
-      });
-
-      const community = relevantNotes.filter(n => matchesSubject(n.subject, sub.name, sub.id));
-
-      const mergedNotes = [
-        ...legacy.map((l, i) => ({
-          id: `legacy-${sub.id}-${i}`,
-          title: l.title,
-          file_url: l.url,
-          isLegacy: true,
-          created_at: '2024-01-01',
-        })),
-        ...community,
-      ];
-
-      return {
-        ...sub,
-        notes: mergedNotes,
-      };
+    const relevantPlaylists = (communityPlaylists || []).filter(p => {
+      const sem = (p.semester || '').toLowerCase();
+      const targetSem = selectedSemester.toLowerCase();
+      return !sem || sem === 'bba' || sem.includes(targetSem) || sem.includes(selectedSemester.replace(' Semester', '').toLowerCase());
     });
-  }, [selectedSemester, staticSubjects, dynamicSubjects, relevantNotes]);
+    return attachDynamicPlaylists(
+      list.map(sub => {
+        let legacy: any[] = [];
+        Object.keys(LEGACY_BBA_NOTES).forEach(key => {
+          if (
+            key.toLowerCase() === sub.name.toLowerCase() ||
+            sub.name.toLowerCase().includes(key.toLowerCase()) ||
+            key.toLowerCase().includes(sub.name.toLowerCase())
+          ) {
+            legacy = [...legacy, ...LEGACY_BBA_NOTES[key]];
+          }
+        });
+        const community = relevantNotes.filter(n => matchesSubject(n.subject, sub.name, sub.id));
+        const mergedNotes = [
+          ...legacy.map((l, i) => ({
+            id: `legacy-${sub.id}-${i}`,
+            title: l.title,
+            file_url: l.url,
+            isLegacy: true,
+            created_at: '2024-01-01',
+          })),
+          ...community,
+        ];
+        return {
+          ...sub,
+          notes: mergedNotes,
+          playlists: sub.playlists || { detailed: [], oneshot: [] },
+        };
+      }),
+      relevantPlaylists
+    );
+  }, [selectedSemester, staticSubjects, dynamicSubjects, relevantNotes, communityPlaylists]);
 
   // Filtered subjects by search query
   const filteredSubjects = useMemo(() => {
@@ -328,44 +356,6 @@ const BBANotes = () => {
       (s.code && s.code.toLowerCase().trim() === q)
     ) || null;
   }, [allSubjects, selectedSubject]);
-
-  // Handle Owner Add Subject
-  const handleAddSubject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isOwner || !selectedSemester) return;
-    const trimmed = newSubName.trim();
-    if (!trimmed) {
-      toast({ title: 'Name required', description: 'Please enter a subject name.', variant: 'destructive' });
-      return;
-    }
-
-    setIsSubmittingNew(true);
-    try {
-      await saveCustomSubject(
-        'bba',
-        selectedSemester,
-        undefined,
-        {
-          name: trimmed,
-          fullName: newSubFullName.trim() || trimmed,
-        },
-        user
-      );
-      toast({
-        title: 'Subject Created! 🎓',
-        description: `"${trimmed}" is now active in BBA ${selectedSemester}.`,
-      });
-      setNewSubName('');
-      setNewSubFullName('');
-      setShowAddModal(false);
-      setRefreshKey(k => k + 1);
-      refreshNotes();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' });
-    } finally {
-      setIsSubmittingNew(false);
-    }
-  };
 
   // Handle Owner Rename Subject
   const handleRenameSubject = async () => {
@@ -614,6 +604,14 @@ const BBANotes = () => {
         </div>
 
         <Footer />
+        <PlaylistModal
+          isOpen={showPlaylistModal}
+          onClose={() => setShowPlaylistModal(false)}
+          title={allSubjects.find(s => (s.id || s.name) === selectedSubjectForPlaylist)?.name || ''}
+          playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || [] : []}
+          type={selectedPlaylistType}
+          onRefresh={refreshNotes}
+        />
       </div>
     );
   }
