@@ -229,13 +229,10 @@ const SeventhSemesterOpenElectives = () => {
     );
   };
 
-  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const subject = subjects.find(s => s.id === subjectId);
-    if (subject?.playlists?.[type]?.length) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot' | 'workshop') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
@@ -272,30 +269,33 @@ const SeventhSemesterOpenElectives = () => {
       subject: cn.subject,
     }));
 
-  const subjects = OE_II_COURSES.map(course => {
-    const matchedNotes = (communityNotes || [])
-      .filter(cn => {
-        const cnSub = (cn.subject || '').toLowerCase();
-        const cnDesc = (cn.description || '').toLowerCase();
-        const codeMatch = cnSub.includes(course.code.toLowerCase()) || cnDesc.includes(course.code.toLowerCase());
-        const nameMatch = matchesSubject(cn.subject || '', course.name);
-        return codeMatch || nameMatch;
-      })
-      .map(cn => ({
-        id: cn.id,
-        title: cn.title,
-        url: cn.file_url,
-        isCommunity: true,
-        fileName: cn.file_name,
-        uploadedBy: cn.uploaded_by,
-        userName: cn.user_name
-      }));
+  const subjects = attachDynamicPlaylists(
+    OE_II_COURSES.map(course => {
+      const matchedNotes = (communityNotes || [])
+        .filter(cn => {
+          const cnSub = (cn.subject || '').toLowerCase();
+          const cnDesc = (cn.description || '').toLowerCase();
+          const codeMatch = cnSub.includes(course.code.toLowerCase()) || cnDesc.includes(course.code.toLowerCase());
+          const nameMatch = matchesSubject(cn.subject || '', course.name);
+          return codeMatch || nameMatch;
+        })
+        .map(cn => ({
+          id: cn.id,
+          title: cn.title,
+          url: cn.file_url,
+          isCommunity: true,
+          fileName: cn.file_name,
+          uploadedBy: cn.uploaded_by,
+          userName: cn.user_name
+        }));
 
-    return {
-      ...course,
-      notes: [...course.notes, ...matchedNotes],
-    };
-  });
+      return {
+        ...course,
+        notes: [...course.notes, ...matchedNotes],
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, matched => {
     if (matched.id) {
@@ -347,10 +347,9 @@ const SeventhSemesterOpenElectives = () => {
             <div className="flex items-center gap-3 mb-2 flex-wrap">
               <span className="text-3xl">{subject.icon}</span>
               <div>
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mr-2">
+                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
                   {subject.code}
                 </span>
-                <span className="text-xs opacity-75 font-medium">Offered by {subject.offeredBy}</span>
               </div>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">{subject.name}</h1>
@@ -433,7 +432,13 @@ const SeventhSemesterOpenElectives = () => {
       <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-10 px-4 sm:px-8 border-b border-border">
         <div className="max-w-6xl mx-auto">
           <button
-            onClick={() => navigate('/seventh-semester-cse')}
+            onClick={() => {
+              if (sourceBranch && sourceBranch !== 'cse') {
+                navigate(`/final-year-notes?branch=${sourceBranch}&sem=${sourceSem}`);
+              } else {
+                navigate('/seventh-semester-cse');
+              }
+            }}
             className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to 7th Semester CSE
