@@ -558,6 +558,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const finalMaterialType = derivedMaterialType || materialType;
   const isInstructionsMode = finalMaterialType === 'instructions';
   const isSyllabusMode = finalMaterialType === 'syllabus';
+  const isPlaylistMode = finalMaterialType === 'playlist';
 
   // Returns null if valid, or a friendly reason string if not
   const getValidationError = (): string | null => {
@@ -577,6 +578,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       if (!instrTitle.trim()) return 'Please enter an instructions title.';
       const hasAnyPoint = instrPoints.some(p => p.text.trim().length > 0 || p.heading.trim().length > 0);
       if (!hasAnyPoint) return 'Please add at least one instruction point.';
+      return null;
+    }
+
+    if (isPlaylistMode) {
+      if (!title.trim()) return 'Please enter a playlist or video name.';
+      const urlVal = playlistUrl.trim();
+      if (!urlVal || !/^https?:\/\/.+/i.test(urlVal)) {
+        return 'Please enter a valid YouTube playlist or video URL (starting with https://).';
+      }
       return null;
     }
 
@@ -688,6 +698,72 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         setInstrTitle('');
         setInstrIntro('');
         setInstrPoints([{ heading: '', text: '' }]);
+        setActiveStep(7);
+        onUploadSuccess?.();
+        return;
+      }
+
+      // Special fast path for YouTube Playlists / One-Shot Videos (no PDF storage upload required)
+      if (isPlaylistMode) {
+        const cleanUrl = playlistUrl.trim();
+        const finalPlaylistTitle = title.trim();
+        const targetSubject = isOeSelected && oeSubject ? oeSubject : (subject || category);
+        const oeDesc = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+        const playlistDesc = [
+          `playlist_type:${playlistType}`,
+          description.trim(),
+          oeDesc,
+        ]
+          .filter(Boolean)
+          .join(' | ');
+
+        const { data: insertedPlaylist, error: plError } = await supabase
+          .from('notes')
+          .insert({
+            title: finalPlaylistTitle,
+            subject: targetSubject,
+            semester: dbSemester,
+            material_type: 'playlist',
+            year: year || null,
+            description: playlistDesc || null,
+            file_url: cleanUrl,
+            file_name: playlistType === 'oneshot' ? 'playlist_oneshot' : 'playlist_detailed',
+            uploaded_by: currentUser?.id || 'admin',
+            user_email: currentUser?.email || 'admin@studyhub.com',
+            user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+            status: isOwner ? 'approved' : 'pending',
+            approved: isOwner ? true : false,
+            approved_at: isOwner ? new Date().toISOString() : null,
+            approved_by: isOwner ? currentUser?.id : null,
+          })
+          .select('id')
+          .maybeSingle();
+
+        if (plError) throw plError;
+
+        if (isOwner && markAsBest) {
+          const recNote = { id: insertedPlaylist?.id, url: cleanUrl, title: finalPlaylistTitle };
+          if (!isRecommended(recNote)) {
+            await toggleRecommendation(recNote);
+          }
+        }
+
+        clearCachePrefix('notes');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('studyhub_notes_updated'));
+        }
+
+        toast({
+          title: isOwner ? '🎬 Playlist Published!' : '📤 Playlist Submitted!',
+          description: isOwner
+            ? `"${finalPlaylistTitle}" (${playlistType === 'oneshot' ? 'One Shot' : 'Detailed'}) is now live on the subject card.`
+            : 'Your playlist link has been submitted for owner approval.',
+        });
+
+        setTitle('');
+        setPlaylistUrl('');
+        setDescription('');
+        setMarkAsBest(false);
         setActiveStep(7);
         onUploadSuccess?.();
         return;
