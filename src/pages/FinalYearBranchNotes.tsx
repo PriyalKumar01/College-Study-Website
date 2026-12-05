@@ -379,25 +379,16 @@ const FinalYearBranchNotes = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 mt-5">
-            <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className="text-[11px] font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 rounded-md text-slate-300">
               {branchMeta.dept}
             </span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
+            <span className="text-[11px] font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 rounded-md text-slate-300">
               {allSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Subjects & Electives
             </span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
+            <span className="text-[11px] font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 rounded-md text-slate-300">
               {semesterStr}
             </span>
-
-            {isOwner && (
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-sm cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add New Subject (Owner)
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -456,12 +447,12 @@ const FinalYearBranchNotes = () => {
                 <div
                   className={`group border rounded-xl p-4 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between ${
                     isOe
-                      ? 'border-teal-500/40 bg-teal-500/5 hover:border-teal-500'
+                      ? 'border-teal-500/40 bg-teal-500/5 hover:border-teal-500 hover:bg-teal-500/10'
                       : isPyq
-                      ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500'
+                      ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500 hover:bg-rose-500/10'
                       : isAssign
-                      ? 'border-amber-500/30 bg-amber-500/5 hover:border-amber-500'
-                      : 'border-border bg-card hover:border-primary/50'
+                      ? 'border-amber-500/30 bg-amber-500/5 hover:border-amber-500 hover:bg-amber-500/10'
+                      : 'border-border bg-card hover:border-foreground/40 hover:bg-muted/30'
                   }`}
                 >
                   <div>
@@ -480,13 +471,15 @@ const FinalYearBranchNotes = () => {
                               : 'bg-emerald-600'
                           }`}
                         >
-                          {notesCount} {notesCount === 1 ? 'file' : 'files'}
+                          {isOe
+                            ? `${OPEN_ELECTIVE_II_SUBJECTS.length} subjects`
+                            : `${notesCount} ${notesCount === 1 ? 'file' : 'files'}`}
                         </span>
 
                         <SubjectShareButton subjectName={subject.name} subjectId={subject.id} />
 
                         {/* Owner Controls: Rename & Delete */}
-                        {isOwner && !isPyq && !isAssign && (
+                        {isOwner && !isPyq && !isAssign && !isOe && (
                           <div className="flex items-center gap-1 ml-1">
                             <button
                               onClick={() => {
@@ -528,25 +521,37 @@ const FinalYearBranchNotes = () => {
                     </p>
                   </div>
 
-                  {/* Card Action Button */}
-                  <div className="pt-3 border-t border-border mt-3">
-                    {isOe ? (
-                      <button
-                        onClick={() => navigate('/seventh-semester-open-electives')}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>View Open Electives</span>
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => setSelectedSubject(subject.name)}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>View Notes ({notesCount})</span>
-                      </button>
+                  {/* Playlists & Card Action Button */}
+                  <div className="mt-auto">
+                    {!isOe && !isPyq && !isAssign && (
+                      <SubjectPlaylistSection
+                        subjectId={subject.id}
+                        playlists={subject.playlists}
+                        isExpanded={expandedSubjects.includes(subject.id)}
+                        onToggleExpand={toggleSubjectExpansion}
+                        onOpenPlaylist={handleOpenPlaylist}
+                      />
                     )}
+
+                    <div className="pt-3 border-t border-border mt-3">
+                      {isOe ? (
+                        <button
+                          onClick={() => navigate(`/seventh-semester-open-electives?source=${branchParam}&sem=${semParam}`)}
+                          className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-teal-600 group-hover:bg-teal-500 text-white transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>View Open Electives</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setSelectedSubject(subject.name)}
+                          className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>View Notes ({notesCount})</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -691,60 +696,6 @@ const FinalYearBranchNotes = () => {
         </AnimatePresence>
       </div>
 
-      {/* Owner: Add Subject Modal */}
-      {isOwner && showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
-              <h3 className="font-bold text-foreground text-base">Add New Subject ({branchParam})</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-muted-foreground hover:text-foreground">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <form onSubmit={handleAddSubject} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-foreground block mb-1">Subject Name *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Specialty Coatings"
-                  value={newSubName}
-                  onChange={e => setNewSubName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                  required
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-foreground block mb-1">Full Course Title / Description</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Specialty & High Performance Coatings"
-                  value={newSubFullName}
-                  onChange={e => setNewSubFullName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-lg border border-border text-xs font-semibold hover:bg-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmittingNew}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5"
-                >
-                  {isSubmittingNew ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                  Create Subject
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Owner: Rename Subject Modal */}
       {isOwner && editingSubject && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -791,6 +742,15 @@ const FinalYearBranchNotes = () => {
           </div>
         </div>
       )}
+
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={allSubjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
+        playlists={selectedSubjectForPlaylist ? (allSubjects.find(s => s.id === selectedSubjectForPlaylist)?.playlists?.[selectedPlaylistType] || []) : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
 
       <Footer />
     </div>
