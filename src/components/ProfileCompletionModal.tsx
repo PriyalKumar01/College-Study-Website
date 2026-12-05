@@ -176,6 +176,14 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
     const checkProfile = async () => {
         if (!user) return;
 
+        // If AuthModal is currently handling the Email OTP signup-complete step, avoid opening a duplicate modal
+        try {
+            if (!inline && !forceOpen && sessionStorage.getItem('csh_auth_modal_signup_step') === 'true') {
+                setIsOpen(false);
+                return;
+            }
+        } catch {}
+
         try {
             // Safely fetch profile data from profiles table (prioritizing active session user_id)
             let data: any = null;
@@ -225,9 +233,9 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
                 }
             }
 
-            // A profile is complete if core fields exist in DB OR user has completed before in localStorage
-            const isCompletedInStorage = typeof window !== 'undefined' && (
-                localStorage.getItem('csh_profile_complete') === 'true' ||
+            // A profile is complete only if core fields exist in DB/metadata or verified in AuthContext for this user
+            const isCompletedForThisUser = typeof window !== 'undefined' && (
+                (localStorage.getItem('csh_profile_complete') === 'true' && localStorage.getItem('csh_profile_complete_uid') === user.id) ||
                 localStorage.getItem(`profile_completed_${user.id}`) === 'true'
             );
             const hasCompleteDetails = Boolean(existingFirstName && existingCollege && existingBranch && existingYear);
