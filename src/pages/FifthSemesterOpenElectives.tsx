@@ -47,12 +47,9 @@ const FifthSemesterOpenElectives = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const subject = subjects.find(s => s.id === subjectId);
-    if (subject?.playlists?.[type]?.length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
@@ -60,7 +57,7 @@ const FifthSemesterOpenElectives = () => {
     return subject?.playlists || { detailed: [], oneshot: [] };
   };
 
-  const subjects = [
+  const staticSubjects = [
     {
       id: 'business-ethics',
       name: 'Business Ethics',
@@ -206,6 +203,17 @@ const FifthSemesterOpenElectives = () => {
       ]
     },
   ];
+
+  const subjects = attachDynamicPlaylists(
+    staticSubjects.map(s => ({
+      ...s,
+      playlists: {
+        detailed: (s.playlists?.detailed || []).filter(p => p.url && p.url !== '#'),
+        oneshot: (s.playlists?.oneshot || []).filter(p => p.url && p.url !== '#'),
+      },
+    })),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
