@@ -441,7 +441,7 @@ const SeventhSemesterOpenElectives = () => {
             }}
             className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to 7th Semester CSE
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to {sourceBranch && sourceBranch !== 'cse' ? `${sourceSem}th Sem ${sourceBranch}` : '7th Semester CSE'}
           </button>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
@@ -485,7 +485,7 @@ const SeventhSemesterOpenElectives = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.04, duration: 0.3 }}
             >
-              <div className="group border border-border bg-card hover:border-emerald-500/60 rounded-2xl p-5 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between">
+              <div className="group border border-border bg-card hover:border-emerald-500/60 hover:bg-muted/30 rounded-2xl p-5 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <span className="text-2xl p-2 rounded-xl bg-muted/60">{sub.icon}</span>
@@ -500,21 +500,28 @@ const SeventhSemesterOpenElectives = () => {
                     </div>
                   </div>
 
-                  <h3 className="font-bold text-foreground text-base leading-snug mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  <h3 className="font-bold text-foreground text-base leading-snug mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     {sub.name}
                   </h3>
-                  <p className="text-xs font-semibold text-muted-foreground mb-4">
-                    Offered by: <span className="text-foreground">{sub.offeredBy}</span>
-                  </p>
                 </div>
 
-                <div className="pt-2 border-t border-border mt-auto">
-                  <button
-                    onClick={() => setSelectedSubject(sub.id)}
-                    className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
-                  >
-                    View Notes
-                  </button>
+                <div className="mt-auto">
+                  <SubjectPlaylistSection
+                    subjectId={sub.id}
+                    playlists={sub.playlists}
+                    isExpanded={expandedSubjects.includes(sub.id)}
+                    onToggleExpand={toggleSubjectExpansion}
+                    onOpenPlaylist={handlePlaylistClick}
+                  />
+
+                  <div className="pt-3 border-t border-border mt-3">
+                    <button
+                      onClick={() => setSelectedSubject(sub.id)}
+                      className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 cursor-pointer"
+                    >
+                      View Notes
+                    </button>
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -528,8 +535,9 @@ const SeventhSemesterOpenElectives = () => {
         isOpen={showPlaylistModal}
         onClose={() => setShowPlaylistModal(false)}
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
-        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType as 'detailed' | 'oneshot'] : []}
         type={selectedPlaylistType}
+        onRefresh={refreshNotes}
       />
     </div>
   );
