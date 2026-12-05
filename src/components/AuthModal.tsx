@@ -702,13 +702,23 @@ Simply click one of the buttons below to log in or sign up immediately.`,
         }
       });
 
+      if (error) {
+        console.warn("Auth metadata update warning in AuthModal:", error);
+      }
+
       try {
         await supabase.auth.refreshSession();
       } catch (refErr) {
         console.warn("Session refresh warning:", refErr);
       }
 
-      localStorage.setItem('csh_profile_complete', 'true');
+      try {
+        sessionStorage.removeItem('csh_auth_modal_signup_step');
+        localStorage.setItem('csh_profile_complete', 'true');
+        if (currentUserId) {
+          localStorage.setItem('csh_profile_complete_uid', currentUserId);
+        }
+      } catch {}
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('studyhub_profile_updated'));
       }
