@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
@@ -48,17 +49,17 @@ const FifthSemesterFTNotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    if (subjectPlaylists[playlistKey] && subjectPlaylists[playlistKey][type].length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    return subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    if ((sub as any)?.playlists) return (sub as any).playlists;
+    const staticSub = (typeof staticSubjects !== 'undefined' ? staticSubjects.find((s: any) => s.id === subjectId) : null) as any;
+    if (staticSub?.playlists) return staticSub.playlists;
+    return { detailed: [], oneshot: [] };
   };
 
   const staticSubjects = [
@@ -113,11 +114,14 @@ const FifthSemesterFTNotes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'FT-5th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'FT-5th Semester');
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'FT' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsWithDynamic.map((sub) => ({
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map((sub) => {
+      const basePl = (sub as any).playlists || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...sub.notes,
@@ -141,8 +145,15 @@ const FifthSemesterFTNotes = () => {
           uploadedBy: cn.uploaded_by,
           userName: cn.user_name
         }))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -379,48 +390,20 @@ const FifthSemesterFTNotes = () => {
                     </div>
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
 
-                    {/* Playlist section */}
-                    {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
-                      <div className="mt-3 pt-3 border-t border-border">
-                        <button
-                          className="flex items-center justify-between w-full text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                          onClick={() => toggleSubjectExpansion(subject.id)}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <Play className="h-3 w-3" /> Study Playlists
-                          </span>
-                          {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                        </button>
-                        {isExpanded && (
-                          <div className="mt-2 space-y-1">
-                            {playlists.detailed.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                              >
-                                📚 Detailed ({playlists.detailed.length})
-                              </button>
-                            )}
-                            {playlists.oneshot.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                              >
-                                ⚡ One Shot ({playlists.oneshot.length})
-                              </button>
-                            )}
-                            {playlists.detailed.length === 0 && playlists.oneshot.length === 0 && (
-                              <p className="text-xs text-muted-foreground px-2 py-1">Not available yet</p>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                    {subject.id !== 'pyqs' && subject.id !== 'assignments' && !(subject as any).isSpecial && (
+                      <SubjectPlaylistSection
+                        subjectId={subject.id}
+                        playlists={getSubjectPlaylists(subject.id)}
+                        isExpanded={expandedSubjects.includes(subject.id)}
+                        onToggleExpand={toggleSubjectExpansion}
+                        onOpenPlaylist={handlePlaylistClick}
+                      />
                     )}
 
                     <div className="mt-4">
                       <button
                         onClick={() => setSelectedSubject(subject.id)}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                       >
                         View Notes
                       </button>
@@ -441,6 +424,7 @@ const FifthSemesterFTNotes = () => {
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
         playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
         type={selectedPlaylistType}
+        onRefresh={refreshNotes}
       />
     </div>
   );
