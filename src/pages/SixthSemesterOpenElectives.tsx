@@ -13,8 +13,10 @@ import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { attachDynamicPlaylists } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 
 const SixthSemesterOpenElectives = () => {
@@ -26,7 +28,7 @@ const SixthSemesterOpenElectives = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CHE-6th Semester',
     'BE-6th Semester',
     'LFT-6th Semester',
