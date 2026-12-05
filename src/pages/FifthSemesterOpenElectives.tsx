@@ -411,9 +411,8 @@ const FifthSemesterOpenElectives = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.06, duration: 0.4 }}
                 >
-                  <div 
-                    className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-5 transition-all duration-300 hover:shadow-lg h-full flex flex-col relative cursor-pointer"
-                    onClick={() => setSelectedSubject(subject.id)}
+                  <div
+                    className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-5 transition-all duration-300 hover:shadow-lg h-full flex flex-col relative"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className={`w-16 h-16 ${subject.color} rounded-full flex items-center justify-center text-2xl shadow-lg`}>
@@ -428,56 +427,19 @@ const FifthSemesterOpenElectives = () => {
                     </div>
 
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
-                    
-                    {hasPlaylists && (
-                      <div className="mt-3 pt-3 border-t border-border" onClick={(e) => e.stopPropagation()}>
-                        <button
-                        className={`flex items-center justify-between w-full text-xs font-bold px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${
-                          expandedSubjects.includes(subject.id)
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 shadow-xs'
-                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                        }`}
-                        onClick={() => toggleSubjectExpansion(subject.id)}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Play className="h-3 w-3 fill-emerald-600/30 text-emerald-600 dark:text-emerald-400" /> Curated Playlists
-                        </span>
-                        {expandedSubjects.includes(subject.id) ? (
-                          <ChevronDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        )}
-                      </button>
-                        {expandedSubjects.includes(subject.id) && (
-                          <div className="mt-2 space-y-1">
-                            {playlists.detailed?.length > 0 && playlists.detailed[0].url !== '#' && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                              >
-                                📚 Detailed ({playlists.detailed.length})
-                              </button>
-                            )}
-                            {playlists.oneshot?.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                              >
-                                ⚡ One Shot ({playlists.oneshot.length})
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
+
+                    <SubjectPlaylistSection
+                      subjectId={subject.id}
+                      playlists={playlists}
+                      isExpanded={expandedSubjects.includes(subject.id)}
+                      onToggleExpand={toggleSubjectExpansion}
+                      onOpenPlaylist={handlePlaylistClick}
+                    />
 
                     <div className="mt-4">
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedSubject(subject.id);
-                        }}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                        onClick={() => setSelectedSubject(subject.id)}
+                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                       >
                         View Notes
                       </button>
@@ -490,7 +452,7 @@ const FifthSemesterOpenElectives = () => {
         </div>
       </div>
       <Footer />
-      <PlaylistModal isOpen={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} playlists={getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || []} type={selectedPlaylistType} title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''} />
+      <PlaylistModal isOpen={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} playlists={getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || []} type={selectedPlaylistType} title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''} onRefresh={refreshNotes} />
     </div>
   );
 };
