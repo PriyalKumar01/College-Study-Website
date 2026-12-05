@@ -1658,6 +1658,21 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   Previous Year Questions (PYQs)
                 </Badge>
                 <Badge
+                  variant={finalMaterialType === 'playlist' ? 'default' : 'outline'}
+                  className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
+                    finalMaterialType === 'playlist' 
+                      ? 'bg-indigo-600 text-white shadow-sm' 
+                      : 'hover:bg-muted border-border text-foreground'
+                  }`}
+                  onClick={() => {
+                    if (subject === 'Syllabus' || subject === 'Instructions') setSubject('');
+                    setMaterialType('playlist');
+                  }}
+                >
+                  <Play className="h-3.5 w-3.5 mr-1.5" />
+                  Playlist / One Shot
+                </Badge>
+                <Badge
                   variant={finalMaterialType === 'syllabus' ? 'default' : 'outline'}
                   className={`cursor-pointer rounded-md px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     finalMaterialType === 'syllabus' 
@@ -1707,6 +1722,92 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               onPointsChange={setInstrPoints}
               titlePlaceholder={`e.g., ${branch ? branch + ' ' : ''}${semester} — Study Tips & Subject Guide`}
             />
+          ) : isPlaylistMode ? (
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs sm:text-sm font-bold text-foreground">Select Video / Playlist Category *</Label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPlaylistType('detailed')}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      playlistType === 'detailed'
+                        ? 'border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                        : 'border-border bg-background hover:bg-muted text-foreground'
+                    }`}
+                  >
+                    <p className="text-xs font-bold">📚 Detailed Topics</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Full unit-wise YouTube playlist</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlaylistType('oneshot')}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      playlistType === 'oneshot'
+                        ? 'border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                        : 'border-border bg-background hover:bg-muted text-foreground'
+                    }`}
+                  >
+                    <p className="text-xs font-bold">⚡ One Shot</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Single complete revision video</p>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="playlist-title" className="text-xs sm:text-sm font-bold text-foreground">
+                  {playlistType === 'oneshot' ? 'One Shot Video Name *' : 'Playlist Name *'}
+                </Label>
+                <Input
+                  id="playlist-title"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  placeholder={playlistType === 'oneshot' ? 'e.g., Complete Unit 1-5 One Shot Revision' : 'e.g., Gate Smashers Complete Playlist'}
+                  className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="playlist-url" className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+                  <Link2 className="h-3.5 w-3.5 text-primary" />
+                  YouTube Playlist / Video Link *
+                </Label>
+                <Input
+                  id="playlist-url"
+                  type="url"
+                  value={playlistUrl}
+                  onChange={e => setPlaylistUrl(e.target.value)}
+                  placeholder="https://youtube.com/playlist?list=... or https://youtu.be/..."
+                  className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
+                />
+              </div>
+
+              {isOwner && (
+                <div
+                  onClick={() => setMarkAsBest(v => !v)}
+                  className={`flex items-center justify-between gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                    markAsBest
+                      ? 'border-amber-500/60 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                      : 'border-border bg-background hover:bg-muted/40 text-foreground'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Star className={`h-4 w-4 ${markAsBest ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground'}`} />
+                    <div>
+                      <p className="text-xs font-bold">Mark as Best (Recommended ⭐)</p>
+                      <p className="text-[11px] text-muted-foreground">Shows the ★ Best badge on this video/playlist card</p>
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={markAsBest}
+                    onChange={() => {}}
+                    className="h-4 w-4 accent-amber-500 cursor-pointer"
+                    aria-label="Mark playlist as Best"
+                  />
+                </div>
+              )}
+            </div>
           ) : (
             <>
           {/* Title input / builder */}
@@ -1883,10 +1984,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               </span>
             ) : (
               <span className="flex items-center justify-center gap-2">
-                {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+                {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : isPlaylistMode ? <Play className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
                 {isOwner
-                  ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : 'Publish Material Now')
-                  : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : 'Submit Material for Approval')}
+                  ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : isPlaylistMode ? 'Publish Playlist Now' : 'Publish Material Now')
+                  : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : isPlaylistMode ? 'Submit Playlist for Approval' : 'Submit Material for Approval')}
               </span>
             )}
           </Button>
