@@ -6,11 +6,13 @@ import { Download, ArrowLeft, FileText, ChevronDown, ChevronRight, ExternalLink,
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload } from '@/lib/downloadUtils';
 import { Badge } from '@/components/ui/badge';
