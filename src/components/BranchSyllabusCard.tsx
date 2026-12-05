@@ -224,9 +224,9 @@ export const BranchSyllabusCard = ({
             ) : (
               <button
                 disabled
-                className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase py-2.5 px-5 rounded-xl bg-muted text-muted-foreground cursor-not-allowed opacity-70"
+                className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase py-2.5 px-5 rounded-xl bg-muted/60 text-muted-foreground border border-border/50 cursor-not-allowed opacity-60"
               >
-                <Download className="h-3.5 w-3.5" /> Syllabus Coming Soon
+                <FileText className="h-3.5 w-3.5" /> Not Uploaded Yet
               </button>
             )}
           </div>
