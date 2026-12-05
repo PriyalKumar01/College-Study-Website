@@ -16,10 +16,12 @@ import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 
 const SixthSemesterEENotes = () => {
   const navigate = useNavigate();
@@ -27,6 +29,27 @@ const SixthSemesterEENotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
+  const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+
+  const toggleSubjectExpansion = (subjectId: string) => {
+    setExpandedSubjects(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    return (sub as any)?.playlists || { detailed: [], oneshot: [] };
+  };
   const handleWhatsAppShare = (subjectName: string, subjectId: string) => {
     const shareUrl = `${window.location.origin}${location.pathname}?subject=${encodeURIComponent(subjectId)}`;
     const message = `Check out ${subjectName} notes for 6th Semester B.Tech on College Study Hub: ${shareUrl}`;
@@ -43,11 +66,14 @@ const SixthSemesterEENotes = () => {
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-6th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-6th Semester');
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'EE' });
   const allSubjectsList = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsList.map((sub) => ({
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsList.map((sub) => {
+      const basePl = (sub as any).playlists || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...sub.notes,
@@ -55,7 +81,14 @@ const SixthSemesterEENotes = () => {
         .filter((cn) => cn.material_type !== 'subject_placeholder' && matchesSubject(cn.subject, sub.name, sub.id))
         .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name })),
     ],
-  }));
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -185,7 +218,7 @@ const SixthSemesterEENotes = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {subjects.map((subject, index) => (
             <motion.div key={subject.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
-              <div className="group flex flex-col h-full rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-lg transition-all duration-200 cursor-pointer overflow-hidden" onClick={() => setSelectedSubject(subject.id)}>
+              <div className="group flex flex-col h-full rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-lg transition-all duration-200 overflow-hidden">
                 <div className="p-5 flex items-center gap-4">
                   <div className={`w-12 h-12 ${subject.color} rounded-xl flex items-center justify-center text-white text-2xl shadow-md flex-shrink-0`}>{subject.icon}</div>
                   <div className="flex-1 min-w-0">
@@ -195,9 +228,31 @@ const SixthSemesterEENotes = () => {
                   <SubjectShareButton subjectName={subject.name} subjectId={subject.id} />
                 </div>
                 <div className="px-5 pb-5 flex flex-col gap-3 flex-1">
-                  <Button variant="outline" size="sm" className="w-full text-xs h-8 mt-auto" onClick={(e) => { e.stopPropagation(); setSelectedSubject(subject.id); }}>
+
+                  {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+
+                    <SubjectPlaylistSection
+
+                      subjectId={subject.id}
+
+                      playlists={getSubjectPlaylists(subject.id)}
+
+                      isExpanded={expandedSubjects.includes(subject.id)}
+
+                      onToggleExpand={toggleSubjectExpansion}
+
+                      onOpenPlaylist={handlePlaylistClick}
+
+                    />
+
+                  )}
+
+                  <Button variant="outline" size="sm" className="w-full text-xs h-8 mt-auto cursor-pointer transition-all duration-200 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground" onClick={() => setSelectedSubject(subject.id)}>
+
                     <FileText className="h-3.5 w-3.5 mr-1.5" />View Notes
+
                   </Button>
+
                 </div>
               </div>
             </motion.div>
@@ -205,6 +260,14 @@ const SixthSemesterEENotes = () => {
         </div>
       </div>
       <Footer />
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={subjects.find((s: any) => s.id === selectedSubjectForPlaylist)?.name || ''}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
     </div>
   );
 };
