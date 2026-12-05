@@ -198,7 +198,7 @@ const BTechBranches = () => {
     return codes.map(c => `${c}-${semLabel}`);
   }, [semesterOrd]);
 
-  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders } = useCommunityNotes('btech', semesterTagsForQuery);
+  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders, playlists: semPlaylists, refetch: refreshSemNotes } = useCommunityNotes('btech', semesterTagsForQuery);
 
   const allSemesterSubjects = useMemo(() => {
     const base = getSemesterSubjects(semesterNum).map(item => ({
@@ -255,8 +255,8 @@ const BTechBranches = () => {
       }
     });
 
-    return base;
-  }, [semesterNum, semCommunityNotes, semCustomPlaceholders]);
+    return attachDynamicPlaylists(base, semPlaylists);
+  }, [semesterNum, semCommunityNotes, semCustomPlaceholders, semPlaylists]);
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
