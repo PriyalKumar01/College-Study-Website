@@ -139,60 +139,56 @@ export const PlaylistModal = ({
   playlistType,
   onRefresh,
 }: PlaylistModalProps) => {
+  const { isOwner } = useAuth();
+  const { toast } = useToast();
   const modalTitle = title || subjectName || 'Playlists';
   const modalType: 'detailed' | 'oneshot' | 'workshop' = type || playlistType || 'detailed';
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
-  // Normalize playlists safely to always be an array of Playlist items
   const normalizedPlaylists: Playlist[] = useMemo(() => {
-    // 1. Direct array passed via `playlists`
+    let raw: Playlist[] = [];
     if (Array.isArray(playlists)) {
-      return playlists;
-    }
-
-    // 2. Object passed via `subjectPlaylists` or `playlists`
-    const sourceObj = subjectPlaylists || (playlists && typeof playlists === 'object' ? playlists : null);
-    if (sourceObj) {
-      // Case A: { detailed: [...], oneshot: [...] }
-      if (Array.isArray(sourceObj[modalType])) {
-        return sourceObj[modalType];
-      }
-
-      // Case B: { [subjectName]: { detailed: [...], oneshot: [...] } }
-      const subjectData = sourceObj[modalTitle] || Object.values(sourceObj)[0];
-      if (subjectData && typeof subjectData === 'object') {
-        if (Array.isArray((subjectData as any)[modalType])) {
-          return (subjectData as any)[modalType];
+      raw = playlists;
+    } else {
+      const sourceObj = subjectPlaylists || (playlists && typeof playlists === 'object' ? playlists : null);
+      if (sourceObj) {
+        if (Array.isArray(sourceObj[modalType])) {
+          raw = sourceObj[modalType];
+        } else {
+          const subjectData = sourceObj[modalTitle] || Object.values(sourceObj)[0];
+          if (subjectData && typeof subjectData === 'object' && Array.isArray((subjectData as any)[modalType])) {
+            raw = (subjectData as any)[modalType];
+          }
         }
       }
     }
-
-    return [];
-  }, [playlists, subjectPlaylists, modalTitle, modalType]);
-
-  const getYouTubeId = (url: string) => {
-    if (!url) return null;
-    const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/playlist\?list=)([a-zA-Z0-9_-]+)/);
-    return match ? match[1] : null;
-  };
-
-  const getThumbnailUrl = (url: string) => {
-    const videoId = getYouTubeId(url);
-    if (!videoId) return null;
-    
-    // For single videos, try to get thumbnail
-    if (!url.includes('playlist')) {
-      return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-    }
-    return null; // For playlists, we'll use gradient
-  };
+    return raw.filter((item) => item && item.url && item.url !== '#' && (!item.id || !deletedIds.includes(item.id)));
+  }, [playlists, subjectPlaylists, modalTitle, modalType, deletedIds]);
 
   const typeLabel: Record<'detailed' | 'oneshot' | 'workshop', string> = {
     detailed: 'Detailed Playlists',
     oneshot: 'One Shot Videos',
-    workshop: 'Workshop Videos'
+    workshop: 'Workshop Videos',
   };
 
-  const isPlaylist = (url: string) => url.includes('playlist');
+  const handleDeletePlaylist = async (e: React.MouseEvent, item: Playlist) => {
+    e.stopPropagation();
+    if (!isOwner || !item.id) return;
+    if (!window.confirm(`Remove "${item.title}" from playlists?`)) return;
+    try {
+      const { error } = await supabase.from('notes').delete().eq('id', item.id);
+      if (error) throw error;
+      setDeletedIds((prev) => [...prev, item.id!]);
+      clearCachePrefix('notes');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notes_updated'));
+      }
+      toast({ title: 'Removed', description: 'Playlist removed successfully.' });
+      onRefresh?.();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err?.message || 'Failed to delete playlist.', variant: 'destructive' });
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
