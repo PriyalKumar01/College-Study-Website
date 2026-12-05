@@ -58,39 +58,6 @@ const FourthSemesterEENotes = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const [showAddSubjectModal, setShowAddSubjectModal] = useState(false);
-  const [newSubName, setNewSubName] = useState('');
-  const [newSubFullName, setNewSubFullName] = useState('');
-  const [isAddingSub, setIsAddingSub] = useState(false);
-
-  const handleCreateSubject = async () => {
-    if (!newSubName.trim()) {
-      toast({ title: 'Name required', description: 'Please enter a subject name.', variant: 'destructive' });
-      return;
-    }
-    setIsAddingSub(true);
-    try {
-      await saveCustomSubject(
-        'btech',
-        '4th Semester',
-        'EE',
-        {
-          name: newSubName.trim(),
-          fullName: newSubFullName.trim() || newSubName.trim()
-        },
-        user
-      );
-      toast({ title: 'Subject Created! 🎓', description: `"${newSubName.trim()}" is now live with 0 files. Admins can upload notes for it!` });
-      setNewSubName('');
-      setNewSubFullName('');
-      setShowAddSubjectModal(false);
-      refreshNotes();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' });
-    } finally {
-      setIsAddingSub(false);
-    }
-  };
 
   const handleDeleteCustomSubject = async (subName: string) => {
     if (!window.confirm(`Are you sure you want to delete the custom subject "${subName}"?`)) return;
@@ -157,12 +124,9 @@ const FourthSemesterEENotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    if (subjectPlaylists[playlistKey] && subjectPlaylists[playlistKey][type].length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
@@ -282,7 +246,11 @@ const FourthSemesterEENotes = () => {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '4th Semester', branch: 'EE' });
   const allSubjectsList = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects: any[] = allSubjectsList.map(sub => ({
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsList.map((sub) => {
+      const playlistKey = sub.id as keyof typeof subjectPlaylists;
+      const basePl = (sub as any).playlists || subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...(sub.notes || []),
@@ -297,8 +265,15 @@ const FourthSemesterEENotes = () => {
           uploadedBy: cn.uploaded_by,
           userName: cn.user_name
         }))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -514,15 +489,6 @@ const FourthSemesterEENotes = () => {
         <div>
           <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Study Resources</p>
-            {isOwner && (
-              <Button
-                size="sm"
-                onClick={() => setShowAddSubjectModal(true)}
-                className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Subject (Owner)
-              </Button>
-            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {subjects.map((subject, index) => (
