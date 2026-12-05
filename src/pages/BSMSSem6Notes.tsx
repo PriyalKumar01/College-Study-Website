@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -19,6 +19,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 
 const BSMSSem6Notes = () => {
@@ -57,15 +58,14 @@ const BSMSSem6Notes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    if (subjectPlaylists[playlistKey] && subjectPlaylists[playlistKey][type].length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    if ((sub as any)?.playlists) return (sub as any).playlists;
     const playlistKey = subjectId as keyof typeof subjectPlaylists;
     return subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
   };
@@ -129,11 +129,15 @@ const BSMSSem6Notes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-6th Semester', '6th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-6th Semester', '6th Semester']);
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'bsms', semester: '6th Semester' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsWithDynamic.map((sub) => ({
+  const subjects = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map((sub) => {
+      const playlistKey = sub.id as keyof typeof subjectPlaylists;
+      const basePl = (sub as any).playlists || subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...sub.notes,
@@ -148,8 +152,15 @@ const BSMSSem6Notes = () => {
           id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true,
           fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name
         }))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   const handleDeleteCommunityNote = async (id: string) => {
     if (!window.confirm('Delete this user-uploaded material?')) return;
@@ -268,7 +279,7 @@ const BSMSSem6Notes = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {subjects.map((subject, index) => (
             <motion.div key={subject.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (index + 1) * 0.1, duration: 0.5 }} whileHover={{ scale: 1.02 }}>
-              <Card className="feature-card h-full cursor-pointer transition-all duration-300 border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl" onClick={() => setSelectedSubject(subject.id)}>
+              <Card className="group feature-card h-full transition-all duration-300 border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl">
                 <CardHeader>
                   <div className={`w-16 h-16 ${subject.color} rounded-full flex items-center justify-center text-white text-2xl mb-4 mx-auto shadow-lg`}>{subject.icon}</div>
                   <CardTitle className="text-lg text-center">{subject.name}</CardTitle>
@@ -277,22 +288,17 @@ const BSMSSem6Notes = () => {
                 <CardContent>
                   <div className="flex flex-col gap-3">
                     {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
-                      <div className="border-t pt-4">
-                        <div className="flex items-center justify-between cursor-pointer hover:bg-muted/50 rounded p-2 -m-2"
-                          onClick={(e) => { e.stopPropagation(); toggleSubjectExpansion(subject.id); }}>
-                          <div className="flex items-center gap-2"><Play className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Study Playlists</span></div>
-                          {expandedSubjects.includes(subject.id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                        </div>
-                        {expandedSubjects.includes(subject.id) && (
-                          <div className="mt-3 space-y-2 pl-2">
-                            <p className="text-xs text-muted-foreground pl-2">Not available...</p>
-                          </div>
-                        )}
-                      </div>
+                      <SubjectPlaylistSection
+                        subjectId={subject.id}
+                        playlists={getSubjectPlaylists(subject.id)}
+                        isExpanded={expandedSubjects.includes(subject.id)}
+                        onToggleExpand={toggleSubjectExpansion}
+                        onOpenPlaylist={handlePlaylistClick}
+                      />
                     )}
                     <div className="flex items-center justify-between">
                       <Badge variant="secondary">{subject.notes.length} Files</Badge>
-                      <Button variant="outline" size="sm" onClick={() => setSelectedSubject(subject.id)}>View Notes</Button>
+                      <Button variant="outline" size="sm" className="cursor-pointer transition-all duration-200 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground" onClick={() => setSelectedSubject(subject.id)}>View Notes</Button>
                     </div>
                   </div>
                 </CardContent>
@@ -308,6 +314,7 @@ const BSMSSem6Notes = () => {
             title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
             playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
             type={selectedPlaylistType}
+            onRefresh={refreshNotes}
           />
         )}
       </div>
