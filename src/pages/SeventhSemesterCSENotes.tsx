@@ -451,23 +451,35 @@ const SeventhSemesterCSENotes = () => {
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-border mt-auto">
-                      {isOe ? (
-                        <button
-                          onClick={() => navigate('/seventh-semester-open-electives')}
-                          className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white transition-all duration-200 shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>View Electives (15 Courses)</span>
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => setSelectedSubject(subject.id)}
-                          className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
-                        >
-                          View Notes
-                        </button>
+                    <div className="mt-auto">
+                      {!isOe && subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+                        <SubjectPlaylistSection
+                          subjectId={subject.id}
+                          playlists={subject.playlists}
+                          isExpanded={expandedSubjects.includes(subject.id)}
+                          onToggleExpand={toggleSubjectExpansion}
+                          onOpenPlaylist={handlePlaylistClick}
+                        />
                       )}
+
+                      <div className="pt-3 border-t border-border mt-3">
+                        {isOe ? (
+                          <button
+                            onClick={() => navigate('/seventh-semester-open-electives?source=cse&sem=7')}
+                            className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl bg-teal-600 group-hover:bg-teal-500 text-white transition-all duration-200 shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>View Electives (15 Courses)</span>
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setSelectedSubject(subject.id)}
+                            className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 cursor-pointer"
+                          >
+                            View Notes
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -483,8 +495,9 @@ const SeventhSemesterCSENotes = () => {
         isOpen={showPlaylistModal}
         onClose={() => setShowPlaylistModal(false)}
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
-        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType as 'detailed' | 'oneshot'] : []}
         type={selectedPlaylistType}
+        onRefresh={refreshNotes}
       />
     </div>
   );
