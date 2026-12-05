@@ -127,7 +127,7 @@ export function resolveCleanUserName(meta: Record<string, any> = {}, email: stri
     lastName = '';
   }
 
-  const fullName = rawName || `${firstName} ${lastName}`.trim();
+  const fullName = `${firstName} ${lastName}`.trim();
 
   return { fullName, firstName, lastName };
 }
@@ -163,8 +163,12 @@ export function buildStandardizedUserMetadata(
   // The user explicitly selects their actual branch from the dropdown.
 
   const effectiveFirstName = (profileData?.first_name || firstName).trim();
-  const effectiveLastName = (profileData?.last_name || lastName).trim();
-  const effectiveFullName = `${effectiveFirstName} ${effectiveLastName}`.trim() || fullName;
+  const effectiveLastName = (
+    profileData?.first_name && profileData?.last_name !== undefined && profileData?.last_name !== null
+      ? profileData.last_name
+      : (profileData?.last_name || lastName)
+  ).trim();
+  const effectiveFullName = `${effectiveFirstName} ${effectiveLastName}`.trim() || (isNumericOrRollNumber(fullName) ? '' : fullName);
 
   // A profile is strictly complete ONLY if:
   // All 4 core fields (firstName, college, branch, year) are filled with valid non-placeholder values
@@ -264,7 +268,7 @@ export async function syncUserMetadataIfIncomplete(
           branch: standard.branch,
           year: standard.year,
           email: standard.email,
-          email_verified: true,
+          email_verified: standard.email_verified,
           phone_verified: false,
           profile_completed: standard.profile_completed,
         },
