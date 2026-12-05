@@ -10,7 +10,7 @@ import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Plus, Sparkles, Loader2, Eye,
+import { Download, ArrowLeft, FileText, Trash2, ExternalLink, Eye,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -20,12 +20,13 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { extractDynamicSubjects, saveCustomSubject, deleteCustomSubject } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, deleteCustomSubject } from '@/lib/customSubjects';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
 const FourthSemesterEENotes = () => {
@@ -34,7 +35,7 @@ const FourthSemesterEENotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-4th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-4th Semester');
 
   const handleDeleteCommunityNote = async (id: string, fileName: string) => {
     if (!user || !isOwner) return;
