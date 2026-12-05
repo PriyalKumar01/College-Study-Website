@@ -25,7 +25,8 @@ export const StudyDisclaimerModal = () => {
 
     const profileDone =
       isProfileComplete ||
-      localStorage.getItem('csh_profile_complete') === 'true' ||
+      (localStorage.getItem('csh_profile_complete') === 'true' &&
+        localStorage.getItem('csh_profile_complete_uid') === user.id) ||
       Boolean(user?.id && localStorage.getItem(`profile_completed_${user.id}`));
 
     if (!profileDone) {
