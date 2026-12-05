@@ -438,10 +438,20 @@ interface Note {
                   </div>
                   <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
 
+                  {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+                    <SubjectPlaylistSection
+                      subjectId={subject.id}
+                      playlists={getSubjectPlaylists(subject.id)}
+                      isExpanded={expandedSubjects.includes(subject.id)}
+                      onToggleExpand={toggleSubjectExpansion}
+                      onOpenPlaylist={handlePlaylistClick}
+                    />
+                  )}
+
                   <div className="mt-4">
                     <button
                       onClick={() => setSelectedSubject(subject.id)}
-                      className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                      className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
                       View Notes
                     </button>
@@ -453,6 +463,14 @@ interface Note {
         </div>
       </div>
       <Footer />
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
     </div>
   );
 };
