@@ -113,13 +113,16 @@ export function resolveCleanUserName(meta: Record<string, any> = {}, email: stri
     }
   }
 
-  const parts = rawName ? rawName.split(/\s+/).filter(Boolean) : [];
+  const parts = rawName
+    ? rawName.split(/\s+/).filter((p) => Boolean(p) && !isNumericOrRollNumber(p))
+    : [];
+
   let firstName = (meta.first_name || parts[0] || '').trim();
   if (isNumericOrRollNumber(firstName) || firstName.toLowerCase() === 'user') {
     firstName = '';
   }
 
-  let lastName = (meta.last_name || parts.slice(1).join(' ') || '').trim();
+  let lastName = (meta.last_name !== undefined ? String(meta.last_name) : parts.slice(1).join(' ')).trim();
   if (isNumericOrRollNumber(lastName)) {
     lastName = '';
   }
