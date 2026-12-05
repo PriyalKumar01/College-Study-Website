@@ -90,15 +90,14 @@ const FirstSemesterNotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot' | 'workshop') => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    if (subjectPlaylists[playlistKey] && subjectPlaylists[playlistKey][type].length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find(s => s.id === subjectId);
+    if (sub?.playlists) return sub.playlists;
     const playlistKey = subjectId as keyof typeof subjectPlaylists;
     return subjectPlaylists[playlistKey] || { detailed: [], oneshot: [], workshop: [] };
   };
@@ -221,23 +220,35 @@ const FirstSemesterNotes = () => {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '1st Semester', branch: 'ALL' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects: any[] = allSubjectsWithDynamic.map(sub => ({
-    ...sub,
-    notes: [
-      ...sub.notes,
-      ...(communityNotes || [])
-        .filter(cn => cn.subject === sub.name || cn.subject === sub.id)
-        .map(cn => ({
-          id: cn.id,
-          title: cn.title,
-          url: cn.file_url,
-          isCommunity: true,
-          fileName: cn.file_name,
-          uploadedBy: cn.uploaded_by,
-          userName: cn.user_name
-        }))
-    ]
-  }));
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map(sub => {
+      const playlistKey = sub.id as keyof typeof subjectPlaylists;
+      const staticPls = sub.playlists || subjectPlaylists[playlistKey] || { detailed: [], oneshot: [], workshop: [] };
+      return {
+        ...sub,
+        playlists: {
+          detailed: [...(staticPls.detailed || [])],
+          oneshot: [...(staticPls.oneshot || [])],
+          workshop: [...((staticPls as any).workshop || [])],
+        },
+        notes: [
+          ...sub.notes,
+          ...(communityNotes || [])
+            .filter(cn => cn.subject === sub.name || cn.subject === sub.id)
+            .map(cn => ({
+              id: cn.id,
+              title: cn.title,
+              url: cn.file_url,
+              isCommunity: true,
+              fileName: cn.file_name,
+              uploadedBy: cn.uploaded_by,
+              userName: cn.user_name
+            }))
+        ]
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
