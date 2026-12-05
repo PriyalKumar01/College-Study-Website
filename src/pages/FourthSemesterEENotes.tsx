@@ -524,57 +524,20 @@ const FourthSemesterEENotes = () => {
                   </div>
                   <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
 
-                  {/* Playlist section */}
                   {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
-                    <div className="mt-3 pt-3 border-t border-border">
-                      <button
-                        className={`flex items-center justify-between w-full text-xs font-bold px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${
-                          expandedSubjects.includes(subject.id)
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 shadow-xs'
-                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                        }`}
-                        onClick={() => toggleSubjectExpansion(subject.id)}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Play className="h-3 w-3 fill-emerald-600/30 text-emerald-600 dark:text-emerald-400" /> Curated Playlists
-                        </span>
-                        {expandedSubjects.includes(subject.id) ? (
-                          <ChevronDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        )}
-                      </button>
-                      {expandedSubjects.includes(subject.id) && (
-                        <div className="mt-2 space-y-1">
-                          {getSubjectPlaylists(subject.id).detailed && getSubjectPlaylists(subject.id).detailed.length > 0 && (
-                            <button
-                              className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                              onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                            >
-                              📚 Detailed ({getSubjectPlaylists(subject.id).detailed.length})
-                            </button>
-                          )}
-                          {getSubjectPlaylists(subject.id).oneshot && getSubjectPlaylists(subject.id).oneshot.length > 0 && (
-                            <button
-                              className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                              onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                            >
-                              ⚡ One Shot ({getSubjectPlaylists(subject.id).oneshot.length})
-                            </button>
-                          )}
-                          {(!getSubjectPlaylists(subject.id).detailed || getSubjectPlaylists(subject.id).detailed.length === 0) &&
-                           (!getSubjectPlaylists(subject.id).oneshot || getSubjectPlaylists(subject.id).oneshot.length === 0) && (
-                            <p className="text-xs text-muted-foreground px-2 py-1">Not available yet</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    <SubjectPlaylistSection
+                      subjectId={subject.id}
+                      playlists={getSubjectPlaylists(subject.id)}
+                      isExpanded={expandedSubjects.includes(subject.id)}
+                      onToggleExpand={toggleSubjectExpansion}
+                      onOpenPlaylist={handlePlaylistClick}
+                    />
                   )}
 
                   <div className="mt-4">
                     <button
                       onClick={() => setSelectedSubject(subject.id)}
-                      className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                      className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
                       View Notes
                     </button>
@@ -594,55 +557,8 @@ const FourthSemesterEENotes = () => {
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
         playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
         type={selectedPlaylistType}
+        onRefresh={refreshNotes}
       />
-
-      {/* Add Subject Modal for Owner */}
-      <Dialog open={showAddSubjectModal} onOpenChange={setShowAddSubjectModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
-              <Sparkles className="h-5 w-5 text-primary" /> Add Subject to 4th Sem EE
-            </DialogTitle>
-            <DialogDescription>
-              Create a new subject card instantly. It will appear with 0 files immediately and admins can upload notes for it.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-xs font-semibold text-foreground block mb-1.5">
-                Subject Name / Code <span className="text-red-500">*</span>
-              </label>
-              <Input
-                placeholder="e.g. Electrical Engg. Materials"
-                value={newSubName}
-                onChange={(e) => setNewSubName(e.target.value)}
-                className="text-sm"
-                autoFocus
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-foreground block mb-1.5">
-                Full Descriptive Name (Optional)
-              </label>
-              <Input
-                placeholder="e.g. Electrical Engineering Materials (EEM)"
-                value={newSubFullName}
-                onChange={(e) => setNewSubFullName(e.target.value)}
-                className="text-sm"
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" size="sm" onClick={() => setShowAddSubjectModal(false)} disabled={isAddingSub}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={handleCreateSubject} disabled={isAddingSub || !newSubName.trim()} className="gap-1.5">
-              {isAddingSub ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Create Subject
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
