@@ -421,8 +421,8 @@ const SeventhSemesterCSENotes = () => {
                   <div
                     className={`group border rounded-2xl p-5 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between ${
                       isOe
-                        ? 'border-teal-500/40 bg-teal-500/5 hover:border-teal-500'
-                        : 'border-border bg-card hover:border-emerald-500/60'
+                        ? 'border-teal-500/40 bg-teal-500/5 hover:border-teal-500 hover:bg-teal-500/10'
+                        : 'border-border bg-card hover:border-emerald-500/60 hover:bg-muted/30'
                     }`}
                     id={`subject-${subject.id}`}
                   >
@@ -435,7 +435,7 @@ const SeventhSemesterCSENotes = () => {
                               isOe ? 'bg-teal-600' : 'bg-emerald-600'
                             }`}
                           >
-                            {subject.notes.length} files
+                            {isOe ? '15 subjects' : `${subject.notes.length} files`}
                           </span>
                           <SubjectShareButton subjectName={subject.name} subjectId={subject.id} />
                         </div>
@@ -445,7 +445,7 @@ const SeventhSemesterCSENotes = () => {
                         {subject.name}
                       </h3>
                       {subject.description && (
-                        <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+                        <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
                           {subject.description}
                         </p>
                       )}
