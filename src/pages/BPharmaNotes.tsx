@@ -71,23 +71,28 @@ const BPharmaNotes = () => {
   const allSemSubjects = [...semSubjects, ...dynamicSubs.map(d => ({ name: d.name, fullName: d.fullName || d.name }))];
 
   // Group community notes by subject or special tags
-  const subjectsWithNotes = allSemSubjects.map(sub => {
-    const matched = (communityNotes || []).filter(cn =>
-      matchesSubject(cn.subject, sub.name) ||
-      cn.subject === sub.name ||
-      cn.subject === sub.fullName
-    );
-    return {
-      ...sub,
-      notes: matched.map(m => ({
-        id: m.id,
-        title: m.title,
-        url: m.file_url,
-        fileName: m.file_name,
-        uploadedBy: m.user_name || m.uploaded_by,
-      }))
-    };
-  });
+  const subjectsWithNotes = attachDynamicPlaylists(
+    allSemSubjects.map(sub => {
+      const matched = (communityNotes || []).filter(cn =>
+        matchesSubject(cn.subject, sub.name) ||
+        cn.subject === sub.name ||
+        cn.subject === sub.fullName
+      );
+      return {
+        ...sub,
+        id: sub.name,
+        playlists: { detailed: [], oneshot: [] },
+        notes: matched.map(m => ({
+          id: m.id,
+          title: m.title,
+          url: m.file_url,
+          fileName: m.file_name,
+          uploadedBy: m.user_name || m.uploaded_by,
+        }))
+      };
+    }),
+    communityPlaylists
+  );
 
   const pyqs = (communityNotes || []).filter(cn => 
     cn.material_type === 'pyqs' || 
@@ -221,6 +226,14 @@ const BPharmaNotes = () => {
                   </div>
                 </div>
 
+                <SubjectPlaylistSection
+                  subjectId={subject.name}
+                  playlists={getSubjectPlaylists(subject.name)}
+                  isExpanded={expandedPlaylists.includes(subject.name)}
+                  onToggleExpand={togglePlaylistExpansion}
+                  onOpenPlaylist={handlePlaylistClick}
+                />
+
                 {/* Expanded notes list */}
                 <AnimatePresence>
                   {isExpanded && (
@@ -312,6 +325,14 @@ const BPharmaNotes = () => {
       </div>
 
       <Footer />
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={selectedSubjectForPlaylist}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || [] : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
     </div>
   );
 };
