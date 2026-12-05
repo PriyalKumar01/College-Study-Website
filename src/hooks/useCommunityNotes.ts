@@ -60,7 +60,7 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     .filter((note) => note && note.material_type === 'instructions')
     .sort((a, b) => new Date(b.uploaded_at || 0).getTime() - new Date(a.uploaded_at || 0).getTime());
 
-  return { data, customSubjects, syllabi, instructions };
+  return { data, customSubjects, syllabi, instructions, playlists };
 }
 
 export function useCommunityNotes(category: string, semester?: string | string[]) {
@@ -159,6 +159,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     customSubjects: partitioned.customSubjects,
     syllabi: partitioned.syllabi,
     instructions: partitioned.instructions,
+    playlists: partitioned.playlists,
     loading,
     refetch: () => fetchNotes(true),
   };
