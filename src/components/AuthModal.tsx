@@ -612,8 +612,6 @@ Simply click one of the buttons below to log in or sign up immediately.`,
     if (isNumericOrRollNumber(firstName.trim())) {
       toast({ title: "Real Name Required", description: "Please enter your actual name, not your roll number.", variant: "destructive" });
       return;
-      toast({ title: "Missing Fields", description: "Please fill all required fields.", variant: "destructive" });
-      return;
     }
 
     if (!collegeType) {
@@ -692,8 +690,8 @@ Simply click one of the buttons below to log in or sign up immediately.`,
       const { error } = await supabase.auth.updateUser({
         password: password,
         data: {
-          first_name: firstName,
-          last_name: lastName,
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
           name: fullName,
           full_name: fullName,
           mobile_number: contactNo || null,
