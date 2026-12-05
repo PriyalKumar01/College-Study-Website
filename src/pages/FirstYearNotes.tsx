@@ -818,7 +818,7 @@ const FirstYearNotes = () => {
       notes: [],
     }));
 
-    return [...staticSubjects, ...dynamicSubs].map(sub => {
+    const merged = [...staticSubjects, ...dynamicSubs].map(sub => {
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
@@ -874,7 +874,8 @@ const FirstYearNotes = () => {
         notes: [...sub.notes, ...matchedCommunityNotes]
       };
     });
-  }, [allCommunityNotes, remoteCustomSubjects]);
+    return attachDynamicPlaylists(merged, communityPlaylists);
+  }, [allCommunityNotes, remoteCustomSubjects, communityPlaylists]);
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -1083,12 +1084,9 @@ const FirstYearNotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot' | 'workshop') => {
-    const sub = subjects.find(s => s.id === subjectId);
-    if (sub?.playlists?.[type] && sub.playlists[type]!.length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
