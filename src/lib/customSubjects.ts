@@ -338,6 +338,7 @@ export function extractDynamicSubjects(
     communityNotes.forEach(cn => {
       if (!cn?.subject) return;
       if (RESERVED_SUBJECT_TYPES.has(cn.material_type)) return;
+      if (isOpenElectiveEntry(cn)) return;
       addCandidate(cn.subject, cn.description);
     });
   }
@@ -351,8 +352,65 @@ export function extractDynamicSubjects(
   return Array.from(customMap.values());
 }
 
+export function attachDynamicPlaylists<T extends { id: string; name: string; playlists?: any }>(
+  subjects: T[],
+  dynamicPlaylists?: any[]
+): T[] {
+  if (!Array.isArray(dynamicPlaylists) || dynamicPlaylists.length === 0) {
+    return subjects;
+  }
+
+  return subjects.map((sub) => {
+    const existingPl = sub.playlists || { detailed: [], oneshot: [] };
+    const detailed = [...(existingPl.detailed || [])];
+    const oneshot = [...(existingPl.oneshot || [])];
+    const workshop = existingPl.workshop ? [...existingPl.workshop] : undefined;
+
+    const existingUrls = new Set(
+      [...detailed, ...oneshot, ...(workshop || [])]
+        .map((p: any) => (p?.url || '').trim())
+        .filter(Boolean)
+    );
+
+    const matched = dynamicPlaylists.filter((pl) =>
+      matchesSubject(pl.subject || '', sub.name, sub.id)
+    );
+
+    matched.forEach((pl) => {
+      const url = (pl.file_url || '').trim();
+      if (!url || existingUrls.has(url)) return;
+      existingUrls.add(url);
+
+      const fileTag = (pl.file_name || '').toLowerCase();
+      const desc = (pl.description || '').toLowerCase();
+      const isOneshot =
+        fileTag.includes('oneshot') ||
+        desc.includes('playlist_type:oneshot') ||
+        pl.title?.toLowerCase().includes('one shot');
+
+      const item = {
+        id: pl.id,
+        title: pl.title || 'Study Video',
+        url,
+        isCommunity: true,
+      };
+
+      if (isOneshot) {
+        oneshot.push(item);
+      } else {
+        detailed.push(item);
+      }
+    });
+
+    return {
+      ...sub,
+      playlists: workshop !== undefined ? { detailed, oneshot, workshop } : { detailed, oneshot },
+    };
+  });
+}
+
 /**
- * Merges static subjects with dynamic/custom subjects and attaches matching community notes.
+ * Merges static subjects with dynamic/custom subjects and attaches matching community notes & playlists.
  * Preserves all static subject properties, static notes, playlists, and ordering.
  */
 export function mergeSubjectsWithDynamic<T extends { id: string; name: string; notes: any[] }>(
