@@ -139,6 +139,9 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
     setIsLoading(false);
     setCaptchaToken(null);
     captchaRef.current?.resetCaptcha();
+    try {
+      sessionStorage.removeItem('csh_auth_modal_signup_step');
+    } catch {}
   }, []);
 
   const handleClose = useCallback(() => {
@@ -500,6 +503,9 @@ Simply click one of the buttons below to log in or sign up immediately.`,
           }
         } else {
           // New user or incomplete profile -> Move to Profile Completion
+          try {
+            sessionStorage.setItem('csh_auth_modal_signup_step', 'true');
+          } catch {}
           if (isHbtuEmail(email)) {
             setCollegeType('hbtu');
             const suggested = getHbtuSuggestedPassingYear(email);
