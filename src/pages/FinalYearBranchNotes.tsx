@@ -4,7 +4,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Download, Eye, FileText, Search, Sparkles, BookOpen,
-  Plus, Pencil, Trash2, X, ExternalLink, Loader2
+  Pencil, Trash2, X, ExternalLink, Loader2
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -16,11 +16,14 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
-import { getSubjectsOnly, SubjectInfo } from '@/data/courseStructure';
+import { getSubjectsOnly, OPEN_ELECTIVE_II_SUBJECTS } from '@/data/courseStructure';
 import {
   extractDynamicSubjects,
-  saveCustomSubject,
+  attachDynamicPlaylists,
+  isOpenElectiveEntry,
   saveRenamedSubject,
   deleteSubject,
   getDbSemester
@@ -62,13 +65,12 @@ const FinalYearBranchNotes = () => {
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
 
-  // Owner custom subject management states
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newSubName, setNewSubName] = useState('');
-  const [newSubFullName, setNewSubFullName] = useState('');
-  const [isSubmittingNew, setIsSubmittingNew] = useState(false);
-
+  // Owner subject rename/delete states
   const [editingSubject, setEditingSubject] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [isSubmittingRename, setIsSubmittingRename] = useState(false);
@@ -88,6 +90,7 @@ const FinalYearBranchNotes = () => {
     customSubjects: remoteCustomSubjects,
     syllabi,
     instructions,
+    playlists: communityPlaylists,
     loading: notesLoading,
     refetch: refreshNotes,
   } = useCommunityNotes('btech', semTags);
@@ -142,22 +145,41 @@ const FinalYearBranchNotes = () => {
   const allSubjects = useMemo(() => {
     const map = new Map<string, any>();
 
-    // Add static subjects
-    staticSubjects.forEach(s => map.set(s.name.toLowerCase(), s));
+    // Add static subjects (excluding duplicate OE entries so only 1 OE card renders)
+    staticSubjects.forEach(s => {
+      const lower = s.name.toLowerCase();
+      if (lower.includes('open elective') || lower === 'oe-ii' || lower === 'oe2') {
+        if (!map.has('open elective-ii')) {
+          map.set('open elective-ii', {
+            ...s,
+            id: 'oe-ii',
+            name: 'Open Elective-II',
+            fullName: `Open Elective-II (${OPEN_ELECTIVE_II_SUBJECTS.length} Courses)`,
+            icon: '🌟',
+            isOe: true,
+          });
+        }
+        return;
+      }
+      map.set(lower, s);
+    });
 
-    // Add dynamic subjects
+    // Add dynamic subjects (strictly exclude Open Elective courses)
     dynamicSubjects.forEach(s => {
-      if (!map.has(s.name.toLowerCase())) {
-        map.set(s.name.toLowerCase(), s);
+      const lower = s.name.toLowerCase();
+      if (isOpenElectiveEntry({ subject: s.name, description: s.fullName })) return;
+      if (lower.includes('open elective') || lower === 'oe-ii' || lower === 'oe2') return;
+      if (!map.has(lower)) {
+        map.set(lower, s);
       }
     });
 
-    // Ensure Open Elective-II is included for 7th Semester
-    if (semParam === '7' && !map.has('open elective-ii') && !map.has('oe-ii')) {
+    // Ensure Open Elective-II is included for 7th Semester (and 8th sem if in staticSubjects)
+    if (semParam === '7' && !map.has('open elective-ii')) {
       map.set('open elective-ii', {
         id: 'oe-ii',
         name: 'Open Elective-II',
-        fullName: 'Open Elective-II (OE-II) across HBTU Departments',
+        fullName: `Open Elective-II (${OPEN_ELECTIVE_II_SUBJECTS.length} Courses)`,
         icon: '🌟',
         isOe: true,
         isCustom: false,
