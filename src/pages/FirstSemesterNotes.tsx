@@ -21,7 +21,8 @@ import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { mergeSubjectsWithDynamic, attachDynamicPlaylists } from '@/lib/customSubjects';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 
 const FirstSemesterNotes = () => {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ const FirstSemesterNotes = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'ALL-1st Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'ALL-1st Semester');
 
   const subjectPlaylists = {
     chemistry: {
