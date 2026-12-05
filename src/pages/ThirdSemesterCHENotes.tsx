@@ -34,6 +34,27 @@ const ThirdSemesterCHENotes = () => {
   const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'CHE-3rd Semester');
 
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
+  const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+
+  const toggleSubjectExpansion = (subjectId: string) => {
+    setExpandedSubjects(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find(s => s.id === subjectId);
+    return (sub as any)?.playlists || { detailed: [], oneshot: [] };
+  };
   const staticSubjects = [
     {
       id: 'math2',
@@ -165,32 +186,36 @@ interface Note {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'CHE' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsWithDynamic.map((sub) => ({
-    ...sub,
-    notes: [
-      ...sub.notes.map(n => ({ ...n, isCommunity: false } as Note)),
-      ...(communityNotes || [])
-        .filter((cn) => {
-          if ((sub as any).isSpecial) return false;
-          if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
-            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
-            return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          return matchesSubject(cn.subject, sub.name, sub.id);
-        })
-        .map((cn) => ({
-          id: cn.id,
-          title: cn.title,
-          url: cn.file_url,
-          isCommunity: true,
-          fileName: cn.file_name,
-          uploadedBy: cn.uploaded_by,
-          userName: cn.user_name
-        } as Note))
-    ]
-  }));
+  const subjects = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map((sub) => ({
+      ...sub,
+      playlists: (sub as any).playlists || { detailed: [], oneshot: [] },
+      notes: [
+        ...sub.notes.map(n => ({ ...n, isCommunity: false } as Note)),
+        ...(communityNotes || [])
+          .filter((cn) => {
+            if ((sub as any).isSpecial) return false;
+            if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
+              return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
+            }
+            if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
+              return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
+            }
+            return matchesSubject(cn.subject, sub.name, sub.id);
+          })
+          .map((cn) => ({
+            id: cn.id,
+            title: cn.title,
+            url: cn.file_url,
+            isCommunity: true,
+            fileName: cn.file_name,
+            uploadedBy: cn.uploaded_by,
+            userName: cn.user_name
+          } as Note))
+      ]
+    })),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
