@@ -91,7 +91,7 @@ const HOME_CAROUSEL_SLIDES = [
 ];
 
 const Index = () => {
-  const { user, loading, isOwner } = useAuth();
+  const { user, loading, isOwner, isProfileComplete } = useAuth();
   const { rawCount } = useLiveStudentCount();
   const navigate = useNavigate();
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -100,12 +100,19 @@ const Index = () => {
   const [hasClosedInitialPopup, setHasClosedInitialPopup] = useState(false);
   const [currentHomeSlide, setCurrentHomeSlide] = useState(0);
 
-  // Close auth modal immediately if user session resolves as logged in
+  // Close auth modal once user is logged in and not completing Email OTP signup Step 2
   useEffect(() => {
-    if (user) {
+    const inSignupStep = (() => {
+      try {
+        return sessionStorage.getItem('csh_auth_modal_signup_step') === 'true';
+      } catch {
+        return false;
+      }
+    })();
+    if (user && (isProfileComplete || !inSignupStep)) {
       setShowAuthModal(false);
     }
-  }, [user]);
+  }, [user, isProfileComplete]);
 
   // If redirected here from a protected route or query parameter while unauthenticated, prompt sign-in/sign-up
   const location = useLocation();
