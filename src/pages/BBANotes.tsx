@@ -666,15 +666,6 @@ const BBANotes = () => {
                   uploadedInstructions={semInstructions}
                   onRefresh={refreshNotes}
                 />
-
-                {isOwner && (
-                  <button
-                    onClick={() => setShowAddModal(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-sm"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Add Subject (Owner)
-                  </button>
-                )}
               </div>
             </div>
           </div>
@@ -731,8 +722,7 @@ const BBANotes = () => {
                   className="h-full"
                 >
                   <div
-                    onClick={() => setSelectedSubject(subject.name)}
-                    className="group border border-border bg-card hover:border-primary/60 rounded-xl p-4 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between cursor-pointer"
+                    className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-200 hover:shadow-lg h-full flex flex-col justify-between"
                   >
                     <div>
                       {/* Header: Icon + File Count + Owner Controls */}
@@ -790,13 +780,17 @@ const BBANotes = () => {
                     </div>
 
                     {/* Card Action Button */}
-                    <div className="pt-3 border-t border-border mt-3">
+                    <div className="mt-3">
+                      <SubjectPlaylistSection
+                        subjectId={subject.id || subject.name}
+                        playlists={getSubjectPlaylists(subject.id || subject.name)}
+                        isExpanded={expandedPlaylists.includes(subject.id || subject.name)}
+                        onToggleExpand={togglePlaylistExpansion}
+                        onOpenPlaylist={handlePlaylistClick}
+                      />
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedSubject(subject.name);
-                        }}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
+                        onClick={() => setSelectedSubject(subject.name)}
+                        className="mt-3 w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>View Notes ({notesCount})</span>
@@ -808,66 +802,6 @@ const BBANotes = () => {
             })}
           </div>
         </div>
-
-        {/* Owner Add Subject Modal */}
-        <AnimatePresence>
-          {showAddModal && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-            >
-              <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-foreground">Add Subject to BBA {selectedSemester}</h3>
-                  <button onClick={() => setShowAddModal(false)} className="p-1 rounded hover:bg-muted text-muted-foreground">
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-                <form onSubmit={handleAddSubject} className="space-y-4">
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground">Subject Name & Code</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Digital Marketing (BBA 315)"
-                      value={newSubName}
-                      onChange={e => setNewSubName(e.target.value)}
-                      className="w-full mt-1 px-3 py-2 text-xs rounded-lg border border-border bg-background text-foreground focus:ring-1 focus:ring-primary"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground">Full Subject Title (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Advanced Digital Marketing & Social Media Strategy"
-                      value={newSubFullName}
-                      onChange={e => setNewSubFullName(e.target.value)}
-                      className="w-full mt-1 px-3 py-2 text-xs rounded-lg border border-border bg-background text-foreground focus:ring-1 focus:ring-primary"
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowAddModal(false)}
-                      className="px-3 py-2 text-xs rounded-lg border border-border hover:bg-muted font-semibold"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSubmittingNew}
-                      className="px-4 py-2 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
-                    >
-                      {isSubmittingNew ? 'Creating...' : 'Create Subject'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Owner Rename Subject Modal */}
         <AnimatePresence>
@@ -920,6 +854,14 @@ const BBANotes = () => {
         </AnimatePresence>
 
         <Footer />
+        <PlaylistModal
+          isOpen={showPlaylistModal}
+          onClose={() => setShowPlaylistModal(false)}
+          title={allSubjects.find(s => (s.id || s.name) === selectedSubjectForPlaylist)?.name || ''}
+          playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || [] : []}
+          type={selectedPlaylistType}
+          onRefresh={refreshNotes}
+        />
       </div>
     );
   }
