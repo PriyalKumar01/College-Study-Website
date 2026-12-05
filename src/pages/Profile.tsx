@@ -400,6 +400,7 @@ export default function Profile() {
       try {
         localStorage.setItem(`profile_completed_${user.id}`, 'true');
         localStorage.setItem('csh_profile_complete', 'true');
+        localStorage.setItem('csh_profile_complete_uid', user.id);
         if (finalAvatarUrl) {
           localStorage.setItem(`csh_avatar_${user.id}`, finalAvatarUrl);
           sessionStorage.setItem(`cached_avatar_${user.id}`, finalAvatarUrl);
