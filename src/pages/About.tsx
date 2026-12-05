@@ -68,7 +68,7 @@ const AboutStatCounterInline = ({ targetVal, decimals = 0, isK = false }: { targ
 };
 
 const About = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, isProfileComplete } = useAuth();
   const { rawCount } = useLiveStudentCount();
   const studentBaseK = Number((rawCount / 1000).toFixed(2)) || 3.29;
   const [stackIndex, setStackIndex] = useState(0);
@@ -76,10 +76,17 @@ const About = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
-    if (user) {
+    const inSignupStep = (() => {
+      try {
+        return sessionStorage.getItem('csh_auth_modal_signup_step') === 'true';
+      } catch {
+        return false;
+      }
+    })();
+    if (user && (isProfileComplete || !inSignupStep)) {
       setShowAuthModal(false);
     }
-  }, [user]);
+  }, [user, isProfileComplete]);
 
   useEffect(() => {
     if (loading || user) return;
