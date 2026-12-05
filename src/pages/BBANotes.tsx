@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download, ArrowLeft, FileText, ChevronRight,
-  ExternalLink, Search, Plus, Pencil, Trash2, X, Eye, BookOpen,
+  ExternalLink, Search, Pencil, Trash2, X, Eye, BookOpen,
   Briefcase, Sparkles, Loader2, Share2, MessageCircle
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -17,11 +17,13 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { getSubjectsOnly } from '@/data/courseStructure';
 import {
+  attachDynamicPlaylists,
   extractDynamicSubjects,
-  saveCustomSubject,
   saveRenamedSubject,
   deleteSubject
 } from '@/lib/customSubjects';
@@ -173,11 +175,6 @@ const BBANotes = () => {
   }, [selectedSemester, selectedSubject]);
 
   // Owner custom subject management states
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newSubName, setNewSubName] = useState('');
-  const [newSubFullName, setNewSubFullName] = useState('');
-  const [isSubmittingNew, setIsSubmittingNew] = useState(false);
-
   const [editingSubject, setEditingSubject] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [isSubmittingRename, setIsSubmittingRename] = useState(false);
