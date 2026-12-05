@@ -28,13 +28,34 @@ const BPharmaNotes = () => {
   const navigate = useNavigate();
   const [activeSem, setActiveSem] = useState<string>('1st Semester');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+  const [expandedPlaylists, setExpandedPlaylists] = useState<string[]>([]);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
 
   // Fetch real-time community & admin uploaded materials for B.Pharma
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('bpharma', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('bpharma', [
     activeSem,
     `BPHARMA-${activeSem}`,
     'bpharma'
   ]);
+
+  const togglePlaylistExpansion = (subjectId: string) => {
+    setExpandedPlaylists(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectName: string) => {
+    const sub = subjectsWithNotes.find((s: any) => s.name === subjectName || s.id === subjectName);
+    return (sub as any)?.playlists || { detailed: [], oneshot: [] };
+  };
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev =>
