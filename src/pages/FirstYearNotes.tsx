@@ -1546,71 +1546,19 @@ const FirstYearNotes = () => {
 
                       {/* Playlists Accordion & View Action */}
                       <div>
-                        {hasAnyPlaylist && (
-                          <div className="mt-2 pt-3 border-t border-border">
-                            <button
-                              className={`flex items-center justify-between w-full text-xs font-bold px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${
-                                expandedSubjects.includes(subject.id)
-                                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 shadow-xs'
-                                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                              }`}
-                              onClick={() => toggleSubjectExpansion(subject.id)}
-                            >
-                              <span className="flex items-center gap-1.5">
-                                <Play className="h-3 w-3 fill-emerald-600/30 text-emerald-600 dark:text-emerald-400" /> Curated Playlists
-                              </span>
-                              {expandedSubjects.includes(subject.id) ? (
-                                <ChevronDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              ) : (
-                                <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              )}
-                            </button>
-
-                            {expandedSubjects.includes(subject.id) && (
-                              <div className="mt-2 space-y-1">
-                                {hasDetailed && (
-                                  <button
-                                    className="w-full text-left text-xs py-2 px-2.5 rounded-lg border border-border/70 bg-card hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/30 transition-all text-foreground flex items-center justify-between cursor-pointer font-medium group/pl shadow-2xs"
-                                    onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                                  >
-                                    <span className="flex items-center gap-1.5">📚 Detailed Topics</span>
-                                    <span className="text-[10px] font-mono font-bold bg-muted group-hover/pl:bg-emerald-500/20 group-hover/pl:text-emerald-700 dark:group-hover/pl:text-emerald-300 px-1.5 py-0.5 rounded">
-                                      {playlists.detailed!.length}
-                                    </span>
-                                  </button>
-                                )}
-                                {hasOneshot && (
-                                  <button
-                                    className="w-full text-left text-xs py-2 px-2.5 rounded-lg border border-border/70 bg-card hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/30 transition-all text-foreground flex items-center justify-between cursor-pointer font-medium group/pl shadow-2xs"
-                                    onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                                  >
-                                    <span className="flex items-center gap-1.5">⚡ One Shot</span>
-                                    <span className="text-[10px] font-mono font-bold bg-muted group-hover/pl:bg-emerald-500/20 group-hover/pl:text-emerald-700 dark:group-hover/pl:text-emerald-300 px-1.5 py-0.5 rounded">
-                                      {playlists.oneshot!.length}
-                                    </span>
-                                  </button>
-                                )}
-                                {hasWorkshop && (
-                                  <button
-                                    className="w-full text-left text-xs py-2 px-2.5 rounded-lg border border-border/70 bg-card hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/30 transition-all text-foreground flex items-center justify-between cursor-pointer font-medium group/pl shadow-2xs"
-                                    onClick={() => handlePlaylistClick(subject.id, 'workshop')}
-                                  >
-                                    <span className="flex items-center gap-1.5">🔨 Workshop Practicals</span>
-                                    <span className="text-[10px] font-mono font-bold bg-muted group-hover/pl:bg-emerald-500/20 group-hover/pl:text-emerald-700 dark:group-hover/pl:text-emerald-300 px-1.5 py-0.5 rounded">
-                                      {playlists.workshop!.length}
-                                    </span>
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        )}
+                        <SubjectPlaylistSection
+                          subjectId={subject.id}
+                          playlists={playlists}
+                          isExpanded={expandedSubjects.includes(subject.id)}
+                          onToggleExpand={toggleSubjectExpansion}
+                          onOpenPlaylist={handlePlaylistClick}
+                        />
 
                         {/* View Notes Action Button */}
                         <div className="mt-3">
                           <button
                             onClick={() => setSelectedSubject(subject.id)}
-                            className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-border hover:bg-foreground hover:text-background transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-border group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <BookOpen className="h-3.5 w-3.5" />
                             {subject.notes.length === 0 ? "View Subject / Contribute" : "View Notes & PDFs"}
@@ -2172,6 +2120,7 @@ const FirstYearNotes = () => {
         playlists={getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || []}
         type={selectedPlaylistType}
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
+        onRefresh={refreshNotes}
       />
     </div>
   );
