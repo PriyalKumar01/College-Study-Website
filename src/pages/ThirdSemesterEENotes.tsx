@@ -110,15 +110,14 @@ const ThirdSemesterEENotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const playlistKey = subjectId as keyof typeof subjectPlaylists;
-    if (subjectPlaylists[playlistKey] && subjectPlaylists[playlistKey][type].length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find((s) => s.id === subjectId);
+    if ((sub as any)?.playlists) return (sub as any).playlists;
     const playlistKey = subjectId as keyof typeof subjectPlaylists;
     return subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
   };
@@ -206,7 +205,11 @@ const ThirdSemesterEENotes = () => {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'EE' });
   const allSubjectsList = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsList.map((sub) => ({
+  const subjects = attachDynamicPlaylists(
+    allSubjectsList.map((sub) => {
+      const playlistKey = sub.id as keyof typeof subjectPlaylists;
+      const basePl = (sub as any).playlists || subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...(sub.notes || []),
@@ -221,8 +224,15 @@ const ThirdSemesterEENotes = () => {
           uploadedBy: cn.uploaded_by,
           userName: cn.user_name
         }))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -430,15 +440,6 @@ const ThirdSemesterEENotes = () => {
         <div>
           <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
             <p className="text-xs font-bold tracking-[0.15em] uppercase text-muted-foreground">Study Resources</p>
-            {isOwner && (
-              <Button
-                size="sm"
-                onClick={() => setShowAddSubjectModal(true)}
-                className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Subject (Owner)
-              </Button>
-            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {subjects.map((subject, index) => (
