@@ -706,56 +706,15 @@ const activeFilteredSubjects = useMemo(() => {
                         </div>
                       </div>
 
-                      {/* Highlighted Curated Playlists Button (Matching 1st Year) */}
+                      {/* Curated Playlists */}
                       <div>
-                        {hasAnyPlaylist && (
-                          <div className="pt-3 border-t border-border">
-                            <button
-                              className={`flex items-center justify-between w-full text-xs font-bold px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${
-                                isExpanded
-                                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 shadow-xs'
-                                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                              }`}
-                              onClick={() => togglePlaylistExpansion(sub.key)}
-                            >
-                              <span className="flex items-center gap-1.5">
-                                <Play className="h-3 w-3 fill-emerald-600/30 text-emerald-600 dark:text-emerald-400" /> Curated Playlists
-                              </span>
-                              {isExpanded ? (
-                                <ChevronDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              ) : (
-                                <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                              )}
-                            </button>
-
-                            {isExpanded && (
-                              <div className="mt-2 space-y-1">
-                                {hasDetailed && (
-                                  <button
-                                    className="w-full text-left text-xs py-2 px-2.5 rounded-lg border border-border/70 bg-card hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/30 transition-all text-foreground flex items-center justify-between cursor-pointer font-medium group/pl shadow-2xs"
-                                    onClick={() => handleOpenPlaylist(sub, 'detailed')}
-                                  >
-                                    <span className="flex items-center gap-1.5">📚 Detailed Topics</span>
-                                    <span className="text-[10px] font-mono font-bold bg-muted group-hover/pl:bg-emerald-500/20 group-hover/pl:text-emerald-700 dark:group-hover/pl:text-emerald-300 px-1.5 py-0.5 rounded">
-                                      {sub.playlists.detailed.length}
-                                    </span>
-                                  </button>
-                                )}
-                                {hasOneshot && (
-                                  <button
-                                    className="w-full text-left text-xs py-2 px-2.5 rounded-lg border border-border/70 bg-card hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/30 transition-all text-foreground flex items-center justify-between cursor-pointer font-medium group/pl shadow-2xs"
-                                    onClick={() => handleOpenPlaylist(sub, 'oneshot')}
-                                  >
-                                    <span className="flex items-center gap-1.5">⚡ One Shot</span>
-                                    <span className="text-[10px] font-mono font-bold bg-muted group-hover/pl:bg-emerald-500/20 group-hover/pl:text-emerald-700 dark:group-hover/pl:text-emerald-300 px-1.5 py-0.5 rounded">
-                                      {sub.playlists.oneshot.length}
-                                    </span>
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        )}
+                        <SubjectPlaylistSection
+                          subjectId={sub.key}
+                          playlists={sub.playlists}
+                          isExpanded={isExpanded}
+                          onToggleExpand={togglePlaylistExpansion}
+                          onOpenPlaylist={(_, type) => handleOpenPlaylist(sub, type as 'detailed' | 'oneshot')}
+                        />
 
                         {/* Open Branch Notes Button */}
                         <div className="pt-2">
@@ -889,6 +848,7 @@ const activeFilteredSubjects = useMemo(() => {
           type={activePlaylistData.type}
           playlistType={activePlaylistData.type}
           playlists={activePlaylistData.playlists}
+          onRefresh={refreshSemNotes}
         />
       )}
 
