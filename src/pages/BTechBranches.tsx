@@ -28,6 +28,7 @@ import { shareContent } from "@/utils/shareUtils";
 import { Share2 } from "lucide-react";
 import Footer from "@/components/Footer";
 import { PlaylistModal } from "@/components/PlaylistModal";
+import { SubjectPlaylistSection } from "@/components/SubjectPlaylistSection";
 import { smartDownload, viewInBrowser } from "@/lib/downloadUtils";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -36,7 +37,7 @@ import {
 } from "@/data/semesterSubjectsCatalog";
 import { useCommunityNotes } from "@/hooks/useCommunityNotes";
 import { matchesSubject } from "@/utils/subjectMatcher";
-import { isSubjectDeleted, getRenamedSubjectsMap } from "@/lib/customSubjects";
+import { attachDynamicPlaylists, isSubjectDeleted, getRenamedSubjectsMap } from "@/lib/customSubjects";
 
 import cseItAimlImg from "@/assets/cse-it-aiml-thumbnail-new.png";
 import meImg from "@/assets/me-thumbnail-new.png";
