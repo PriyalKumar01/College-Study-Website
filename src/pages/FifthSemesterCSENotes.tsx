@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Eye,
@@ -21,6 +21,7 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
@@ -43,17 +44,17 @@ const FifthSemesterCSENotes = () => {
   };
 
   const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
-    const subject = subjects.find(s => s.id === subjectId);
-    if (subject?.playlists?.[type]?.length > 0) {
-      setSelectedSubjectForPlaylist(subjectId);
-      setSelectedPlaylistType(type);
-      setShowPlaylistModal(true);
-    }
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   const getSubjectPlaylists = (subjectId: string) => {
-    const subject = subjects.find(s => s.id === subjectId);
-    return subject?.playlists || { detailed: [], oneshot: [] };
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    if ((sub as any)?.playlists) return (sub as any).playlists;
+    const staticSub = (typeof staticSubjects !== 'undefined' ? staticSubjects.find((s: any) => s.id === subjectId) : null) as any;
+    if (staticSub?.playlists) return staticSub.playlists;
+    return { detailed: [], oneshot: [] };
   };
 
   const staticSubjects = [
@@ -269,7 +270,7 @@ const FifthSemesterCSENotes = () => {
     },
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-5th Semester', 'IT-5th Semester', 'CSE-AIML-5th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-5th Semester', 'IT-5th Semester', 'CSE-AIML-5th Semester']);
   
   interface Note {
     id?: string;
@@ -285,7 +286,10 @@ const FifthSemesterCSENotes = () => {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'CSE' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects = allSubjectsWithDynamic.map((sub) => ({
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map((sub) => {
+      const basePl = (sub as any).playlists || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...sub.notes.map(n => ({ ...n, isCommunity: false } as Note)),
@@ -310,8 +314,15 @@ const FifthSemesterCSENotes = () => {
           uploadedBy: cn.uploaded_by,
           userName: cn.user_name
         } as Note))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -537,52 +548,20 @@ const FifthSemesterCSENotes = () => {
                     </div>
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
 
-                    {subject.id !== 'pyqs' && (hasDetailedPlaylist || hasOneshotPlaylist) && (
-                      <div className="mt-3 pt-3 border-t border-border">
-                        <button
-                        className={`flex items-center justify-between w-full text-xs font-bold px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${
-                          expandedSubjects.includes(subject.id)
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 shadow-xs'
-                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                        }`}
-                        onClick={() => toggleSubjectExpansion(subject.id)}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Play className="h-3 w-3 fill-emerald-600/30 text-emerald-600 dark:text-emerald-400" /> Curated Playlists
-                        </span>
-                        {expandedSubjects.includes(subject.id) ? (
-                          <ChevronDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        )}
-                      </button>
-                        {expandedSubjects.includes(subject.id) && (
-                          <div className="mt-2 space-y-1">
-                            {hasDetailedPlaylist && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                              >
-                                📚 Detailed ({playlists.detailed.length})
-                              </button>
-                            )}
-                            {hasOneshotPlaylist && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                              >
-                                ⚡ One Shot ({playlists.oneshot.length})
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                    {subject.id !== 'pyqs' && subject.id !== 'assignments' && !(subject as any).isSpecial && (
+                      <SubjectPlaylistSection
+                        subjectId={subject.id}
+                        playlists={getSubjectPlaylists(subject.id)}
+                        isExpanded={expandedSubjects.includes(subject.id)}
+                        onToggleExpand={toggleSubjectExpansion}
+                        onOpenPlaylist={handlePlaylistClick}
+                      />
                     )}
 
                     <div className="mt-4">
                       <button
                         onClick={() => setSelectedSubject(subject.id)}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                       >
                         View Notes
                       </button>
@@ -598,10 +577,7 @@ const FifthSemesterCSENotes = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: subjects.length * 0.06, duration: 0.4 }}
             >
-              <div
-                className="group border border-yellow-500/50 hover:border-yellow-500 rounded-xl p-5 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 transition-all duration-300 hover:shadow-lg h-full flex flex-col cursor-pointer"
-                onClick={() => navigate('/fifth-semester-open-electives')}
-              >
+              <div className="group border border-yellow-500/50 hover:border-yellow-500 rounded-xl p-5 bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 transition-all duration-300 hover:shadow-lg h-full flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <span className="text-2xl">📚</span>
                   <span className="text-xs font-bold text-white bg-yellow-500 px-2 py-0.5 rounded-full">OE-I</span>
@@ -609,9 +585,7 @@ const FifthSemesterCSENotes = () => {
                 <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">Open Elective-I</h3>
                 <p className="text-xs text-muted-foreground mb-4">Cybersecurity, Business Ethics, Soft Skills, and more...</p>
                 <div className="mt-auto">
-                  <button className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-yellow-500/50 hover:bg-yellow-500 hover:text-white transition-all duration-200">
-                    View Electives
-                  </button>
+                  <button onClick={() => navigate('/fifth-semester-open-electives')} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-yellow-500/50 group-hover:bg-yellow-500 group-hover:text-white hover:bg-yellow-500 hover:text-white transition-all duration-200 cursor-pointer">View Open Electives</button>
                 </div>
               </div>
             </motion.div>
@@ -626,6 +600,7 @@ const FifthSemesterCSENotes = () => {
         playlists={getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || []}
         type={selectedPlaylistType}
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
+        onRefresh={refreshNotes}
       />
     </div>
   );
