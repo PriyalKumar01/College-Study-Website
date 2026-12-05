@@ -199,7 +199,7 @@ export const BranchSyllabusCard = ({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
-                {canManage && (
+                {isOwner && (
                   <button
                     onClick={() => {
                       setUploadTitle(title);
@@ -211,7 +211,7 @@ export const BranchSyllabusCard = ({
                   </button>
                 )}
               </>
-            ) : canManage ? (
+            ) : isOwner ? (
               <button
                 onClick={() => {
                   setUploadTitle(title);
