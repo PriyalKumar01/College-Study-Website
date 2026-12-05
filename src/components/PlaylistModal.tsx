@@ -1,14 +1,21 @@
 // Video: embedded YouTube course playlist viewer modal
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Play, Star, ListVideo, AlertCircle } from 'lucide-react';
+import { Play, ListVideo, AlertCircle, Trash2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { clearCachePrefix } from '@/lib/cacheUtils';
+import { RecommendationBadge } from '@/components/RecommendationBadge';
 
 export interface Playlist {
+  id?: string;
   title: string;
   url: string;
   recommended?: boolean;
+  isCommunity?: boolean;
 }
 
 export interface PlaylistModalProps {
@@ -20,10 +27,10 @@ export interface PlaylistModalProps {
   subjectPlaylists?: Record<string, { detailed?: Playlist[]; oneshot?: Playlist[]; workshop?: Playlist[] }>;
   type?: 'detailed' | 'oneshot' | 'workshop';
   playlistType?: 'detailed' | 'oneshot' | 'workshop';
+  onRefresh?: () => void;
 }
 
-// Generate consistent gradient based on string
-const getGradient = (str: string, index: number) => {
+const getGradient = (_str: string, index: number) => {
   const gradients = [
     'from-blue-500 to-purple-600',
     'from-emerald-500 to-teal-600',
@@ -39,6 +46,88 @@ const getGradient = (str: string, index: number) => {
   return gradients[index % gradients.length];
 };
 
+function getYouTubeVideoId(url: string): string | null {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
+  );
+  return match ? match[1] : null;
+}
+
+const PlaylistThumbnail = ({
+  playlist,
+  index,
+  modalType,
+}: {
+  playlist: Playlist;
+  index: number;
+  modalType: 'detailed' | 'oneshot' | 'workshop';
+}) => {
+  const videoId = getYouTubeVideoId(playlist.url);
+  const isPlaylistOnly = playlist.url.includes('playlist?list=') && !videoId;
+  const [thumbSrc, setThumbSrc] = useState<string | null>(() =>
+    videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null
+  );
+  const [failed, setFailed] = useState(false);
+
+  // For pure playlist URLs without a video ID, try fetching thumbnail via noembed (CORS-friendly)
+  useEffect(() => {
+    setFailed(false);
+    if (videoId) {
+      setThumbSrc(`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`);
+      return;
+    }
+    setThumbSrc(null);
+    if (!isPlaylistOnly) return;
+
+    let cancelled = false;
+    fetch(`https://noembed.com/embed?url=${encodeURIComponent(playlist.url)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.thumbnail_url) {
+          setThumbSrc(data.thumbnail_url);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [playlist.url, videoId, isPlaylistOnly]);
+
+  const handleImgError = () => {
+    if (videoId && thumbSrc && thumbSrc.includes('maxresdefault.jpg')) {
+      setThumbSrc(`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`);
+      return;
+    }
+    setFailed(true);
+  };
+
+  if (!thumbSrc || failed) {
+    return (
+      <div
+        className={`w-full h-32 rounded-lg mb-3 bg-gradient-to-br ${getGradient(
+          playlist.title,
+          index
+        )} flex flex-col items-center justify-center text-white p-3`}
+      >
+        <ListVideo className="h-10 w-10 mb-2 opacity-90" />
+        <p className="text-xs font-medium text-center leading-tight opacity-90 line-clamp-2">
+          {playlist.title}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={thumbSrc}
+      alt={playlist.title}
+      className="w-full h-32 object-cover rounded-lg mb-3 bg-muted"
+      onError={handleImgError}
+    />
+  );
+};
+
 export const PlaylistModal = ({
   isOpen,
   onClose,
@@ -47,7 +136,8 @@ export const PlaylistModal = ({
   playlists,
   subjectPlaylists,
   type,
-  playlistType
+  playlistType,
+  onRefresh,
 }: PlaylistModalProps) => {
   const modalTitle = title || subjectName || 'Playlists';
   const modalType: 'detailed' | 'oneshot' | 'workshop' = type || playlistType || 'detailed';
