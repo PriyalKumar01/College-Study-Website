@@ -3499,7 +3499,9 @@ const OwnerDashboard = () => {
                                     ? 'Syllabus'
                                     : material.material_type === 'instructions'
                                       ? 'Instructions'
-                                      : 'Notes'}
+                                      : material.material_type === 'playlist'
+                                        ? 'Playlist'
+                                        : 'Notes'}
                             </span>
                             <div className="flex items-center gap-1.5 min-w-0">
                               <span className="inline-flex items-center bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-bold border border-purple-500/25 px-2 py-0.5 rounded-md truncate max-w-[170px]">
