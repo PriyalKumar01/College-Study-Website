@@ -416,6 +416,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           try {
             localStorage.removeItem('csh_approval_status');
             localStorage.removeItem('csh_profile_complete');
+            localStorage.removeItem('csh_profile_complete_uid');
           } catch {}
         } else {
           setLoading(false);
@@ -458,6 +459,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           try {
             localStorage.removeItem('csh_approval_status');
             localStorage.removeItem('csh_profile_complete');
+            localStorage.removeItem('csh_profile_complete_uid');
           } catch {}
         }
       } catch (err) {
@@ -504,9 +506,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     // Check ban and approval on mount with long cache TTL (2 hours) to prevent egress & log spikes
     checkBanAndApproval(user);
 
-    // Refresh profile completion quietly only once per session mount if not yet complete
+    // Refresh profile completion quietly only once per session mount if not yet verified for this user
     try {
-      if (localStorage.getItem('csh_profile_complete') !== 'true') {
+      if (
+        localStorage.getItem('csh_profile_complete') !== 'true' ||
+        localStorage.getItem('csh_profile_complete_uid') !== user.id
+      ) {
         checkProfileCompletion(user);
       }
     } catch {}
@@ -534,6 +539,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     localStorage.removeItem('csh_banned_user');
     localStorage.removeItem('csh_approval_status');
     localStorage.removeItem('csh_profile_complete');
+    localStorage.removeItem('csh_profile_complete_uid');
     if (user?.id) {
       localStorage.removeItem(`profile_completed_${user.id}`);
       localStorage.removeItem(`csh_avatar_${user.id}`);
