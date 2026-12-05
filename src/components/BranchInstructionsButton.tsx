@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Plus, Trash2, BookOpen, Loader2, ListChecks } from 'lucide-react';
+import { Sparkles, Plus, Trash2, BookOpen, Loader2, ListChecks, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -178,7 +178,11 @@ export const BranchInstructionsButton = ({
                     setTitle(`${branchLabel} — Study Strategy & Subject Guide`);
                     setShowAddForm(v => !v);
                   }}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold gap-1.5"
+                  className={
+                    showAddForm
+                      ? 'bg-red-600 hover:bg-red-500 text-white text-xs font-bold gap-1.5'
+                      : 'bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold gap-1.5'
+                  }
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {showAddForm ? 'Close Editor' : 'Add Instructions'}
