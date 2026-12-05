@@ -206,7 +206,7 @@ const FinalYearBranchNotes = () => {
     const list = Array.from(map.values());
 
     // Associate notes with each subject
-    return list.map(sub => {
+    const withNotes = list.map(sub => {
       if (sub.id === 'pyqs') {
         const pyqNotes = relevantNotes.filter(n => n.material_type === 'pyqs' || (n.subject && n.subject.toLowerCase().includes('pyq')));
         return { ...sub, notes: pyqNotes };
@@ -215,10 +215,20 @@ const FinalYearBranchNotes = () => {
         const assignNotes = relevantNotes.filter(n => n.material_type === 'assignments' || (n.subject && n.subject.toLowerCase().includes('assignment')));
         return { ...sub, notes: assignNotes };
       }
-      const matched = relevantNotes.filter(n => matchesSubject(n.subject, sub.name, sub.id));
+      if (sub.isOe || sub.id === 'oe-ii') {
+        const oeNotes = relevantNotes.filter(n =>
+          isOpenElectiveEntry(n) ||
+          (n.subject || '').toLowerCase().includes('open elective') ||
+          (n.subject || '').toLowerCase().includes('oe-ii')
+        );
+        return { ...sub, notes: oeNotes };
+      }
+      const matched = relevantNotes.filter(n => !isOpenElectiveEntry(n) && matchesSubject(n.subject, sub.name, sub.id));
       return { ...sub, notes: matched };
     });
-  }, [staticSubjects, dynamicSubjects, relevantNotes, semParam]);
+
+    return attachDynamicPlaylists(withNotes, communityPlaylists);
+  }, [staticSubjects, dynamicSubjects, relevantNotes, communityPlaylists, semParam]);
 
   // Filtered subjects by search query
   const filteredSubjects = useMemo(() => {
@@ -230,42 +240,16 @@ const FinalYearBranchNotes = () => {
     );
   }, [allSubjects, searchQuery]);
 
-  // Handle Owner Add Subject
-  const handleAddSubject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isOwner) return;
-    const trimmed = newSubName.trim();
-    if (!trimmed) {
-      toast({ title: 'Name required', description: 'Please enter a subject name.', variant: 'destructive' });
-      return;
-    }
+  const toggleSubjectExpansion = (subjectId: string) => {
+    setExpandedSubjects(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
 
-    setIsSubmittingNew(true);
-    try {
-      await saveCustomSubject(
-        'btech',
-        semesterStr,
-        branchParam,
-        {
-          name: trimmed,
-          fullName: newSubFullName.trim() || trimmed,
-        },
-        user
-      );
-      toast({
-        title: 'Subject Created! 🎓',
-        description: `"${trimmed}" is now active in ${branchParam} ${semesterStr}. You and other admins can now upload notes for it!`,
-      });
-      setNewSubName('');
-      setNewSubFullName('');
-      setShowAddModal(false);
-      setRefreshKey(k => k + 1);
-      refreshNotes();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' });
-    } finally {
-      setIsSubmittingNew(false);
-    }
+  const handleOpenPlaylist = (subjectId: string, type: 'detailed' | 'oneshot' | 'workshop') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
   };
 
   // Handle Owner Rename Subject
@@ -354,20 +338,20 @@ const FinalYearBranchNotes = () => {
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <Navbar />
 
-      {/* Hero Header */}
-      <div className="bg-slate-900 text-slate-100 dark:bg-slate-950 pt-14 pb-12 px-4 sm:px-8 border-b border-slate-800">
+      {/* Hero Header (Slim & Compact) */}
+      <div className="bg-slate-900 text-slate-100 dark:bg-slate-950 pt-5 pb-5 px-4 sm:px-8 border-b border-slate-800">
         <div className="max-w-6xl mx-auto">
           <button
             onClick={() => navigate(`/btech-notes/fourth-year/semester-${semParam}`)}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer text-slate-300"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-65 hover:opacity-100 transition-opacity mb-2.5 cursor-pointer text-slate-300"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to {semParam}th Semester Branches
           </button>
 
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className="bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span className="bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
                   OFFICIAL HBTU CURRICULUM
                 </span>
                 <span className="text-xs text-slate-400">
@@ -375,15 +359,15 @@ const FinalYearBranchNotes = () => {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2 text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-1 text-white">
                 {branchMeta.fullName}
               </h1>
-              <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-snug">
                 {branchMeta.description}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 md:pt-2">
+            <div className="flex items-center gap-2 shrink-0">
               <BranchInstructionsButton
                 branchLabel={`${branchParam} ${semesterStr}`}
                 dbSemester={dbSemester}
