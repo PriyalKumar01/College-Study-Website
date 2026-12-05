@@ -60,7 +60,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const [isProfileComplete, setIsProfileComplete] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('csh_profile_complete') === 'true';
+      return (
+        localStorage.getItem('csh_profile_complete') === 'true' &&
+        Boolean(localStorage.getItem('csh_profile_complete_uid'))
+      );
     } catch {
       return false;
     }
@@ -264,24 +267,24 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setIsProfileComplete(false);
       try {
         localStorage.removeItem('csh_profile_complete');
+        localStorage.removeItem('csh_profile_complete_uid');
       } catch {}
       return false;
     }
 
-    // Fast path: if already marked complete locally, don't query Supabase
+    // If localStorage belongs to a different user, clear stale completion flags immediately
     try {
-      if (
-        localStorage.getItem('csh_profile_complete') === 'true' ||
-        localStorage.getItem(`profile_completed_${userObj.id}`) === 'true'
-      ) {
-        setIsProfileComplete(true);
-        return true;
+      const cachedUid = localStorage.getItem('csh_profile_complete_uid');
+      if (cachedUid && cachedUid !== userObj.id) {
+        localStorage.removeItem('csh_profile_complete');
+        localStorage.removeItem('csh_profile_complete_uid');
       }
     } catch {}
 
     const meta = userObj.user_metadata || {};
     const metaFirstName = (meta.first_name || meta.name || '').trim();
     const hasCompleteMeta = Boolean(
+      meta.profile_completed !== false &&
       (meta.profile_completed === true || meta.college) &&
       metaFirstName &&
       metaFirstName.toLowerCase() !== 'user' &&
