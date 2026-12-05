@@ -10,7 +10,7 @@ import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Plus, Sparkles, Loader2, Eye,
+import { Download, ArrowLeft, FileText, Trash2, ExternalLink, Eye,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -20,18 +20,19 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { extractDynamicSubjects, saveCustomSubject, deleteCustomSubject } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, deleteCustomSubject } from '@/lib/customSubjects';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
 const ThirdSemesterEENotes = () => {
   const navigate = useNavigate();
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-3rd Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'EE-3rd Semester');
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
@@ -40,40 +41,6 @@ const ThirdSemesterEENotes = () => {
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
-
-  const [showAddSubjectModal, setShowAddSubjectModal] = useState(false);
-  const [newSubName, setNewSubName] = useState('');
-  const [newSubFullName, setNewSubFullName] = useState('');
-  const [isAddingSub, setIsAddingSub] = useState(false);
-
-  const handleCreateSubject = async () => {
-    if (!newSubName.trim()) {
-      toast({ title: 'Name required', description: 'Please enter a subject name.', variant: 'destructive' });
-      return;
-    }
-    setIsAddingSub(true);
-    try {
-      await saveCustomSubject(
-        'btech',
-        '3rd Semester',
-        'EE',
-        {
-          name: newSubName.trim(),
-          fullName: newSubFullName.trim() || newSubName.trim()
-        },
-        user
-      );
-      toast({ title: 'Subject Created! 🎓', description: `"${newSubName.trim()}" is now live with 0 files. Admins can upload notes for it!` });
-      setNewSubName('');
-      setNewSubFullName('');
-      setShowAddSubjectModal(false);
-      refreshNotes();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' });
-    } finally {
-      setIsAddingSub(false);
-    }
-  };
 
   const handleDeleteCustomSubject = async (subName: string) => {
     if (!window.confirm(`Are you sure you want to delete the custom subject "${subName}"?`)) return;
