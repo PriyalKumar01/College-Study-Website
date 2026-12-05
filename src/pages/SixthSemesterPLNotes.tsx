@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Trash2, ExternalLink, Eye } from 'lucide-react';
@@ -16,6 +16,8 @@ import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -25,7 +27,28 @@ const SixthSemesterPLNotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-6th Semester');
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
+  const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+
+  const toggleSubjectExpansion = (subjectId: string) => {
+    setExpandedSubjects(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    return (sub as any)?.playlists || { detailed: [], oneshot: [] };
+  };
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-6th Semester');
 
   const staticSubjects = [
     {
@@ -90,7 +113,10 @@ const SixthSemesterPLNotes = () => {
   const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'PL' });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
-  const subjects: any[] = allSubjectsWithDynamic.map(sub => ({
+  const subjects: any[] = attachDynamicPlaylists(
+    allSubjectsWithDynamic.map((sub) => {
+      const basePl = (sub as any).playlists || { detailed: [], oneshot: [] };
+      return {
     ...sub,
     notes: [
       ...sub.notes,
@@ -105,8 +131,15 @@ const SixthSemesterPLNotes = () => {
           uploadedBy: cn.uploaded_by,
           userName: cn.user_name
         }))
-    ]
-  }));
+    ],
+        playlists: {
+          detailed: [...(basePl.detailed || [])],
+          oneshot: [...(basePl.oneshot || [])],
+        },
+      };
+    }),
+    communityPlaylists
+  );
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -239,16 +272,14 @@ const SixthSemesterPLNotes = () => {
             if (subject.isSpecial) {
               return (
                 <motion.div key={subject.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.4 }}>
-                  <div className="group border-2 border-primary/35 bg-gradient-to-br from-primary/5 to-purple-500/5 hover:border-primary rounded-xl p-5 transition-all duration-300 hover:shadow-lg h-full flex flex-col relative cursor-pointer" id={`subject-${subject.id}`} data-subject-id={subject.id} data-subject-name={subject.name} onClick={() => navigate('/sixth-semester-open-electives')}>
+                  <div className="group border-2 border-primary/35 bg-gradient-to-br from-primary/5 to-purple-500/5 hover:border-primary rounded-xl p-5 transition-all duration-300 hover:shadow-lg h-full flex flex-col relative" id={`subject-${subject.id}`} data-subject-id={subject.id} data-subject-name={subject.name}>
                     <div className="flex items-start justify-between mb-4">
                       <span className="text-2xl">{subject.icon}</span>
-                      <span className="text-[10px] font-bold tracking-wider uppercase bg-primary text-white px-2 py-0.5 rounded">Elective</span>
+                      <span className="text-[10px] font-bold tracking-wider uppercase bg-primary text-white px-2 py-0.5 rounded-full">7 subjects</span>
                     </div>
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-2">{subject.name}</h3>
                     <p className="text-xs text-muted-foreground mb-4 flex-1">Open electives portal for 6th semester.</p>
-                    <button className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-primary/30 hover:bg-primary hover:text-white transition-all duration-200">
-                      View Open Electives
-                    </button>
+                    <button onClick={() => navigate('/sixth-semester-open-electives')} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-primary/30 group-hover:bg-primary group-hover:text-white hover:bg-primary hover:text-white transition-all duration-200 cursor-pointer">View Open Electives</button>
                   </div>
                 </motion.div>
               );
@@ -267,8 +298,28 @@ const SixthSemesterPLNotes = () => {
                     </div>
                     <h3 className="font-semibold text-foreground text-sm leading-tight mb-2">{subject.name}</h3>
                   </div>
-                  <button onClick={() => setSelectedSubject(subject.id)} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200 mt-4">
+                  {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+
+                    <SubjectPlaylistSection
+
+                      subjectId={subject.id}
+
+                      playlists={getSubjectPlaylists(subject.id)}
+
+                      isExpanded={expandedSubjects.includes(subject.id)}
+
+                      onToggleExpand={toggleSubjectExpansion}
+
+                      onOpenPlaylist={handlePlaylistClick}
+
+                    />
+
+                  )}
+
+                  <button onClick={() => setSelectedSubject(subject.id)} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer mt-4">
+
                     View Notes
+
                   </button>
                 </div>
               </motion.div>
@@ -277,6 +328,14 @@ const SixthSemesterPLNotes = () => {
         </div>
       </div>
       <Footer />
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={subjects.find((s: any) => s.id === selectedSubjectForPlaylist)?.name || ''}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
     </div>
   );
 };
