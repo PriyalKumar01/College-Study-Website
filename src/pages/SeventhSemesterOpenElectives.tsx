@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, ExternalLink, Trash2, Search, Eye } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
@@ -10,8 +10,10 @@ import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { attachDynamicPlaylists } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -186,16 +188,19 @@ const OE_II_COURSES: OeSubjectDefinition[] = [
 
 const SeventhSemesterOpenElectives = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const sourceBranch = searchParams.get('source');
+  const sourceSem = searchParams.get('sem') || '7';
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
-  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
     '7th Semester',
     'CSE-7th Semester',
     'IT-7th Semester',
