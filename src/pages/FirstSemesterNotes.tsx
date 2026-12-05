@@ -476,52 +476,20 @@ const FirstSemesterNotes = () => {
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-1 flex-1">{subject.name}</h3>
 
                     {/* Playlist section */}
-                    {subject.id !== 'pyqs' && (playlists.detailed.length > 0 || playlists.oneshot.length > 0 || (playlists.workshop && playlists.workshop.length > 0)) && (
-                      <div className="mt-3 pt-3 border-t border-border">
-                        <button
-                          className="flex items-center justify-between w-full text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                          onClick={() => toggleSubjectExpansion(subject.id)}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <Play className="h-3 w-3" /> Study Playlists
-                          </span>
-                          {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                        </button>
-                        {isExpanded && (
-                          <div className="mt-2 space-y-1">
-                            {playlists.detailed.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'detailed')}
-                              >
-                                📚 Detailed ({playlists.detailed.length})
-                              </button>
-                            )}
-                            {playlists.oneshot.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'oneshot')}
-                              >
-                                ⚡ One Shot ({playlists.oneshot.length})
-                              </button>
-                            )}
-                            {subject.id === 'workshop' && playlists.workshop && playlists.workshop.length > 0 && (
-                              <button
-                                className="w-full text-left text-xs py-1.5 px-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                                onClick={() => handlePlaylistClick(subject.id, 'workshop')}
-                              >
-                                🔧 Workshop ({playlists.workshop.length})
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                    {subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+                      <SubjectPlaylistSection
+                        subjectId={subject.id}
+                        playlists={playlists}
+                        isExpanded={isExpanded}
+                        onToggleExpand={toggleSubjectExpansion}
+                        onOpenPlaylist={handlePlaylistClick}
+                      />
                     )}
 
                     <div className="mt-4">
                       <button
                         onClick={() => setSelectedSubject(subject.id)}
-                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 hover:bg-foreground hover:text-background transition-all duration-200"
+                        className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                       >
                         View Notes
                       </button>
@@ -542,6 +510,7 @@ const FirstSemesterNotes = () => {
         title={subjects.find(s => s.id === selectedSubjectForPlaylist)?.name || ''}
         playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || [] : []}
         type={selectedPlaylistType}
+        onRefresh={refreshNotes}
       />
     </div>
   );
