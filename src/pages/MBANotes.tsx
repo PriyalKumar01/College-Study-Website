@@ -6,6 +6,8 @@ import { Download, ArrowLeft, FileText, ChevronDown, ChevronRight, ExternalLink 
 import { useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
@@ -16,6 +18,27 @@ import { matchesSubject } from '@/utils/subjectMatcher';
 const MBANotes = () => {
   const navigate = useNavigate();
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
+  const [expandedPlaylists, setExpandedPlaylists] = useState<string[]>([]);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
+
+  const togglePlaylistExpansion = (subjectId: string) => {
+    setExpandedPlaylists(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
+  };
+
+  const handlePlaylistClick = (subjectId: string, type: 'detailed' | 'oneshot') => {
+    setSelectedSubjectForPlaylist(subjectId);
+    setSelectedPlaylistType(type);
+    setShowPlaylistModal(true);
+  };
+
+  const getSubjectPlaylists = (subjectId: string) => {
+    const sub = subjects.find((s: any) => s.id === subjectId);
+    return (sub as any)?.playlists || { detailed: [], oneshot: [] };
+  };
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev => 
@@ -239,6 +262,14 @@ const MBANotes = () => {
                     </button>
                   </div>
 
+                  <SubjectPlaylistSection
+                    subjectId={subject.id}
+                    playlists={getSubjectPlaylists(subject.id)}
+                    isExpanded={expandedPlaylists.includes(subject.id)}
+                    onToggleExpand={togglePlaylistExpansion}
+                    onOpenPlaylist={handlePlaylistClick}
+                  />
+
                   {isExpanded && (
                     <div className="mt-5 pt-5 border-t border-border space-y-4 animate-fade-in">
                       <h4 className="text-xs font-bold tracking-wider uppercase text-muted-foreground flex items-center gap-1.5">
@@ -353,6 +384,14 @@ const MBANotes = () => {
         </div>
       </div>
       <Footer />
+      <PlaylistModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        title={subjects.find((s: any) => s.id === selectedSubjectForPlaylist)?.name || ''}
+        playlists={selectedSubjectForPlaylist ? getSubjectPlaylists(selectedSubjectForPlaylist)[selectedPlaylistType] || [] : []}
+        type={selectedPlaylistType}
+        onRefresh={refreshNotes}
+      />
     </div>
   );
 };
