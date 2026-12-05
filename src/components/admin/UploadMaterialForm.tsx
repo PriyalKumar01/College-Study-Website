@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, ArrowLeft, CheckCircle2, Loader2, X, AlertTriangle,
   GraduationCap, BookOpen, Briefcase, Database, Code, Globe,
-  Sparkles, ChevronRight, Plus, Pencil, Trash2, Star, RotateCcw, ListChecks
+  Sparkles, ChevronRight, Plus, Pencil, Trash2, Star, RotateCcw, ListChecks, Play, Link2
 } from 'lucide-react';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
@@ -85,7 +85,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [semester, setSemester] = useState('');
   const [subject, setSubject] = useState('');
   const [oeSubject, setOeSubject] = useState('');
-  const [materialType, setMaterialType] = useState<'notes' | 'pyqs' | 'assignments' | 'book' | 'practical_file' | 'syllabus' | 'instructions'>('notes');
+  const [materialType, setMaterialType] = useState<'notes' | 'pyqs' | 'assignments' | 'book' | 'practical_file' | 'syllabus' | 'instructions' | 'playlist'>('notes');
+  const [playlistType, setPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
+  const [playlistUrl, setPlaylistUrl] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -277,7 +279,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         data.forEach((row: any) => {
           const rawSub = (row.subject || '').trim();
           if (!rawSub) return;
-          if (row.material_type === 'syllabus' || row.material_type === 'instructions') return;
+          if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'playlist') return;
           if (reserved.has(rawSub.toLowerCase())) return;
           if (!seen.has(rawSub.toLowerCase())) {
             seen.set(rawSub.toLowerCase(), {
