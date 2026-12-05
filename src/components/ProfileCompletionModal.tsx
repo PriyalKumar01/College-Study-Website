@@ -307,6 +307,7 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
             }
 
             setAcceptedTerms(false);
+            setHasChecked(true);
             setIsOpen(true);
         } catch (err) {
             console.error("Profile check failed:", err);
@@ -423,7 +424,7 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
         try {
             const { error: rpcErr } = await supabase.rpc("upsert_my_profile", {
                 p_first_name: effectiveFirstName || undefined,
-                p_last_name: effectiveLastName || undefined,
+                p_last_name: effectiveLastName,
                 p_college: targetCollege,
                 p_branch: targetBranch,
                 p_year: targetYear,
@@ -464,6 +465,7 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
 
         try {
             localStorage.setItem('csh_profile_complete', 'true');
+            localStorage.setItem('csh_profile_complete_uid', user.id);
             localStorage.setItem(`profile_completed_${user.id}`, 'true');
         } catch {
             // Ignore storage access error
