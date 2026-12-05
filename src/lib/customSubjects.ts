@@ -1,6 +1,10 @@
 /** Custom subjects manager with safe zero-note deletion verification */
 // Curriculum: dynamic open elective and custom subject mapping
-import { SubjectInfo } from '@/data/courseStructure';
+import {
+  SubjectInfo,
+  ALL_OPEN_ELECTIVE_I_SUBJECTS,
+  OPEN_ELECTIVE_II_SUBJECTS,
+} from '@/data/courseStructure';
 import { supabase } from '@/integrations/supabase/client';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -250,7 +254,23 @@ export async function saveCustomSubject(
   }
 }
 
-const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions']);
+const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions', 'playlist']);
+
+const ALL_OE_COURSE_NAMES = new Set(
+  [...ALL_OPEN_ELECTIVE_I_SUBJECTS, ...OPEN_ELECTIVE_II_SUBJECTS].map((oe) => oe.name.trim().toLowerCase())
+);
+
+export function isOpenElectiveEntry(row: { subject?: string | null; description?: string | null }): boolean {
+  const sub = (row?.subject || '').trim().toLowerCase();
+  const desc = (row?.description || '').trim().toLowerCase();
+  if (desc.includes('open elective:') || desc.includes('(oe-i)') || desc.includes('(oe-ii)')) {
+    return true;
+  }
+  if (sub && ALL_OE_COURSE_NAMES.has(sub)) {
+    return true;
+  }
+  return false;
+}
 
 function isReservedSubjectName(name: string): boolean {
   const lower = (name || '').trim().toLowerCase();
