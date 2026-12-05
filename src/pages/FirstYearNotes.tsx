@@ -57,7 +57,8 @@ import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
-import { extractDynamicSubjects } from '@/lib/customSubjects';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
+import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { parseInstructionsPayload } from '@/components/admin/InstructionsEditorFields';
 
@@ -191,7 +192,7 @@ const FirstYearNotes = () => {
   };
 
   // Fetch community notes for all 1st year semester tags so no uploads are missed
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
 
 
   const staticSubjects: Subject[] = [
