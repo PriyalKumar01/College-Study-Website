@@ -239,13 +239,14 @@ export function ProfileCompletionModal({ forceOpen = false, inline = false }: Pr
                 localStorage.getItem(`profile_completed_${user.id}`) === 'true'
             );
             const hasCompleteDetails = Boolean(existingFirstName && existingCollege && existingBranch && existingYear);
-            const isAlreadyComplete = hasCompleteDetails || isCompletedInStorage || isProfileComplete;
+            const isAlreadyComplete = hasCompleteDetails || (isProfileComplete && isCompletedForThisUser);
 
             if (isAlreadyComplete && !forceOpen) {
                 setIsOpen(false);
                 setHasChecked(true);
                 try {
                     localStorage.setItem('csh_profile_complete', 'true');
+                    localStorage.setItem('csh_profile_complete_uid', user.id);
                     localStorage.setItem(`profile_completed_${user.id}`, 'true');
                 } catch {
                     // Ignore storage access error
