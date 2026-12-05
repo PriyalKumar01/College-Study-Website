@@ -298,12 +298,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setIsProfileComplete(true);
       try {
         localStorage.setItem('csh_profile_complete', 'true');
+        localStorage.setItem('csh_profile_complete_uid', userObj.id);
         localStorage.setItem(`profile_completed_${userObj.id}`, 'true');
       } catch {}
       return true;
     }
 
-    // Check DB profile table if metadata appears incomplete
+    // Check DB profile table when metadata is incomplete or marked incomplete
     try {
       let query = supabase
         .from('profiles')
@@ -342,6 +343,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         setIsProfileComplete(true);
         try {
           localStorage.setItem('csh_profile_complete', 'true');
+          localStorage.setItem('csh_profile_complete_uid', userObj.id);
           localStorage.setItem(`profile_completed_${userObj.id}`, 'true');
         } catch {}
         // Sync metadata quietly so user_metadata also reflects completion
@@ -355,6 +357,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setIsProfileComplete(false);
     try {
       localStorage.removeItem('csh_profile_complete');
+      localStorage.removeItem('csh_profile_complete_uid');
       localStorage.removeItem(`profile_completed_${userObj.id}`);
     } catch {}
     return false;
@@ -399,7 +402,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             const isUserBanned = await checkBanAndApproval(activeUser, false, resolvedRole);
             if (isUserBanned) return;
 
-            syncUserMetadataIfIncomplete(activeUser);
+            if (_event === 'SIGNED_IN' || _event === 'INITIAL_SESSION') {
+              syncUserMetadataIfIncomplete(activeUser);
+            }
             setLoading(false);
           }, 0);
         } else if (_event === 'SIGNED_OUT') {
