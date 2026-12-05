@@ -421,6 +421,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     category?: string;
     semester?: string;
     branch?: string;
+    playlists?: any[];
     isSpecialSubject?: (sub: T) => boolean;
     customMatcher?: (cn: any, sub: T) => boolean;
     mapNote?: (cn: any) => any;
@@ -466,7 +467,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 
   const mapFn = options?.mapNote || defaultMapNote;
 
-  return combined.map(sub => {
+  const mergedWithNotes = combined.map(sub => {
     if (options?.isSpecialSubject && options.isSpecialSubject(sub)) {
       return sub;
     }
@@ -514,6 +515,9 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       notes: [...(sub.notes || []), ...communityMapped],
     };
   });
+
+  const resolvedPlaylists = options?.playlists || ((communityNotes as any)?.__playlists as any[] | undefined);
+  return attachDynamicPlaylists(mergedWithNotes, resolvedPlaylists);
 }
 
 export async function deleteCustomSubject(
