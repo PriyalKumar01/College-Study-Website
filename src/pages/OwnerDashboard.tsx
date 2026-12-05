@@ -4502,7 +4502,9 @@ const OwnerDashboard = () => {
                                   ? 'Syllabus'
                                   : material.material_type === 'instructions'
                                     ? 'Instructions'
-                                    : 'Notes'}
+                                    : material.material_type === 'playlist'
+                                      ? 'Playlist'
+                                      : 'Notes'}
                           </span>
                           <span className={`inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border whitespace-nowrap ${
                             material.status === 'pending'
