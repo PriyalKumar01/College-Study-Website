@@ -119,7 +119,9 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
                     ? 'Instructions'
                     : item.material_type === 'practical_file'
                       ? 'Lab File'
-                      : 'Notes';
+                      : item.material_type === 'playlist'
+                        ? 'Playlist'
+                        : 'Notes';
 
           return (
             <div
