@@ -12,8 +12,10 @@ import { getUnifiedSubjectNotes } from '@/data/semesterSubjectsCatalog';
 import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
+import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { attachDynamicPlaylists } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 
 const FifthSemesterOpenElectives = () => {
@@ -25,7 +27,7 @@ const FifthSemesterOpenElectives = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CSE-5th Semester',
     'IT-5th Semester',
     'CSE-AIML-5th Semester',
