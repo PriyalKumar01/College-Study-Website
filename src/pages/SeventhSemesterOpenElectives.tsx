@@ -14,7 +14,7 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
-import { attachDynamicPlaylists, isOpenElectiveEntry } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, isOpenElectiveEntry, isPyqMaterial, sortNotesBeforePyqs } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -289,12 +289,13 @@ const SeventhSemesterOpenElectives = () => {
           isCommunity: true,
           fileName: cn.file_name,
           uploadedBy: cn.uploaded_by,
-          userName: cn.user_name
+          userName: cn.user_name,
+          materialType: cn.material_type,
         }));
 
       return {
         ...course,
-        notes: [...course.notes, ...matchedNotes],
+        notes: sortNotesBeforePyqs([...course.notes, ...matchedNotes]),
       };
     }),
     communityPlaylists
@@ -423,15 +424,24 @@ const SeventhSemesterOpenElectives = () => {
                   transition={{ delay: index * 0.05, duration: 0.3 }}
                 >
                   <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
-                    <RecommendationBadge note={note} isOwner={isOwner} />
-                    <div>
-                      {(note as any).isCommunity && (
-                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full mb-2">
-                          Community
-                        </span>
-                      )}
-                      <p className="text-sm font-semibold text-foreground leading-snug pr-24 sm:pr-28">{note.title}</p>
+                    <div className="flex items-start justify-between gap-2 min-h-[24px]">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {(note as any).isCommunity && (
+                          <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                            Community
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                        {isPyqMaterial(note as any) && (
+                          <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                            PYQs
+                          </span>
+                        )}
+                        <RecommendationBadge note={note} isOwner={isOwner} inline />
+                      </div>
                     </div>
+                    <p className="text-sm font-semibold text-foreground leading-snug">{note.title}</p>
                     <div className="flex gap-2 pt-2 border-t border-border mt-auto">
                       <button
                         onClick={() => viewInBrowser(note.url)}

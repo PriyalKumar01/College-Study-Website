@@ -16,7 +16,7 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
-import { attachDynamicPlaylists } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, isPyqMaterial, sortNotesBeforePyqs } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 
 const FifthSemesterOpenElectives = () => {
@@ -328,7 +328,7 @@ const FifthSemesterOpenElectives = () => {
               materialType: cn.material_type,
             }));
 
-            const allNotes = [...staticNotes, ...matchingCommunity];
+            const allNotes = sortNotesBeforePyqs([...staticNotes, ...matchingCommunity]);
 
             if (allNotes.length === 0) {
               return (
@@ -341,7 +341,9 @@ const FifthSemesterOpenElectives = () => {
 
             return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {allNotes.map((note: any, index: number) => (
+                {allNotes.map((note: any, index: number) => {
+                  const isPyq = isPyqMaterial(note);
+                  return (
                   <motion.div
                     key={index}
                     initial={{ opacity: 0, y: 12 }}
@@ -349,26 +351,33 @@ const FifthSemesterOpenElectives = () => {
                     transition={{ delay: index * 0.05, duration: 0.3 }}
                   >
                     <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                      <RecommendationBadge note={note} />
-                      <div className="flex items-center justify-between gap-2 mb-3 pr-20">
+                      <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <div className={`w-8 h-8 rounded-full ${subject.color} flex items-center justify-center text-white text-xs`}>
+                          <div className={`w-8 h-8 rounded-full ${subject.color} flex items-center justify-center text-white text-xs shrink-0`}>
                             <FileText className="h-4 w-4" />
                           </div>
-                          <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded ${
-                            note.materialType === 'pyqs'
-                              ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
-                              : note.materialType === 'assignments'
-                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                              : 'bg-muted text-muted-foreground'
-                          }`}>
-                            {note.materialType === 'pyqs' ? "PYQ's" : note.materialType === 'assignments' ? "Assignment" : "PDF"}
-                          </span>
+                          {note.materialType === 'assignments' ? (
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                              Assignment
+                            </span>
+                          ) : !isPyq ? (
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                              PDF
+                            </span>
+                          ) : null}
                           {note.isCommunity && (
                             <span className="text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20">
                               Verified Upload
                             </span>
                           )}
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                          {isPyq && (
+                            <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                              PYQs
+                            </span>
+                          )}
+                          <RecommendationBadge note={note} inline />
                         </div>
                       </div>
                       <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-2">{note.title}</h3>
@@ -394,7 +403,8 @@ const FifthSemesterOpenElectives = () => {
                       </div>
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
             );
           })()}

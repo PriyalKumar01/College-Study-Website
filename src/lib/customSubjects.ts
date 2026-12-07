@@ -521,6 +521,38 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
 }
 
 /**
+ * Returns true if a note item represents a Previous Year Question paper (PYQ)
+ * via explicit material_type or title keyword heuristics.
+ */
+export function isPyqMaterial(
+  note: { materialType?: string; material_type?: string; title?: string } | null | undefined
+): boolean {
+  if (!note) return false;
+  const mt = String(note.materialType ?? note.material_type ?? '').trim().toLowerCase();
+  if (mt === 'pyqs' || mt === 'pyq') return true;
+  const title = String(note.title ?? '').trim().toLowerCase();
+  return /\bpyq'?s?\b|\bprevious\s*year\b/.test(title);
+}
+
+/**
+ * Stably groups regular study notes/materials first and PYQs together afterwards.
+ */
+export function sortNotesBeforePyqs<
+  T extends { materialType?: string; material_type?: string; title?: string }
+>(items: T[]): T[] {
+  const nonPyqs: T[] = [];
+  const pyqs: T[] = [];
+  for (const item of items) {
+    if (isPyqMaterial(item)) {
+      pyqs.push(item);
+    } else {
+      nonPyqs.push(item);
+    }
+  }
+  return [...nonPyqs, ...pyqs];
+}
+
+/**
  * Merges static subjects with dynamic/custom subjects and attaches matching community notes & playlists.
  * Preserves all static subject properties, static notes, playlists, and ordering.
  */
@@ -625,7 +657,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 
     return {
       ...sub,
-      notes: [...(sub.notes || []), ...communityMapped],
+      notes: sortNotesBeforePyqs([...(sub.notes || []), ...communityMapped]),
     };
   });
 
