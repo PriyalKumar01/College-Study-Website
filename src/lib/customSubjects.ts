@@ -533,11 +533,13 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     semester?: string;
     branch?: string;
     playlists?: any[];
+    deletedSubjects?: any[];
     isSpecialSubject?: (sub: T) => boolean;
     customMatcher?: (cn: any, sub: T) => boolean;
     mapNote?: (cn: any) => any;
   }
 ): T[] {
+  const remoteDeleted = options?.deletedSubjects || ((communityNotes as any)?.__deletedSubjects as any[] | undefined);
   const context = options?.category
     ? { category: options.category, semester: options.semester, branch: options.branch }
     : undefined;
