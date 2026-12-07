@@ -14,6 +14,7 @@ import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { attachDynamicPlaylists } from '@/lib/customSubjects';
@@ -28,7 +29,7 @@ const SixthSemesterOpenElectives = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
-  const { data: communityNotes, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, syllabi, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CHE-6th Semester',
     'BE-6th Semester',
     'LFT-6th Semester',
@@ -37,7 +38,9 @@ const SixthSemesterOpenElectives = () => {
     'FT-6th Semester',
     'OT-6th Semester',
     'BT-6th Semester',
-    'ALL-6th Semester'
+    'ALL-6th Semester',
+    'OE-I',
+    'Open Elective-I',
   ]);
 
   const toggleSubjectExpansion = (subjectId: string) => {
@@ -188,27 +191,74 @@ const SixthSemesterOpenElectives = () => {
     const subject = subjects.find(s => s.id === selectedSubject);
     if (!subject) return null;
 
+    const subjectSyllabi = (syllabi || []).filter(syl => {
+      const sTitle = (syl.title || '').toLowerCase();
+      const sDesc = (syl.description || '').toLowerCase();
+      const name = subject.name.toLowerCase();
+      return (
+        sTitle.includes(name) ||
+        sDesc.includes(name) ||
+        matchesSubject(syl.subject, subject.name, subject.id)
+      );
+    });
+    const staticSyllabusNote = (subject.notes || []).find(
+      n => n.url && n.url !== '#' && (n.title || '').toLowerCase().includes('syllabus')
+    );
+    const primarySyllabusUrl = subjectSyllabi[0]?.file_url || staticSyllabusNote?.url;
+    const primarySyllabusTitle = subjectSyllabi[0]?.title || `${subject.name} Syllabus`;
+
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
         {/* Detail Hero */}
-        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-10 px-4 sm:px-8">
+        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-12 pb-8 px-4 sm:px-8 border-b border-border/20">
           <div className="max-w-7xl mx-auto">
             <button
-              onClick={() => setSelectedSubject(null)}
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-6"
+              onClick={() => {
+                setSelectedSubject(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Open Electives
             </button>
-            <h1 className="text-3xl font-serif leading-tight mb-2">
-              {subject.name} Notes
-            </h1>
-            <p className="text-xs opacity-50 uppercase tracking-widest">{subject.fullName} — 6th Semester</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                  <span className="text-2xl">{subject.icon}</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    6th Sem · OE-I
+                  </span>
+                </div>
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{subject.name}</h1>
+              </div>
+
+              {primarySyllabusUrl && (
+                <button
+                  onClick={() => viewInBrowser(primarySyllabusUrl, primarySyllabusTitle)}
+                  className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>View Syllabus</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Detail Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex-1 w-full mb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6 flex-1 w-full mb-12">
+          <BranchSyllabusCard
+            title={`${subject.name} Syllabus`}
+            subtitle="Official OE-I syllabus"
+            staticUrl={staticSyllabusNote?.url}
+            uploadedSyllabi={subjectSyllabi}
+            dbSemester="OE-I"
+            category="btech"
+            year="3rd"
+            subjectName={subject.name}
+            onRefresh={refreshNotes}
+          />
           {(() => {
             const staticNotes = (subject.notes || []).filter(n => n.url && n.url !== '#');
             const cleanStr = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -316,24 +366,21 @@ const SixthSemesterOpenElectives = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-12 pb-8 px-4 sm:px-8 border-b border-border">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate(`/btech-notes/third-year/semester-6/${source}`)}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to 6th Sem {source.toUpperCase()}
           </button>
-          <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Open Elective-I Subjects (OE-I)</p>
-          <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
-            Open Elective-I (OE-I)<br />
-            <span className="opacity-60">6th Semester Technology Branches Study Resources</span>
-          </h1>
-          <p className="text-sm opacity-50 mb-8">Choose from available open elective subjects for Technology Branches (CHE, BE, LFT, PT, PL, FT, OT, BT)</p>
-          <div className="flex flex-wrap gap-2">
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">Technology Electives</span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.length} Subjects Available</span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">6th Semester (OE-I)</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Open Elective-I (OE-I)
+            </h1>
+            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto">
+              6th Semester · {subjects.length} Subjects
+            </span>
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import Footer from '@/components/Footer';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
+import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { attachDynamicPlaylists, isOpenElectiveEntry } from '@/lib/customSubjects';
@@ -200,7 +201,7 @@ const SeventhSemesterOpenElectives = () => {
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: communityNotes, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, syllabi, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', [
     '7th Semester',
     'CSE-7th Semester',
     'IT-7th Semester',
@@ -335,33 +336,75 @@ const SeventhSemesterOpenElectives = () => {
     const subject = subjects.find(s => s.id === selectedSubject);
     if (!subject) return null;
 
+    const subjectSyllabi = (syllabi || []).filter(syl => {
+      const sSub = (syl.subject || '').toLowerCase();
+      const sTitle = (syl.title || '').toLowerCase();
+      const sDesc = (syl.description || '').toLowerCase();
+      const code = subject.code.toLowerCase();
+      const name = subject.name.toLowerCase();
+      return (
+        sSub.includes(code) ||
+        sTitle.includes(code) ||
+        sDesc.includes(code) ||
+        sTitle.includes(name) ||
+        sDesc.includes(name) ||
+        matchesSubject(syl.subject, subject.name, subject.id)
+      );
+    });
+    const latestSyllabus = subjectSyllabi[0];
+
     return (
       <div className="min-h-screen bg-background flex flex-col font-sans">
         <Navbar />
-        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-10 px-4 sm:px-8">
+        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-12 pb-8 px-4 sm:px-8 border-b border-border/20">
           <div className="max-w-7xl mx-auto">
             <button
-              onClick={() => setSelectedSubject(null)}
-              className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-6 cursor-pointer"
+              onClick={() => {
+                setSelectedSubject(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-4 cursor-pointer"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to All Open Electives
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Open Electives
             </button>
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="text-3xl">{subject.icon}</span>
-              <div>
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
-                  {subject.code}
-                </span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                  <span className="text-2xl">{subject.icon}</span>
+                  <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
+                    {subject.code}
+                  </span>
+                  <span className="text-xs opacity-60 font-medium">
+                    {subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''}
+                  </span>
+                </div>
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{subject.name}</h1>
               </div>
+
+              {latestSyllabus?.file_url && (
+                <button
+                  onClick={() => viewInBrowser(latestSyllabus.file_url, latestSyllabus.title || `${subject.name} Syllabus`)}
+                  className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                >
+                  <FileText className="h-4 w-4" />
+                  <span>View Syllabus</span>
+                </button>
+              )}
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">{subject.name}</h1>
-            <p className="opacity-60 text-xs mt-1">
-              {subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''} available · 7th Semester Open Elective-II (OE-II)
-            </p>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex-1 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6 flex-1 w-full">
+          <BranchSyllabusCard
+            title={`${subject.name} (${subject.code}) Syllabus`}
+            subtitle={`Official OE-II syllabus for ${subject.code}`}
+            uploadedSyllabi={subjectSyllabi}
+            dbSemester="OE-II"
+            category="btech"
+            year="4th"
+            subjectName={`${subject.name} (${subject.code})`}
+            onRefresh={refreshNotes}
+          />
           {subject.notes.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground border border-dashed border-border rounded-2xl bg-card/50">
               <FileText className="h-12 w-12 mx-auto mb-4 opacity-30 text-emerald-500" />
@@ -431,8 +474,8 @@ const SeventhSemesterOpenElectives = () => {
       <Navbar />
 
       {/* Hero Header */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-10 px-4 sm:px-8 border-b border-border">
-        <div className="max-w-6xl mx-auto">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-12 pb-8 px-4 sm:px-8 border-b border-border">
+        <div className="max-w-7xl mx-auto">
           <button
             onClick={() => {
               if (sourceBranch && sourceBranch !== 'cse') {
@@ -445,18 +488,14 @@ const SeventhSemesterOpenElectives = () => {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to {sourceBranch && sourceBranch !== 'cse' ? `${sourceSem}th Sem ${sourceBranch}` : '7th Semester CSE'}
           </button>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-              OFFICIAL HBTU NOTICE 2026
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Open Elective-II (OE-II)
+            </h1>
+            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto">
+              7th Semester · {OE_II_COURSES.length} Courses
             </span>
-            <span className="text-xs opacity-75">B.Tech VII Semester</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
-            Open Elective-II (OE-II)
-          </h1>
-          <p className="text-sm opacity-70 max-w-2xl leading-relaxed">
-            All 15 inter-departmental elective courses offered across engineering and science departments in Semester VII.
-          </p>
         </div>
       </div>
 
