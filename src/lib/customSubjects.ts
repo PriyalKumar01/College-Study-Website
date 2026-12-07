@@ -521,17 +521,15 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
 }
 
 /**
- * Returns true if a note item represents a Previous Year Question paper (PYQ)
- * via explicit material_type or title keyword heuristics.
+ * Returns true ONLY if a material was uploaded/marked explicitly as a PYQ
+ * via `material_type` / `materialType` (`'pyqs'` or `'pyq'`).
  */
 export function isPyqMaterial(
-  note: { materialType?: string; material_type?: string; title?: string } | null | undefined
+  note: { materialType?: string; material_type?: string } | null | undefined
 ): boolean {
   if (!note) return false;
   const mt = String(note.materialType ?? note.material_type ?? '').trim().toLowerCase();
-  if (mt === 'pyqs' || mt === 'pyq') return true;
-  const title = String(note.title ?? '').trim().toLowerCase();
-  return /\bpyq'?s?\b|\bprevious\s*year\b/.test(title);
+  return mt === 'pyqs' || mt === 'pyq';
 }
 
 /**
@@ -653,7 +651,12 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     const existingUrls = new Set((sub.notes || []).map((n: any) => n.url).filter(Boolean));
     const communityMapped = matched
       .filter(cn => !existingUrls.has(cn.file_url))
-      .map(mapFn);
+      .map(cn => {
+        const mapped = mapFn(cn);
+        return mapped && mapped.materialType === undefined && cn.material_type
+          ? { ...mapped, materialType: cn.material_type }
+          : mapped;
+      });
 
     return {
       ...sub,
