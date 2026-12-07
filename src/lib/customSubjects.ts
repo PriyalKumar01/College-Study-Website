@@ -120,11 +120,17 @@ export async function deleteSubject(
     const nameLower = trimmed.toLowerCase();
     if (!trimmed) return false;
 
-    // 1. Mark as deleted in localStorage
+    // 1. Mark as deleted in localStorage (scoped to context when provided so other semesters aren't affected)
     const deleted = getDeletedSubjects();
-    const contextualKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase();
-    if (!deleted.includes(nameLower)) deleted.push(nameLower);
-    if (!deleted.includes(contextualKey)) deleted.push(contextualKey);
+    if (category || semester || branch) {
+      const branchesToMark = branch ? expandBranchVariants(branch) : ['all'];
+      branchesToMark.forEach(b => {
+        const contextualKey = `${category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase();
+        if (!deleted.includes(contextualKey)) deleted.push(contextualKey);
+      });
+    } else {
+      if (!deleted.includes(nameLower)) deleted.push(nameLower);
+    }
     if (typeof window !== 'undefined') {
       localStorage.setItem(DELETED_SUBJECTS_STORAGE_KEY, JSON.stringify(deleted));
     }
@@ -141,7 +147,7 @@ export async function deleteSubject(
       }
     }
 
-    // 3. Delete any subject placeholder rows in Supabase notes table
+    // 3. Delete any subject placeholder rows and persist a deleted tombstone in Supabase notes table
     try {
       let query = supabase
         .from('notes')
