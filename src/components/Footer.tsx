@@ -46,9 +46,9 @@ const Footer = () => {
   return (
     <footer className="bg-slate-950 border-t border-slate-900 py-10 sm:py-12 text-slate-400 mt-auto w-full font-sans antialiased">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,0.75fr)_minmax(0,0.85fr)_minmax(0,1.3fr)] gap-8 lg:gap-5">
           {/* Brand & Logo with Crisp High-Contrast Backdrop */}
-          <div className="lg:col-span-3 space-y-3.5">
+          <div className="space-y-3.5">
             <div className="flex items-center gap-3">
               <div className="bg-white p-1.5 rounded-md shadow-sm inline-flex items-center justify-center shrink-0">
                 <img
@@ -78,7 +78,7 @@ const Footer = () => {
           </div>
 
           {/* Academic Notes Links */}
-          <div className="lg:col-span-3">
+          <div>
             <h3 className="font-bold text-indigo-400 mb-3 uppercase tracking-wider text-[11px]">
               Academic Notes
             </h3>
@@ -97,7 +97,7 @@ const Footer = () => {
           </div>
 
           {/* Coding & Career Prep Links */}
-          <div className="lg:col-span-2">
+          <div>
             <h3 className="font-bold text-sky-400 mb-3 uppercase tracking-wider text-[11px]">
               Coding &amp; Prep
             </h3>
@@ -116,7 +116,7 @@ const Footer = () => {
           </div>
 
           {/* Tools & Portals Links */}
-          <div className="lg:col-span-2">
+          <div>
             <h3 className="font-bold text-emerald-400 mb-3 uppercase tracking-wider text-[11px]">
               Tools &amp; Portals
             </h3>
@@ -135,17 +135,20 @@ const Footer = () => {
           </div>
 
           {/* Support & Partner */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="space-y-3 min-w-0 sm:col-span-2 lg:col-span-1">
             <h3 className="font-bold text-amber-400 mb-3 uppercase tracking-wider text-[11px]">
               Support &amp; More
             </h3>
             <div className="space-y-2 text-xs">
               <a
                 href="mailto:collegestudy.support@gmail.com"
-                className="flex items-start gap-2 text-slate-300/90 hover:text-white transition-colors break-all"
+                className="inline-flex items-center gap-2 max-w-full text-slate-300/90 hover:text-white transition-colors"
+                title="collegestudy.support@gmail.com"
               >
-                <Mail className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
-                <span>collegestudy.support@gmail.com</span>
+                <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="whitespace-nowrap text-[11px] sm:text-xs tracking-tight">
+                  collegestudy.support@gmail.com
+                </span>
               </a>
               <button
                 type="button"
