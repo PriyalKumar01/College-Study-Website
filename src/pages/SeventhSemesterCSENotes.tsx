@@ -260,11 +260,76 @@ const SeventhSemesterCSENotes = () => {
     }
   };
 
+  const handleRenameSubject = async () => {
+    if (!isOwner || !editingSubject) return;
+    const trimmed = renameValue.trim();
+    if (!trimmed || trimmed === editingSubject) {
+      setEditingSubject(null);
+      return;
+    }
+
+    setIsSubmittingRename(true);
+    try {
+      await saveRenamedSubject(editingSubject, trimmed);
+      toast({
+        title: 'Subject Renamed! ✏️',
+        description: `Renamed "${editingSubject}" to "${trimmed}".`,
+      });
+      setEditingSubject(null);
+      setRenameValue('');
+      setRefreshKey(k => k + 1);
+      refreshNotes();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    } finally {
+      setIsSubmittingRename(false);
+    }
+  };
+
+  const handleRequestDeleteSubject = (subject: { id: string; name: string; notes: any[] }) => {
+    if (!isOwner) return;
+    const notesCount = subject.notes?.length || 0;
+    if (subject.id === 'oe2' || subject.id === 'pyqs' || subject.id === 'assignments') {
+      toast({ title: 'Cannot Delete', description: 'Core system sections cannot be deleted.', variant: 'destructive' });
+      return;
+    }
+    if (notesCount > 0) {
+      toast({
+        title: 'Cannot Delete Subject ⚠️',
+        description: `"${subject.name}" contains ${notesCount} file(s). Only subjects with 0 files can be deleted.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+    setConfirmDeleteSubject({ id: subject.id, name: subject.name, notesCount });
+  };
+
+  const handleConfirmDeleteSubject = async () => {
+    if (!isOwner || !confirmDeleteSubject) return;
+    setIsDeletingSubject(true);
+    try {
+      await deleteSubject(confirmDeleteSubject.name, 'btech', '7th Semester', 'CSE', user);
+      toast({
+        title: 'Subject Deleted! 🗑️',
+        description: `"${confirmDeleteSubject.name}" has been removed from 7th Semester CSE & all dropdowns.`,
+      });
+      if (selectedSubject === confirmDeleteSubject.id) setSelectedSubject(null);
+      setConfirmDeleteSubject(null);
+      setRefreshKey(k => k + 1);
+      refreshNotes();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err?.message || 'Failed to delete subject.', variant: 'destructive' });
+    } finally {
+      setIsDeletingSubject(false);
+    }
+  };
+
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
 
   if (selectedSubject) {
     const subject = subjects.find(s => s.id === selectedSubject);
     if (!subject) return null;
+    const isMachineLearning = subject.id === 'ml_pe4' || subject.name.toLowerCase().includes('machine learning');
 
     return (
       <div className="min-h-screen bg-background flex flex-col font-sans">
