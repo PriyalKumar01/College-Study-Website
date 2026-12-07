@@ -169,11 +169,52 @@ export function matchesSubject(
     return true;
   }
 
-  // 3. Known bidirectional abbreviations
-  if (KNOWN_MAP[cleanCn]) {
-    const expanded = KNOWN_MAP[cleanCn];
+  // 3. Strict Guard: Lab / Practical subjects must NOT cross-match Theory subjects
+  const cnIsLab = isLabSubject(cleanCn);
+  const subIsLab = isLabSubject(cleanName) || isLabSubject(cleanId);
+  if (cnIsLab !== subIsLab) {
+    return false;
+  }
+
+  // 4. Strict Guard: Distinct course codes or elective tiers (e.g. PE-II vs PE-III, OHS401 vs OHS403) must NEVER match
+  const cnCodes = extractCourseCodes(cleanCn);
+  const subCodes = extractCourseCodes(`${cleanName} ${cleanId}`);
+  if (cnCodes.length > 0 && subCodes.length > 0) {
+    const sharesCode = cnCodes.some(code => subCodes.includes(code));
+    if (!sharesCode) {
+      return false;
+    }
+  }
+
+  // 5. Strict Guard: Distinct edition/part numerals (e.g. Math-I vs Math-II, Polymers-I vs Polymers-II)
+  const cnParts = extractPartNumbers(cleanCn);
+  const subParts = extractPartNumbers(cleanName);
+  if (cnParts.length > 0 && subParts.length > 0) {
+    const sameParts = cnParts.length === subParts.length && cnParts.every(p => subParts.includes(p));
+    if (!sameParts) {
+      return false;
+    }
+  } else if (cnParts.length !== subParts.length) {
+    // Only block if one has part > 1 (e.g. 'Transport Phenomena' vs 'Transport Phenomena-II')
+    const presentParts = cnParts.length > 0 ? cnParts : subParts;
+    if (presentParts.some(p => Number(p) > 1)) {
+      return false;
+    }
+  }
+
+  const baseCn = stripTagsAndCodes(cleanCn);
+  const baseName = stripTagsAndCodes(cleanName);
+
+  if (baseCn && baseName && baseCn === baseName) {
+    return true;
+  }
+
+  // 6. Known bidirectional abbreviations (whole-word matching only)
+  if (KNOWN_MAP[cleanCn] || KNOWN_MAP[baseCn]) {
+    const expanded = KNOWN_MAP[cleanCn] || KNOWN_MAP[baseCn];
     if (
       cleanName === expanded ||
+      baseName === expanded ||
       (cleanId && cleanId === expanded) ||
       cleanName.includes(expanded) ||
       expanded.includes(cleanName)
