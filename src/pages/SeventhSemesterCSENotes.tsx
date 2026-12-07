@@ -46,6 +46,14 @@ const SeventhSemesterCSENotes = () => {
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Owner subject rename/delete states
+  const [editingSubject, setEditingSubject] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [isSubmittingRename, setIsSubmittingRename] = useState(false);
+  const [confirmDeleteSubject, setConfirmDeleteSubject] = useState<{ id: string; name: string; notesCount: number } | null>(null);
+  const [isDeletingSubject, setIsDeletingSubject] = useState(false);
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev =>
@@ -155,7 +163,7 @@ const SeventhSemesterCSENotes = () => {
     url: '#',
   };
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CSE-7th Semester',
     'IT-7th Semester',
     'CSE-AIML-7th Semester',
