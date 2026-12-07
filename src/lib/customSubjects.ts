@@ -94,12 +94,16 @@ export function isSubjectDeleted(
   const deleted = getDeletedSubjects();
   if (deleted.length === 0) return false;
 
-  const nameLower = subjectName.trim().toLowerCase();
   if (deleted.includes(nameLower)) return true;
 
   if (category || semester || branch) {
-    const contextualKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase();
-    if (deleted.includes(contextualKey)) return true;
+    const branchesToCheck = branch ? expandBranchVariants(branch) : ['all'];
+    for (const b of branchesToCheck) {
+      const contextualKey = `${category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase();
+      if (deleted.includes(contextualKey)) return true;
+    }
+    const fallbackKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase();
+    if (deleted.includes(fallbackKey)) return true;
   }
   return false;
 }
@@ -108,7 +112,8 @@ export async function deleteSubject(
   subjectName: string,
   category?: string,
   semester?: string,
-  branch?: string
+  branch?: string,
+  user?: any
 ): Promise<boolean> {
   try {
     const trimmed = subjectName.trim();
