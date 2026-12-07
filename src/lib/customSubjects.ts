@@ -371,6 +371,9 @@ export function isOpenElectiveEntry(row: { subject?: string | null; description?
   if (sub && ALL_OE_COURSE_NAMES.has(sub)) {
     return true;
   }
+  if (ALL_OE_CODES.some(code => sub.includes(code) || desc.includes(code))) {
+    return true;
+  }
   return false;
 }
 
@@ -395,7 +398,7 @@ export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
   staticSubjects: any[],
   customPlaceholders?: any[],
-  context?: { category: string; semester?: string; branch?: string }
+  context?: { category: string; semester?: string; branch?: string; deletedSubjects?: any[] }
 ): any[] {
   const customMap = new Map<string, any>();
   const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
