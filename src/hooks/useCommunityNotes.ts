@@ -48,11 +48,12 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
       enumerable: false,
       configurable: true,
     });
+    Object.defineProperty(data, '__deletedSubjects', {
+      value: deletedSubjects,
+      enumerable: false,
+      configurable: true,
+    });
   } catch {}
-
-  const customSubjects = safeRows.filter(
-    (note) => note && note.material_type === 'subject_placeholder' && note.subject
-  );
 
   const syllabi = safeRows
     .filter(
