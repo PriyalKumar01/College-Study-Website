@@ -209,6 +209,28 @@ const BTechBranches = () => {
 
   const allSemesterSubjects = useMemo(() => {
     const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+    const semLabel = `${semesterOrd} Semester`;
+
+    const isSubDeletedInBranch = (subName: string, branchesList: string[]) => {
+      if (isSubjectDeleted(subName, 'btech', semLabel, undefined, semDeletedSubjects)) return true;
+      return branchesList.some(b => {
+        const cleanB = b === 'CSE/IT' ? 'CSE' : b;
+        return isSubjectDeleted(subName, 'btech', semLabel, cleanB, semDeletedSubjects);
+      });
+    };
+
+    const base = getSemesterSubjects(semesterNum)
+      .filter(item => !isSubDeletedInBranch(item.name, item.branches))
+      .map(item => {
+        const resolvedName = renamedMap[item.name] || item.name;
+        return {
+          ...item,
+          name: resolvedName,
+          branches: [...item.branches],
+          notes: [...item.notes],
+        };
+      });
+
     const reserved = new Set(['syllabus', 'instructions', 'branch instructions', 'previous year questions', 'previous year questions (pyqs)', 'all mid & ese pyqs', 'pyqs', 'assignments', 'assignments - all subjects']);
 
     const extractBranchCode = (semTag?: string): string => {
@@ -223,7 +245,7 @@ const BTechBranches = () => {
     allDynamicRows.forEach((row: any) => {
       const rawSub = (row.subject || '').trim();
       if (!rawSub || reserved.has(rawSub.toLowerCase())) return;
-      if (row.material_type === 'syllabus' || row.material_type === 'instructions') return;
+      if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'subject_deleted') return;
       const resolvedName = renamedMap[rawSub] || rawSub;
       if (isSubjectDeleted(resolvedName)) return;
 
