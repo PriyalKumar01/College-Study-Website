@@ -226,8 +226,9 @@ export function matchesSubject(
     const expanded = KNOWN_MAP[cleanName] || KNOWN_MAP[baseName];
     if (
       cleanCn === expanded ||
-      cleanCn.includes(expanded) ||
-      expanded.includes(cleanCn)
+      baseCn === expanded ||
+      containsWholeWords(baseCn, expanded) ||
+      containsWholeWords(cleanCn, expanded)
     ) {
       return true;
     }
@@ -236,8 +237,9 @@ export function matchesSubject(
     const expanded = KNOWN_MAP[cleanId];
     if (
       cleanCn === expanded ||
-      cleanCn.includes(expanded) ||
-      expanded.includes(cleanCn)
+      baseCn === expanded ||
+      containsWholeWords(baseCn, expanded) ||
+      containsWholeWords(cleanCn, expanded)
     ) {
       return true;
     }
