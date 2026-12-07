@@ -178,13 +178,13 @@ const SeventhSemesterCSENotes = () => {
     category: 'btech',
     semester: '7th Semester',
     branch: 'CSE',
+    deletedSubjects: remoteDeletedSubjects,
     isSpecialSubject: (s) => s.id === 'oe2',
     customMatcher: (cn, sub) => {
       const cnSub = (cn.subject || '').trim();
       const cnDesc = (cn.description || '').trim();
       const cnSubNorm = normalizeSub(cnSub);
       const cnDescNorm = normalizeSub(cnDesc);
-      const subNameNorm = normalizeSub(sub.name);
 
       if (sub.id === 'oe2') {
         return (
