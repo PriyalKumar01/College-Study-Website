@@ -402,13 +402,19 @@ export function extractDynamicSubjects(
 ): any[] {
   const customMap = new Map<string, any>();
   const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+  const remoteDeleted = context?.deletedSubjects || ((communityNotes as any)?.__deletedSubjects as any[] | undefined);
 
   const addCandidate = (rawSubject: string, description?: string) => {
     const original = (rawSubject || '').trim();
     if (!original) return;
     const resolvedName = renamedMap[original] || original;
     if (isReservedSubjectName(resolvedName)) return;
-    if (isSubjectDeleted(resolvedName, context?.category, context?.semester, context?.branch)) return;
+    if (
+      isSubjectDeleted(resolvedName, context?.category, context?.semester, context?.branch, remoteDeleted) ||
+      isSubjectDeleted(original, context?.category, context?.semester, context?.branch, remoteDeleted)
+    ) {
+      return;
+    }
 
     const isAlreadyStatic = staticSubjects.some(sub =>
       matchesSubject(resolvedName, sub.name, sub.id) ||
