@@ -149,19 +149,64 @@ export async function deleteSubject(
 
     // 3. Delete any subject placeholder rows and persist a deleted tombstone in Supabase notes table
     try {
-      let query = supabase
+      const semTags: string[] = [];
+      if (semester) {
+        const branchesToSync = branch ? expandBranchVariants(branch) : [branch];
+        branchesToSync.forEach(b => {
+          const tag = getDbSemester(category || 'btech', semester, b);
+          if (tag && !semTags.includes(tag)) semTags.push(tag);
+        });
+      } else if (category) {
+        semTags.push(getDbSemester(category, semester, branch));
+      }
+
+      let delQuery = supabase
         .from('notes')
         .delete()
         .ilike('subject', trimmed)
         .eq('material_type', 'subject_placeholder');
 
-      if (semester) {
-        const dbSemester = getDbSemester(category || 'btech', semester, branch);
-        query = query.eq('semester', dbSemester);
+      if (semTags.length > 0) {
+        delQuery = delQuery.in('semester', semTags);
       }
-      await query;
+      await delQuery;
+
+      let currentUser = user;
+      if (!currentUser) {
+        const { data: authData } = await supabase.auth.getUser();
+        currentUser = authData?.user ?? null;
+      }
+
+      const primaryDbSem = semTags[0] || getDbSemester(category || 'btech', semester, branch);
+      if (currentUser && primaryDbSem) {
+        const { data: existingTombstone } = await supabase
+          .from('notes')
+          .select('id')
+          .eq('semester', primaryDbSem)
+          .eq('material_type', 'subject_deleted')
+          .ilike('subject', trimmed)
+          .limit(1);
+
+        if (!existingTombstone || existingTombstone.length === 0) {
+          await supabase.from('notes').insert({
+            title: `[DELETED_SUBJECT] ${trimmed}`,
+            subject: trimmed,
+            semester: primaryDbSem,
+            material_type: 'subject_deleted',
+            file_url: '#',
+            file_name: 'subject.deleted',
+            description: `Deleted subject marker for ${trimmed}`,
+            status: 'approved',
+            approved: true,
+            approved_at: new Date().toISOString(),
+            uploaded_by: currentUser.id,
+            user_email: currentUser.email || 'admin@studyhub.com',
+            user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
+          });
+        }
+      }
     } catch (dbErr) {
-      console.warn('Could not delete placeholder from Supabase notes table:', dbErr);
+      console.warn('Could not sync deleted subject with Supabase notes table:', dbErr);
     }
 
     // 4. Invalidate cache and broadcast update
