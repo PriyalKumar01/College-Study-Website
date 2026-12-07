@@ -263,7 +263,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         const { data, error } = await supabase
           .from('notes')
-          .select('subject, description, material_type')
+          .select('subject, description, material_type, file_url')
           .in('semester', semList)
           .eq('status', 'approved')
           .limit(500);
@@ -281,6 +281,19 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           'assignments',
           'assignments - all subjects',
         ]);
+
+        const deletedRows = data.filter((row: any) => row?.material_type === 'subject_deleted' && row?.subject);
+        const contentRows = data.filter(
+          (row: any) =>
+            row &&
+            row.material_type !== 'subject_placeholder' &&
+            row.material_type !== 'subject_deleted' &&
+            row.material_type !== 'syllabus' &&
+            row.material_type !== 'instructions' &&
+            row.material_type !== 'playlist' &&
+            row.file_url &&
+            row.file_url !== '#'
+        );
 
         const seen = new Map<string, SubjectInfo>();
         data.forEach((row: any) => {
