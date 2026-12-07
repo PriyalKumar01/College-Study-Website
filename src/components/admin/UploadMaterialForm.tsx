@@ -29,6 +29,7 @@ import {
   deleteSubject,
   getDbSemester,
   isSubjectDeleted,
+  isOpenElectiveEntry,
   getRenamedSubjectsMap
 } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -219,8 +220,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   const [customRefresh, setCustomRefresh] = useState(0);
   const [remoteCustomSubjects, setRemoteCustomSubjects] = useState<SubjectInfo[]>([]);
+  const [remoteDeletedSubjects, setRemoteDeletedSubjects] = useState<any[]>([]);
+  const [remoteApprovedRows, setRemoteApprovedRows] = useState<any[]>([]);
 
-  // Fetch custom subjects from Supabase for the currently selected context so all devices stay synced
+  // Fetch custom subjects & deleted tombstones from Supabase for the currently selected context so all devices stay synced
   useEffect(() => {
     if (!category || (!semester && selectedCategory?.hasSemesters)) {
       setRemoteCustomSubjects([]);
