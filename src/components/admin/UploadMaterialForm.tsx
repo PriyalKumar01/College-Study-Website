@@ -341,6 +341,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [isRenamingSubject, setIsRenamingSubject] = useState(false);
   const [renameValue, setRenameValue] = useState('');
 
+  const [isConfirmingDeleteSubject, setIsConfirmingDeleteSubject] = useState(false);
+  const [isDeletingSubject, setIsDeletingSubject] = useState(false);
+
   // Celebration modal state for 1st contribution / league upgrades
   const [celebrationData, setCelebrationData] = useState<{
     isOpen: boolean;
@@ -361,11 +364,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   const availableSemesters = category ? getSemesters(category, year) : [];
   const availableSubjects = useMemo(() => {
-    const base = isFirstYear
-      ? getSubjects(category || 'btech', semester || 'ALL-First Year (All Subjects)', 'ALL')
-      : (category && semester
-          ? getSubjects(category, semester, branch)
-          : []);
+    const targetBranch = isFirstYear ? 'ALL' : branch;
+    const base = (
+      isFirstYear
+        ? getSubjects(category || 'btech', semester || 'ALL-First Year (All Subjects)', 'ALL')
+        : (category && semester
+            ? getSubjects(category, semester, branch)
+            : [])
+    ).filter(s => !isSubjectDeleted(s.name, category, semester, targetBranch, remoteDeletedSubjects));
 
     if (base.length === 0 && remoteCustomSubjects.length === 0) return [];
 
