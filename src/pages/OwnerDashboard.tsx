@@ -2268,6 +2268,7 @@ const OwnerDashboard = () => {
       .select('*')
       .eq('status', 'pending')
       .neq('material_type', 'subject_placeholder')
+      .neq('material_type', 'subject_deleted')
       .order('uploaded_at', { ascending: false });
     if (!error) setPendingMaterials(data || []);
   };
@@ -2277,6 +2278,7 @@ const OwnerDashboard = () => {
       .from('notes')
       .select('*')
       .neq('material_type', 'subject_placeholder')
+      .neq('material_type', 'subject_deleted')
       .order('uploaded_at', { ascending: false });
     if (!error) setAllMaterials(data || []);
   };
