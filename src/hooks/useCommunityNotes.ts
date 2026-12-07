@@ -11,6 +11,7 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     if (!note) return false;
     if (
       note.material_type === 'subject_placeholder' ||
+      note.material_type === 'subject_deleted' ||
       note.material_type === 'syllabus' ||
       note.material_type === 'instructions' ||
       note.material_type === 'playlist'
@@ -32,7 +33,15 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
       String(note.file_url).trim() !== ''
   );
 
-  // Expose playlists on data array non-enumerably so mergeSubjectsWithDynamic can consume it automatically
+  const customSubjects = safeRows.filter(
+    (note) => note && note.material_type === 'subject_placeholder' && note.subject
+  );
+
+  const deletedSubjects = safeRows.filter(
+    (note) => note && note.material_type === 'subject_deleted' && note.subject
+  );
+
+  // Expose playlists and deletedSubjects on data array non-enumerably so mergeSubjectsWithDynamic can consume them automatically
   try {
     Object.defineProperty(data, '__playlists', {
       value: playlists,
