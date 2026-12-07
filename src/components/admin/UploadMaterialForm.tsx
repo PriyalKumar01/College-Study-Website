@@ -385,7 +385,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
     remoteCustomSubjects.forEach(rs => {
       const resolved = renamedMap[rs.name] || rs.name;
-      if (isSubjectDeleted(resolved, category, semester, isFirstYear ? 'ALL' : branch)) return;
+      if (
+        isSubjectDeleted(resolved, category, semester, targetBranch, remoteDeletedSubjects) ||
+        isSubjectDeleted(rs.name, category, semester, targetBranch, remoteDeletedSubjects)
+      ) {
+        return;
+      }
       const alreadyExists = merged.some(m => matchesSubject(resolved, m.name) || m.name.toLowerCase() === resolved.toLowerCase());
       if (!alreadyExists && !toAdd.some(t => t.name.toLowerCase() === resolved.toLowerCase())) {
         toAdd.push({ name: resolved, fullName: rs.fullName || resolved });
@@ -396,7 +401,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       merged.splice(insertAt, 0, ...toAdd);
     }
     return merged;
-  }, [isFirstYear, category, semester, branch, remoteCustomSubjects, customRefresh]);
+  }, [isFirstYear, category, semester, branch, remoteCustomSubjects, remoteDeletedSubjects, customRefresh]);
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
