@@ -151,8 +151,9 @@ const FinalYearBranchNotes = () => {
       category: 'btech',
       semester: semesterStr,
       branch: branchParam,
+      deletedSubjects: remoteDeletedSubjects,
     });
-  }, [relevantNotes, staticSubjects, relevantPlaceholders, semesterStr, branchParam, refreshKey]);
+  }, [relevantNotes, staticSubjects, relevantPlaceholders, semesterStr, branchParam, remoteDeletedSubjects, refreshKey]);
 
   // Merge subjects and add OE-II + PYQs + Assignments
   const allSubjects = useMemo(() => {
