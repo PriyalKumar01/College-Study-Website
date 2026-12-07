@@ -334,10 +334,13 @@ const SeventhSemesterCSENotes = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col font-sans">
         <Navbar />
-        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-10 px-4 sm:px-8">
+        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-10 px-4 sm:px-8 border-b border-border/20">
           <div className="max-w-7xl mx-auto">
             <button
-              onClick={() => setSelectedSubject(null)}
+              onClick={() => {
+                setSelectedSubject(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-6 cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to 7th Semester Subjects
