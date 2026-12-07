@@ -1,7 +1,7 @@
 // BS-MS 3rd year notes
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Layers, Sparkles, CheckCircle2, Share2 } from 'lucide-react';
+import { ArrowLeft, Layers, Sparkles, CheckCircle2, Share2 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
@@ -48,10 +48,6 @@ const BSMSThirdYearNotes = () => {
           </button>
 
           <div className="flex items-center gap-3 flex-wrap mb-4">
-            <span className="bg-emerald-600 text-white font-extrabold text-[11px] uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-sm border border-emerald-400/30 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-emerald-100" />
-              OFFICIAL HBTU CURRICULUM
-            </span>
             <span className="bg-emerald-600 text-white font-extrabold text-[11px] uppercase tracking-wider px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" /> 3RD YEAR ACTIVE
             </span>

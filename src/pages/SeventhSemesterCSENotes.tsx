@@ -18,7 +18,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { mergeSubjectsWithDynamic, isOpenElectiveEntry, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
+import { mergeSubjectsWithDynamic, isOpenElectiveEntry, isPyqMaterial, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 
@@ -237,6 +237,7 @@ const SeventhSemesterCSENotes = () => {
       fileName: cn.file_name,
       uploadedBy: cn.uploaded_by,
       userName: cn.user_name,
+      materialType: cn.material_type,
     }),
   });
 
@@ -413,15 +414,24 @@ const SeventhSemesterCSENotes = () => {
                   transition={{ delay: index * 0.05, duration: 0.3 }}
                 >
                   <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
-                    <RecommendationBadge note={note} isOwner={isOwner} />
-                    <div>
-                      {(note as any).isCommunity && (
-                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full mb-2">
-                          Community
-                        </span>
-                      )}
-                      <p className="text-sm font-semibold text-foreground leading-snug pr-24 sm:pr-28">{note.title}</p>
+                    <div className="flex items-start justify-between gap-2 min-h-[24px]">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {(note as any).isCommunity && (
+                          <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                            Community
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                        {isPyqMaterial(note as any) && (
+                          <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                            PYQs
+                          </span>
+                        )}
+                        <RecommendationBadge note={note} isOwner={isOwner} inline />
+                      </div>
                     </div>
+                    <p className="text-sm font-semibold text-foreground leading-snug">{note.title}</p>
                     <div className="flex gap-2 pt-2 border-t border-border mt-auto">
                       <button
                         onClick={() => viewInBrowser(note.url)}
@@ -474,18 +484,9 @@ const SeventhSemesterCSENotes = () => {
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-                  OFFICIAL HBTU CURRICULUM
-                </span>
-                <span className="text-xs opacity-75">B.Tech VII Semester</span>
-              </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-2">
                 Computer Science & Engineering
               </h1>
-              <p className="text-sm opacity-70 max-w-2xl leading-relaxed">
-                Seminar, Industrial Training, Minor Project, Machine Learning (PE-IV), Software Project Management (PE-III), Software Testing (PE-II), and Open Elective-II.
-              </p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1 rounded-md">
                   CSE & IT Department

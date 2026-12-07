@@ -641,14 +641,6 @@ const BBANotes = () => {
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-                    OFFICIAL HBTU CURRICULUM
-                  </span>
-                  <span className="text-xs text-slate-400">
-                    BBA • {semInfo?.year || 'Program'}
-                  </span>
-                </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
                   {selectedSemester} Subjects
                 </h1>
@@ -882,15 +874,6 @@ const BBANotes = () => {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Notes Categories
           </button>
-
-          <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <span className="bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
-              OFFICIAL HBTU CURRICULUM
-            </span>
-            <span className="text-xs text-slate-400">
-              Department of Business Administration • HBTU Kanpur
-            </span>
-          </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-3 text-white">
             Bachelor of Business Administration (BBA) Notes

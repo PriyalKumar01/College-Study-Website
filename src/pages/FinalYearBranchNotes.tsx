@@ -24,6 +24,8 @@ import {
   extractDynamicSubjects,
   attachDynamicPlaylists,
   isOpenElectiveEntry,
+  isPyqMaterial,
+  sortNotesBeforePyqs,
   isSubjectDeleted,
   saveRenamedSubject,
   deleteSubject,
@@ -351,7 +353,7 @@ const FinalYearBranchNotes = () => {
   const activeSubjectItem = allSubjects.find(s => s.name === selectedSubject);
 
   if (selectedSubject && activeSubjectItem) {
-    const subjectNotes = activeSubjectItem.notes || [];
+    const subjectNotes = sortNotesBeforePyqs(activeSubjectItem.notes || []);
     const isPyqView =
       activeSubjectItem.id === 'pyqs' ||
       activeSubjectItem.name.toLowerCase().includes('previous year') ||
@@ -420,12 +422,8 @@ const FinalYearBranchNotes = () => {
                     transition={{ delay: idx * 0.04, duration: 0.25 }}
                   >
                     <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
-                      <RecommendationBadge
-                        note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
-                        isOwner={isOwner}
-                      />
-                      <div>
-                        <div className="flex items-center gap-1.5 flex-wrap mb-2 pr-20 sm:pr-24">
+                      <div className="flex items-start justify-between gap-2 min-h-[24px]">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
                             {note.material_type === 'book'
                               ? 'Book'
@@ -436,7 +434,21 @@ const FinalYearBranchNotes = () => {
                               : 'Community'}
                           </span>
                         </div>
-                        <p className="text-sm font-semibold text-foreground leading-snug pr-20 sm:pr-24">{noteTitle}</p>
+                        <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                          {isPyqMaterial(note) && (
+                            <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                              PYQs
+                            </span>
+                          )}
+                          <RecommendationBadge
+                            note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
+                            isOwner={isOwner}
+                            inline
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground leading-snug">{noteTitle}</p>
                         {note.description && (
                           <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
                             {note.description}
@@ -500,21 +512,9 @@ const FinalYearBranchNotes = () => {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="bg-blue-600 text-white font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-xs">
-                  OFFICIAL HBTU CURRICULUM
-                </span>
-                <span className="text-xs text-slate-400">
-                  B.Tech {semParam === '7' ? 'VII' : 'VIII'} Semester • {branchParam}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-1 text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 {branchMeta.fullName}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-snug">
-                {branchMeta.description}
-              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
