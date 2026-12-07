@@ -1422,6 +1422,45 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 )}
               </div>
 
+              {/* Owner: Confirm Delete Subject Box */}
+              {isOwner && isConfirmingDeleteSubject && subject && (
+                <div className="p-4 rounded-xl border border-red-500/40 bg-red-500/10 space-y-3 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                      <Trash2 className="h-3.5 w-3.5" /> Confirm Subject Deletion
+                    </p>
+                    <Badge variant="outline" className="text-[10px] border-red-500/40 text-red-600 dark:text-red-400">
+                      0 Files
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-foreground leading-relaxed">
+                    Are you sure you want to delete <span className="font-bold underline">{subject}</span>? It will be permanently removed from subject cards, branch lists, and upload dropdowns.
+                  </p>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsConfirmingDeleteSubject(false)}
+                      disabled={isDeletingSubject}
+                      className="h-8 text-xs"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleConfirmDeleteSubject}
+                      disabled={isDeletingSubject}
+                      className="h-8 text-xs bg-red-600 hover:bg-red-700 text-white font-semibold px-4"
+                    >
+                      {isDeletingSubject ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Trash2 className="h-3.5 w-3.5 mr-1" />}
+                      Confirm Delete
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Owner: Add Subject Form */}
               {isOwner && isAddingSubject && (
                 <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3.5 animate-in fade-in duration-200">
