@@ -350,6 +350,140 @@ const FinalYearBranchNotes = () => {
 
   const activeSubjectItem = allSubjects.find(s => s.name === selectedSubject);
 
+  if (selectedSubject && activeSubjectItem) {
+    const subjectNotes = activeSubjectItem.notes || [];
+    const isPyqView =
+      activeSubjectItem.id === 'pyqs' ||
+      activeSubjectItem.name.toLowerCase().includes('previous year') ||
+      activeSubjectItem.name.toLowerCase().includes('pyq');
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col font-sans">
+        <Navbar />
+        <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-10 px-4 sm:px-8 border-b border-border/20">
+          <div className="max-w-7xl mx-auto">
+            <button
+              onClick={() => {
+                setSelectedSubject(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-6 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to {branchParam} {semParam}th Semester Subjects
+            </button>
+            <div className="flex items-center gap-3 mb-2 flex-wrap">
+              <span className="text-3xl">{activeSubjectItem.icon}</span>
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{activeSubjectItem.name}</h1>
+            </div>
+            <p className="opacity-65 text-xs">
+              {subjectNotes.length} file{subjectNotes.length !== 1 ? 's' : ''} available · {branchParam} {semesterStr} (B.Tech)
+            </p>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex-1 w-full">
+          {isPyqView ? (
+            <SessionPyqAccordion
+              notes={subjectNotes.map((n: any) => ({ ...n, url: n.file_url || n.url || '#' }))}
+              onDelete={handleDeleteCommunityNote}
+              isOwner={isOwner}
+            />
+          ) : subjectNotes.length === 0 ? (
+            <div className="text-center py-16 text-muted-foreground border border-dashed border-border rounded-2xl bg-card/50">
+              <FileText className="h-12 w-12 mx-auto mb-4 opacity-30 text-emerald-500" />
+              <p className="text-lg font-bold text-foreground">0 Files Uploaded</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
+                No materials uploaded yet for {activeSubjectItem.name}. Admins can upload notes from the Admin Portal.
+              </p>
+              {isOwner && (
+                <button
+                  onClick={() => {
+                    setSelectedSubject(null);
+                    navigate('/admin?tab=upload');
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-foreground text-background hover:opacity-90 transition-all cursor-pointer"
+                >
+                  Upload Material Now
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {subjectNotes.map((note: any, idx: number) => {
+                const noteUrl = note.file_url || note.url || '#';
+                const noteTitle = note.title || 'Untitled Document';
+                return (
+                  <motion.div
+                    key={note.id || idx}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.04, duration: 0.25 }}
+                  >
+                    <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
+                      <RecommendationBadge
+                        note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
+                        isOwner={isOwner}
+                      />
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap mb-2 pr-20 sm:pr-24">
+                          <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                            {note.material_type === 'book'
+                              ? 'Book'
+                              : note.material_type === 'assignments'
+                              ? 'Assignment'
+                              : note.material_type === 'practical_file'
+                              ? 'Practical'
+                              : 'Community'}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-foreground leading-snug pr-20 sm:pr-24">{noteTitle}</p>
+                        {note.description && (
+                          <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                            {note.description}
+                          </p>
+                        )}
+                        <p className="text-[10px] text-muted-foreground/75 font-mono mt-1.5">
+                          Uploaded: {new Date(note.uploaded_at || note.created_at || Date.now()).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 pt-2 border-t border-border mt-auto">
+                        <button
+                          onClick={() => viewInBrowser(noteUrl, noteTitle)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                          disabled={noteUrl === '#'}
+                        >
+                          <Eye className="h-3.5 w-3.5" /> View
+                        </button>
+                        <button
+                          onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
+                          className="inline-flex items-center justify-center p-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer text-foreground"
+                          title="Download PDF"
+                          disabled={noteUrl === '#'}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                        </button>
+                        {isOwner && note.id && (
+                          <button
+                            onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
+                            className="inline-flex items-center justify-center py-2 px-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs cursor-pointer"
+                            title="Delete Material"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <Navbar />
@@ -560,7 +694,10 @@ const FinalYearBranchNotes = () => {
                         </button>
                       ) : (
                         <button
-                          onClick={() => setSelectedSubject(subject.name)}
+                          onClick={() => {
+                            setSelectedSubject(subject.name);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
                           className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         >
                           <FileText className="w-3.5 h-3.5" />
