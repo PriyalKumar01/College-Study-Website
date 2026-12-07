@@ -294,7 +294,7 @@ const FinalYearBranchNotes = () => {
   };
 
   // Handle Owner Delete Subject (Safety check: only if 0 notes)
-  const handleDeleteSubject = async (subName: string, notesCount: number) => {
+  const handleDeleteSubject = (subName: string, notesCount: number) => {
     if (!isOwner) return;
 
     if (subName === 'ALL MID & ESE PYQs' || subName === 'Assignments - All Subjects') {
@@ -311,11 +311,12 @@ const FinalYearBranchNotes = () => {
       return;
     }
 
-    if (!window.confirm(`Are you sure you want to delete "${subName}"? It currently has 0 notes.`)) {
-      return;
-    }
+    setConfirmDeleteSubject({ name: subName, notesCount });
+  };
 
-    setDeletingSubject(subName);
+  const handleConfirmDeleteSubject = async () => {
+    if (!isOwner || !confirmDeleteSubject) return;
+    setDeletingSubject(confirmDeleteSubject.name);
     try {
       await deleteSubject(subName, 'btech', semesterStr, branchParam);
       toast({
