@@ -1,10 +1,10 @@
 /** Final Year (7th & 8th Semester) specialized engineering branch view */
 import { useState, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft, Download, Eye, FileText, Search, Sparkles, BookOpen,
-  Pencil, Trash2, X, ExternalLink, Loader2
+  Pencil, Trash2, X, ExternalLink, Loader2, AlertTriangle
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -24,6 +24,7 @@ import {
   extractDynamicSubjects,
   attachDynamicPlaylists,
   isOpenElectiveEntry,
+  isSubjectDeleted,
   saveRenamedSubject,
   deleteSubject,
   getDbSemester
