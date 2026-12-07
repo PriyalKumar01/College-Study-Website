@@ -247,9 +247,11 @@ const BTechBranches = () => {
       if (!rawSub || reserved.has(rawSub.toLowerCase())) return;
       if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'subject_deleted') return;
       const resolvedName = renamedMap[rawSub] || rawSub;
-      if (isSubjectDeleted(resolvedName)) return;
-
       const branchCode = extractBranchCode(row.semester);
+      const checkBranch = branchCode === 'CSE/IT' ? 'CSE' : branchCode;
+      if (isSubjectDeleted(resolvedName, 'btech', semLabel, checkBranch, semDeletedSubjects)) return;
+      if (isSubjectDeleted(rawSub, 'btech', semLabel, checkBranch, semDeletedSubjects)) return;
+
       let existing = base.find(s => matchesSubject(resolvedName, s.name, s.id));
       if (!existing) {
         const key = resolvedName.toLowerCase().replace(/[^a-z0-9]/g, '');
