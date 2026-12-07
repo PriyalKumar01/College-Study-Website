@@ -77,6 +77,7 @@ const FinalYearBranchNotes = () => {
   const [isSubmittingRename, setIsSubmittingRename] = useState(false);
 
   const [deletingSubject, setDeletingSubject] = useState<string | null>(null);
+  const [confirmDeleteSubject, setConfirmDeleteSubject] = useState<{ name: string; notesCount: number } | null>(null);
 
   // Fetch approved community notes, custom subjects, syllabi & instructions for this branch and semester
   const dbSemester = getDbSemester('btech', semesterStr, branchParam);
@@ -89,6 +90,7 @@ const FinalYearBranchNotes = () => {
   const {
     data: communityNotes,
     customSubjects: remoteCustomSubjects,
+    deletedSubjects: remoteDeletedSubjects,
     syllabi,
     instructions,
     playlists: communityPlaylists,
@@ -96,7 +98,7 @@ const FinalYearBranchNotes = () => {
     refetch: refreshNotes,
   } = useCommunityNotes('btech', semTags);
 
-  // Filter notes relevant to this branch and semester
+  // Filter notes relevant to this branch and semester (strict branch prefix matching)
   const relevantNotes = useMemo(() => {
     if (!communityNotes) return [];
     return communityNotes.filter(n => {
