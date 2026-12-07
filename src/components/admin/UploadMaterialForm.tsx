@@ -299,7 +299,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         data.forEach((row: any) => {
           const rawSub = (row.subject || '').trim();
           if (!rawSub) return;
-          if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'playlist') return;
+          if (
+            row.material_type === 'syllabus' ||
+            row.material_type === 'instructions' ||
+            row.material_type === 'playlist' ||
+            row.material_type === 'subject_deleted'
+          ) {
+            return;
+          }
+          if (isOpenElectiveEntry(row)) return;
           if (reserved.has(rawSub.toLowerCase())) return;
           if (!seen.has(rawSub.toLowerCase())) {
             seen.set(rawSub.toLowerCase(), {
@@ -311,6 +319,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         if (!cancelled) {
           setRemoteCustomSubjects(Array.from(seen.values()));
+          setRemoteDeletedSubjects(deletedRows);
+          setRemoteApprovedRows(contentRows);
         }
       } catch (err) {
         console.warn('Could not load remote custom subjects:', err);
