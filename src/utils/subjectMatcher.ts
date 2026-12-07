@@ -30,6 +30,8 @@ const KNOWN_MAP: Record<string, string> = {
   'dsa': 'data structures and algorithms',
   'coa': 'computer organization and architecture',
   'se': 'software engineering',
+  'spm': 'software project management',
+  'st': 'software testing',
   'cd': 'compiler design',
   'wt': 'web technology',
   'ai': 'artificial intelligence',
@@ -71,6 +73,68 @@ const KNOWN_MAP: Record<string, string> = {
 function isPyqSubject(str: string): boolean {
   const c = cleanStr(str);
   return c.includes('previous year') || c.includes('pyq') || c === 'pyqs';
+}
+
+function isLabSubject(str: string): boolean {
+  return /\b(lab|laboratory|practical)\b/i.test(cleanStr(str));
+}
+
+const ROMAN_TO_NUM: Record<string, string> = {
+  i: '1',
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+};
+
+function extractCourseCodes(str: string): string[] {
+  const c = cleanStr(str);
+  const codes: string[] = [];
+  // Match explicit course codes like ocs401, ohs403, bba 101, dch 101, dot 101
+  const alnumMatches = c.match(/\b[a-z]{2,5}\s*\d{3}\b/g);
+  if (alnumMatches) {
+    alnumMatches.forEach(m => codes.push(m.replace(/\s+/g, '')));
+  }
+  // Match elective tiers like pe ii, pe iii, pe iv, oe i, oe ii, pe 2, oe 2
+  const tierRegex = /\b(pe|oe)\s*(iv|iii|ii|i|[1-4])\b/g;
+  let match: RegExpExecArray | null;
+  while ((match = tierRegex.exec(c)) !== null) {
+    const num = ROMAN_TO_NUM[match[2]] || match[2];
+    codes.push(`${match[1]}${num}`);
+  }
+  return Array.from(new Set(codes));
+}
+
+function extractPartNumbers(str: string): string[] {
+  // Ignore course codes and elective tiers before extracting part numerals (e.g. Math-II, Polymers-I)
+  const stripped = cleanStr(str)
+    .replace(/\b[a-z]{2,5}\s*\d{3}\b/g, ' ')
+    .replace(/\b(pe|oe)\s*(iv|iii|ii|i|[1-4])\b/g, ' ');
+  const parts: string[] = [];
+  const tokens = stripped.split(' ').filter(Boolean);
+  for (const t of tokens) {
+    if (ROMAN_TO_NUM[t]) {
+      parts.push(ROMAN_TO_NUM[t]);
+    } else if (/^[1-6]$/.test(t)) {
+      parts.push(t);
+    }
+  }
+  return Array.from(new Set(parts));
+}
+
+function stripTagsAndCodes(str: string): string {
+  return cleanStr(str)
+    .replace(/\b[a-z]{2,5}\s*\d{3}\b/g, ' ')
+    .replace(/\b(pe|oe)\s*(iv|iii|ii|i|[1-4])\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function containsWholeWords(haystack: string, needle: string): boolean {
+  if (!haystack || !needle) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`).test(haystack);
 }
 
 export function matchesSubject(
