@@ -345,13 +345,45 @@ const SeventhSemesterCSENotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to 7th Semester Subjects
             </button>
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="text-3xl">{subject.icon}</span>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{subject.name}</h1>
+
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                  <span className="text-3xl">{subject.icon}</span>
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{subject.name}</h1>
+                </div>
+                <p className="opacity-60 text-xs">
+                  {subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''} available · 7th Semester CSE (B.Tech)
+                </p>
+              </div>
+
+              {isMachineLearning && (
+                <a
+                  href="https://youngresearcher.in/ml_qa/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group shrink-0 inline-flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg hover:shadow-emerald-500/25 border border-emerald-300/30 transition-all duration-200 active:scale-[0.99]"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <Sparkles className="h-5 w-5 text-amber-200" />
+                  </div>
+                  <div className="text-left min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                        Best for ML Sem Exam
+                      </span>
+                    </div>
+                    <p className="text-sm font-extrabold leading-tight mt-1">
+                      Rashi Mam&apos;s Young Research Notes
+                    </p>
+                    <p className="text-[11px] text-emerald-50/90 flex items-center gap-1 mt-0.5">
+                      <span>Open ML Q&amp;A Notes in New Tab</span>
+                      <ExternalLink className="h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </p>
+                  </div>
+                </a>
+              )}
             </div>
-            <p className="opacity-60 text-xs">
-              {subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''} available · 7th Semester CSE (B.Tech)
-            </p>
           </div>
         </div>
 
@@ -532,6 +564,32 @@ const SeventhSemesterCSENotes = () => {
                             {isOe ? '15 subjects' : `${subject.notes.length} files`}
                           </span>
                           <SubjectShareButton subjectName={subject.name} subjectId={subject.id} />
+
+                          {/* Owner Controls: Rename & Delete (for 0-file subjects) */}
+                          {isOwner && !isOe && subject.id !== 'pyqs' && subject.id !== 'assignments' && (
+                            <div className="flex items-center gap-1 ml-0.5">
+                              <button
+                                onClick={() => {
+                                  setEditingSubject(subject.name);
+                                  setRenameValue(subject.name);
+                                }}
+                                className="p-1 rounded text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                                title="Rename subject"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+
+                              {subject.notes.length === 0 && (
+                                <button
+                                  onClick={() => handleRequestDeleteSubject(subject)}
+                                  className="p-1 rounded text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                  title="Delete subject (0 files)"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 
