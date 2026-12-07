@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Sparkles, Search, BookOpen, Eye } from 'lucide-react';
+import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Sparkles, Search, BookOpen, Eye, Pencil, X, Loader2, AlertTriangle } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
@@ -18,7 +18,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { mergeSubjectsWithDynamic, isOpenElectiveEntry, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 
