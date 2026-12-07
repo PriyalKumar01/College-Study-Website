@@ -198,15 +198,16 @@ const BTechBranches = () => {
     return codes.map(c => `${c}-${semLabel}`);
   }, [semesterOrd]);
 
-  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders, playlists: semPlaylists, refetch: refreshSemNotes } = useCommunityNotes('btech', semesterTagsForQuery);
+  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders, deletedSubjects: semDeletedSubjects, playlists: semPlaylists, refetch: refreshSemNotes } = useCommunityNotes('btech', semesterTagsForQuery);
+
+  const [subjectCatalogTick, setSubjectCatalogTick] = useState(0);
+  useEffect(() => {
+    const onUpdated = () => setSubjectCatalogTick(t => t + 1);
+    window.addEventListener('studyhub_notes_updated', onUpdated);
+    return () => window.removeEventListener('studyhub_notes_updated', onUpdated);
+  }, []);
 
   const allSemesterSubjects = useMemo(() => {
-    const base = getSemesterSubjects(semesterNum).map(item => ({
-      ...item,
-      branches: [...item.branches],
-      notes: [...item.notes],
-    }));
-
     const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
     const reserved = new Set(['syllabus', 'instructions', 'branch instructions', 'previous year questions', 'previous year questions (pyqs)', 'all mid & ese pyqs', 'pyqs', 'assignments', 'assignments - all subjects']);
 
