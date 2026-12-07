@@ -625,7 +625,10 @@ const SeventhSemesterCSENotes = () => {
                           </button>
                         ) : (
                           <button
-                            onClick={() => setSelectedSubject(subject.id)}
+                            onClick={() => {
+                              setSelectedSubject(subject.id);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
                             className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 cursor-pointer"
                           >
                             View Notes
@@ -640,6 +643,101 @@ const SeventhSemesterCSENotes = () => {
           </div>
         </div>
       </div>
+
+      {/* Owner: Rename Subject Modal */}
+      {isOwner && editingSubject && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
+              <h3 className="font-bold text-foreground text-base">Rename Subject</h3>
+              <button onClick={() => setEditingSubject(null)} className="text-muted-foreground hover:text-foreground cursor-pointer">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground block mb-1">Current Name</label>
+                <p className="text-sm font-bold text-foreground">{editingSubject}</p>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-foreground block mb-1">New Subject Name</label>
+                <input
+                  type="text"
+                  value={renameValue}
+                  onChange={e => setRenameValue(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => setEditingSubject(null)}
+                  className="px-4 py-2 rounded-lg border border-border text-xs font-semibold hover:bg-muted cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmittingRename}
+                  onClick={handleRenameSubject}
+                  className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isSubmittingRename ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Pencil className="h-3.5 w-3.5" />}
+                  Save New Name
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Owner: Confirm Delete Subject Modal */}
+      {isOwner && confirmDeleteSubject && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-card border border-red-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
+              <h3 className="font-bold text-red-600 dark:text-red-400 text-base flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4" />
+                Delete Subject
+              </h3>
+              <button
+                onClick={() => !isDeletingSubject && setConfirmDeleteSubject(null)}
+                className="text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <p className="text-sm text-foreground leading-relaxed">
+                Are you sure you want to delete <span className="font-bold">{confirmDeleteSubject.name}</span>?
+              </p>
+              <div className="p-3 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground space-y-1">
+                <p>• Current files: <span className="font-bold text-foreground">0 files</span></p>
+                <p>• This subject card will be removed from 7th Sem CSE and also from branch/upload dropdowns.</p>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button
+                  type="button"
+                  disabled={isDeletingSubject}
+                  onClick={() => setConfirmDeleteSubject(null)}
+                  className="px-4 py-2 rounded-lg border border-border text-xs font-semibold hover:bg-muted cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingSubject}
+                  onClick={handleConfirmDeleteSubject}
+                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isDeletingSubject ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  Confirm Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
 
