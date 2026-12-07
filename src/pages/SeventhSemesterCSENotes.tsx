@@ -518,7 +518,7 @@ const SeventhSemesterCSENotes = () => {
           title={syllabus.title}
           subtitle="Official syllabus structure for 7th semester CSE (HBTU Kanpur)"
           staticUrl={syllabus.url}
-          uploadedSyllabi={syllabi}
+          uploadedSyllabi={(syllabi || []).filter(s => !isOpenElectiveEntry(s))}
           dbSemester="CSE-7th Semester"
           category="btech"
           year="4th"

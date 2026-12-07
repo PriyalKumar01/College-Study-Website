@@ -549,7 +549,7 @@ const FinalYearBranchNotes = () => {
         <BranchSyllabusCard
           title={`${semesterStr} ${branchParam} Syllabus`}
           subtitle={`Official syllabus structure for ${semesterStr} ${branchParam} (HBTU Kanpur)`}
-          uploadedSyllabi={syllabi}
+          uploadedSyllabi={(syllabi || []).filter(s => !isOpenElectiveEntry(s))}
           dbSemester={dbSemester}
           category="btech"
           year="4th"
