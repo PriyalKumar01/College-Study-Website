@@ -293,7 +293,12 @@ export function matchesSubject(
   // 9. Significant word overlap (must cover all meaningful words of the shorter name and at least 60% of the longer)
   if (cnWords.length > 0 && nameWords.length > 0) {
     const commonWords = cnWords.filter(w => nameWords.includes(w));
-    if (commonWords.length > 0 && commonWords.length === Math.min(cnWords.length, nameWords.length)) {
+    const minLen = Math.min(cnWords.length, nameWords.length);
+    const maxLen = Math.max(cnWords.length, nameWords.length);
+    if (minLen === 1) {
+      return cnWords.length === 1 && nameWords.length === 1 && cnWords[0] === nameWords[0];
+    }
+    if (commonWords.length === minLen && commonWords.length / maxLen >= 0.6) {
       return true;
     }
   }
