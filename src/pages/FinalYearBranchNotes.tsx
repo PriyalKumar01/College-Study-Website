@@ -126,23 +126,24 @@ const FinalYearBranchNotes = () => {
     const targetBranch = branchParam.toLowerCase();
     return remoteCustomSubjects.filter(n => {
       const sem = (n.semester || '').toLowerCase();
-      const targetSem = `${semParam}th semester`.toLowerCase();
-      const targetBranch = branchParam.toLowerCase();
-      return sem.includes(targetSem) && (sem.includes(targetBranch) || sem.startsWith('all-'));
+      const semPrefix = sem.split('-')[0]?.trim() || '';
+      return sem.includes(targetSem) && (semPrefix === targetBranch || semPrefix === 'all');
     });
   }, [remoteCustomSubjects, branchParam, semParam]);
 
   // Load static subjects from courseStructure
   const staticSubjects = useMemo(() => {
     const list = getSubjectsOnly('btech', semesterStr, branchParam);
-    return list.map(s => ({
-      id: s.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-      name: s.name,
-      fullName: s.fullName || s.name,
-      icon: '📚',
-      isCustom: false,
-    }));
-  }, [semesterStr, branchParam, refreshKey]);
+    return list
+      .filter(s => !isSubjectDeleted(s.name, 'btech', semesterStr, branchParam, remoteDeletedSubjects))
+      .map(s => ({
+        id: s.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+        name: s.name,
+        fullName: s.fullName || s.name,
+        icon: '📚',
+        isCustom: false,
+      }));
+  }, [semesterStr, branchParam, remoteDeletedSubjects, refreshKey]);
 
   // Dynamic subjects added by Owner or through community notes
   const dynamicSubjects = useMemo(() => {
