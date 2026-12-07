@@ -712,142 +712,55 @@ const FinalYearBranchNotes = () => {
           })}
         </div>
 
-        {/* Selected Subject Detail Drawer / Modal */}
-        <AnimatePresence>
-          {selectedSubject && activeSubjectItem && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
-            >
-              <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-card border border-border rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
-              >
-                {/* Modal Header */}
-                <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between gap-3 bg-muted/40">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{activeSubjectItem.icon}</span>
-                      <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
-                        {activeSubjectItem.name}
-                      </h3>
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">
-                        {activeSubjectItem.notes?.length || 0} files
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                      {activeSubjectItem.fullName} • {branchParam} {semesterStr}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => setSelectedSubject(null)}
-                    className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-
-                {/* Modal Content: Notes Cards Grid */}
-                <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
-                  {activeSubjectItem.id === 'pyqs' ? (
-                    <SessionPyqAccordion
-                      notes={(activeSubjectItem.notes || []).map((n: any) => ({ ...n, url: n.file_url || n.url || '#' }))}
-                      isOwner={isOwner}
-                    />
-                  ) : activeSubjectItem.notes && activeSubjectItem.notes.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3.5">
-                      {activeSubjectItem.notes.map((note: any, idx: number) => {
-                        const noteUrl = note.file_url || note.url || '#';
-                        const noteTitle = note.title || 'Untitled Document';
-                        return (
-                          <div
-                            key={note.id || idx}
-                            className="relative border border-border rounded-xl p-3.5 bg-card hover:border-primary/40 transition-all flex flex-col justify-between gap-3"
-                          >
-                            <RecommendationBadge
-                              note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
-                              isOwner={isOwner}
-                            />
-                            <div className="flex items-start gap-2.5 min-w-0 pr-20 sm:pr-24">
-                              <div className="w-8 h-8 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 flex items-center justify-center shrink-0">
-                                <FileText className="h-4 w-4" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold text-foreground line-clamp-2 leading-snug">
-                                  {noteTitle}
-                                </p>
-                                {note.description && (
-                                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
-                                    {note.description}
-                                  </p>
-                                )}
-                                <span className="text-[10px] text-muted-foreground/75 font-mono">
-                                  Uploaded: {new Date(note.uploaded_at || note.created_at || Date.now()).toLocaleDateString()}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* View & Download Buttons */}
-                            <div className="flex items-center gap-2 pt-2 border-t border-border">
-                              <button
-                                onClick={() => viewInBrowser(noteUrl, noteTitle)}
-                                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-slate-200 dark:text-slate-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>VIEW</span>
-                              </button>
-                              <button
-                                onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
-                                className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
-                                title="Download PDF"
-                              >
-                                <Download className="h-3.5 w-3.5 text-foreground" />
-                              </button>
-                              {isOwner && note.id && (
-                                <button
-                                  onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
-                                  className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                                  title="Delete Material"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="text-center py-12 px-4 border border-dashed border-border rounded-xl">
-                      <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-2 opacity-50" />
-                      <p className="text-sm font-bold text-foreground">No notes uploaded for {activeSubjectItem.name} yet</p>
-                      <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">
-                        Admins and contributors can upload study material for this subject from the Admin Dashboard.
-                      </p>
-                      {isOwner && (
-                        <button
-                          onClick={() => {
-                            setSelectedSubject(null);
-                            navigate('/admin?tab=upload');
-                          }}
-                          className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 transition-all cursor-pointer"
-                        >
-                          Upload Material Now
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      {/* Owner: Confirm Delete Subject Modal */}
+      {isOwner && confirmDeleteSubject && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-card border border-red-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
+              <h3 className="font-bold text-red-600 dark:text-red-400 text-base flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4" />
+                Delete Subject
+              </h3>
+              <button
+                onClick={() => !deletingSubject && setConfirmDeleteSubject(null)}
+                className="text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <p className="text-sm text-foreground leading-relaxed">
+                Are you sure you want to delete <span className="font-bold">{confirmDeleteSubject.name}</span>?
+              </p>
+              <div className="p-3 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground space-y-1">
+                <p>• Current files: <span className="font-bold text-foreground">0 files</span></p>
+                <p>• This subject card will be removed from {branchParam} {semesterStr} and all dropdowns.</p>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button
+                  type="button"
+                  disabled={Boolean(deletingSubject)}
+                  onClick={() => setConfirmDeleteSubject(null)}
+                  className="px-4 py-2 rounded-lg border border-border text-xs font-semibold hover:bg-muted cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(deletingSubject)}
+                  onClick={handleConfirmDeleteSubject}
+                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {deletingSubject ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  Confirm Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Owner: Rename Subject Modal */}
       {isOwner && editingSubject && (
