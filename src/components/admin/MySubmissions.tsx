@@ -56,7 +56,7 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
         .order('uploaded_at', { ascending: false });
 
       if (error) throw error;
-      setMaterials((data || []).filter((m: any) => m.material_type !== 'subject_placeholder'));
+      setMaterials((data || []).filter((m: any) => m.material_type !== 'subject_placeholder' && m.material_type !== 'subject_deleted'));
     } catch (err) {
       console.error('Error fetching submissions:', err);
     } finally {
