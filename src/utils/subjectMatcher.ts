@@ -245,7 +245,8 @@ export function matchesSubject(
     }
   }
 
-  // 4. Multi-word Acronym Matching (Only when words >= 2, never match single-word letters)
+  // 7. Single-token acronym to multi-word full-name matching (e.g., "dbms" <-> "Database Management Systems")
+  // Never match two distinct multi-word names solely because their initials happen to collide (e.g. E&M vs EM)
   const getMultiWordAcronym = (s: string): string => {
     const words = s
       .split(' ')
@@ -260,24 +261,22 @@ export function matchesSubject(
     return '';
   };
 
-  const acrCn = getMultiWordAcronym(cleanCn);
-  const acrName = getMultiWordAcronym(cleanName);
+  const cnTokenCount = baseCn.split(' ').filter(Boolean).length;
+  const nameTokenCount = baseName.split(' ').filter(Boolean).length;
+  const acrCn = getMultiWordAcronym(baseCn);
+  const acrName = getMultiWordAcronym(baseName);
 
-  if (acrCn && (acrCn === cleanName || (cleanId && acrCn === cleanId) || (acrName && acrCn === acrName))) {
+  if (cnTokenCount === 1 && baseCn.length >= 2 && ((acrName && acrName === baseCn) || containsWholeWords(baseName, baseCn))) {
     return true;
   }
-  if (acrName && (acrName === cleanCn || (acrCn && acrName === acrCn))) {
+  if (nameTokenCount === 1 && baseName.length >= 2 && ((acrCn && acrCn === baseName) || containsWholeWords(baseCn, baseName))) {
+    return true;
+  }
+  if (cleanId && !cleanId.includes(' ') && acrCn && acrCn === cleanId) {
     return true;
   }
 
-  // 5. Meaningful substring token inclusion (length >= 4 to avoid false 2-3 char overlap)
-  if (cleanCn.length >= 4 && cleanName.length >= 4) {
-    if (cleanName.includes(cleanCn) || cleanCn.includes(cleanName)) {
-      return true;
-    }
-  }
-
-  // 6. Significant word overlap (for subjects like 'Engineering Chemistry Notes')
+  // 8. Whole-word substring inclusion (require >= 2 meaningful words to avoid single-word collisions)
   const stopWords = new Set([
     'and', 'the', 'for', 'intro', 'introduction', 'lab', 'file', 'practical',
     'engineering', 'science', 'technology', 'notes', 'all', 'subjects'
