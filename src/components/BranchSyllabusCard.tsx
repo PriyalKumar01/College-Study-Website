@@ -6,6 +6,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadFileWithProgress } from '@/lib/storageUpload';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -21,6 +22,7 @@ interface BranchSyllabusCardProps {
   dbSemester: string;
   category?: string;
   year?: string;
+  subjectName?: string;
   onRefresh?: () => void;
 }
 
@@ -32,6 +34,7 @@ export const BranchSyllabusCard = ({
   dbSemester,
   category = 'btech',
   year,
+  subjectName,
   onRefresh,
 }: BranchSyllabusCardProps) => {
   const { user, isOwner, isAdmin } = useAuth();
@@ -42,6 +45,7 @@ export const BranchSyllabusCard = ({
   const [uploadTitle, setUploadTitle] = useState(title);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const validStaticUrl = staticUrl && staticUrl !== '#' && staticUrl.trim() !== '' ? staticUrl : null;
@@ -66,34 +70,33 @@ export const BranchSyllabusCard = ({
     }
 
     setUploading(true);
+    setUploadProgress(5);
     try {
       const rand = Math.random().toString(36).slice(2, 10);
       const safeSem = dbSemester.replace(/[^a-zA-Z0-9_-]/g, '_');
       const filePath = `${category}/syllabus/${safeSem}/${Date.now()}-${rand}.pdf`;
 
-      const { error: uploadErr } = await supabase.storage
-        .from('study-materials')
-        .upload(filePath, file, {
-          cacheControl: '31536000',
-          upsert: true,
-          contentType: 'application/pdf',
-        });
-
-      if (uploadErr) throw uploadErr;
+      const { filePath: uploadedPath } = await uploadFileWithProgress({
+        bucket: 'study-materials',
+        filePath,
+        file,
+        onProgress: (pct) => setUploadProgress(pct),
+      });
 
       const { data: urlData } = supabase.storage
         .from('study-materials')
-        .getPublicUrl(filePath);
+        .getPublicUrl(uploadedPath);
 
+      setUploadProgress(98);
       const finalTitle = (uploadTitle || title).trim() || title;
 
       const { error: insertErr } = await supabase.from('notes').insert({
         title: finalTitle,
-        subject: 'Syllabus',
+        subject: subjectName || 'Syllabus',
         semester: dbSemester,
         material_type: 'syllabus',
         year: year || null,
-        description: `Official Syllabus for ${dbSemester}`,
+        description: subjectName ? `Official Syllabus for ${subjectName} (${dbSemester})` : `Official Syllabus for ${dbSemester}`,
         file_url: urlData.publicUrl,
         file_name: file.name,
         uploaded_by: user.id,
@@ -106,9 +109,11 @@ export const BranchSyllabusCard = ({
       });
 
       if (insertErr) {
-        await supabase.storage.from('study-materials').remove([filePath]).catch(() => {});
+        await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
         throw insertErr;
       }
+
+      setUploadProgress(100);
 
       clearCachePrefix('notes');
       if (typeof window !== 'undefined') {
@@ -129,6 +134,7 @@ export const BranchSyllabusCard = ({
       toast({ title: 'Upload failed', description: err?.message || 'Could not upload syllabus.', variant: 'destructive' });
     } finally {
       setUploading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -327,12 +333,29 @@ export const BranchSyllabusCard = ({
               <Button type="button" variant="outline" size="sm" onClick={() => setShowUploadModal(false)}>
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={uploading} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
-                {uploading ? (
-                  <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Uploading...</>
-                ) : (
-                  <><Upload className="h-3.5 w-3.5 mr-1.5" /> {isOwner ? 'Publish Syllabus' : 'Submit Syllabus'}</>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={uploading}
+                className={`relative overflow-hidden font-bold transition-colors ${
+                  uploading
+                    ? 'bg-emerald-600/25 text-emerald-950 dark:text-white border border-emerald-500/40'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                }`}
+              >
+                {uploading && (
+                  <span
+                    className="absolute inset-y-0 left-0 bg-emerald-600 transition-all duration-200 ease-out"
+                    style={{ width: `${Math.max(4, uploadProgress)}%` }}
+                  />
                 )}
+                <span className="relative z-10 flex items-center">
+                  {uploading ? (
+                    <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Uploading {uploadProgress}%</>
+                  ) : (
+                    <><Upload className="h-3.5 w-3.5 mr-1.5" /> {isOwner ? 'Publish Syllabus' : 'Submit Syllabus'}</>
+                  )}
+                </span>
               </Button>
             </div>
           </form>
