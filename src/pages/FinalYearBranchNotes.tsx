@@ -115,13 +115,15 @@ const FinalYearBranchNotes = () => {
       const sem = (n.semester || '').toLowerCase();
       const semPrefix = sem.split('-')[0]?.trim() || '';
       const semMatches = sem.includes(targetSem) || sem.includes(`${semParam}th`);
-      const branchMatches = sem.includes(targetBranch) || sem.startsWith('all-');
+      const branchMatches = semPrefix === targetBranch || semPrefix === 'all';
       return semMatches && branchMatches;
     });
   }, [communityNotes, branchParam, semParam]);
 
   const relevantPlaceholders = useMemo(() => {
     if (!remoteCustomSubjects) return [];
+    const targetSem = `${semParam}th semester`.toLowerCase();
+    const targetBranch = branchParam.toLowerCase();
     return remoteCustomSubjects.filter(n => {
       const sem = (n.semester || '').toLowerCase();
       const targetSem = `${semParam}th semester`.toLowerCase();
