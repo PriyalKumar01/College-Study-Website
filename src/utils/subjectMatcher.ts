@@ -281,9 +281,16 @@ export function matchesSubject(
     'and', 'the', 'for', 'intro', 'introduction', 'lab', 'file', 'practical',
     'engineering', 'science', 'technology', 'notes', 'all', 'subjects', 'basics', 'of'
   ]);
-  const cnWords = cleanCn.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
-  const nameWords = cleanName.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
+  const cnWords = baseCn.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
+  const nameWords = baseName.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
 
+  if (baseCn.length >= 4 && baseName.length >= 4 && cnWords.length >= 2 && nameWords.length >= 2) {
+    if (containsWholeWords(baseName, baseCn) || containsWholeWords(baseCn, baseName)) {
+      return true;
+    }
+  }
+
+  // 9. Significant word overlap (must cover all meaningful words of the shorter name and at least 60% of the longer)
   if (cnWords.length > 0 && nameWords.length > 0) {
     const commonWords = cnWords.filter(w => nameWords.includes(w));
     if (commonWords.length > 0 && commonWords.length === Math.min(cnWords.length, nameWords.length)) {
