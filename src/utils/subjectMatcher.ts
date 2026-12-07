@@ -279,7 +279,7 @@ export function matchesSubject(
   // 8. Whole-word substring inclusion (require >= 2 meaningful words to avoid single-word collisions)
   const stopWords = new Set([
     'and', 'the', 'for', 'intro', 'introduction', 'lab', 'file', 'practical',
-    'engineering', 'science', 'technology', 'notes', 'all', 'subjects'
+    'engineering', 'science', 'technology', 'notes', 'all', 'subjects', 'basics', 'of'
   ]);
   const cnWords = cleanCn.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
   const nameWords = cleanName.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
