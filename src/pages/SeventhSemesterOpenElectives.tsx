@@ -13,7 +13,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
-import { attachDynamicPlaylists } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -275,6 +275,7 @@ const SeventhSemesterOpenElectives = () => {
         .filter(cn => {
           const cnSub = (cn.subject || '').toLowerCase();
           const cnDesc = (cn.description || '').toLowerCase();
+          const cnSem = (cn.semester || '').toLowerCase();
           const codeMatch = cnSub.includes(course.code.toLowerCase()) || cnDesc.includes(course.code.toLowerCase());
           const nameMatch = matchesSubject(cn.subject || '', course.name);
           return codeMatch || nameMatch;
