@@ -15,8 +15,9 @@ import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, ArrowLeft, CheckCircle2, Loader2, X, AlertTriangle,
   GraduationCap, BookOpen, Briefcase, Database, Code, Globe,
-  Sparkles, ChevronRight, Plus, Pencil, Trash2, Star, RotateCcw, ListChecks, Play, Link2
+  Sparkles, ChevronRight, ChevronDown, ChevronUp, Plus, Pencil, Trash2, Star, RotateCcw, ListChecks, Play, Link2, Clock
 } from 'lucide-react';
+import { uploadFileWithProgress } from '@/lib/storageUpload';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
   getSubjects, getSemesters, SubjectInfo,
@@ -57,6 +58,33 @@ interface UploadMaterialFormProps {
   onUploadSuccess?: () => void;
 }
 
+interface UploadQueueItem {
+  id: string;
+  title: string;
+  fileName: string;
+  fileSizeMb: string;
+  status: 'queued' | 'uploading' | 'saving' | 'done' | 'error';
+  progress: number;
+  errorMessage?: string;
+  payload: {
+    file: File;
+    category: string;
+    branch: string;
+    semester: string;
+    year: string;
+    subject: string;
+    oeSubject: string;
+    isFirstYear: boolean;
+    isOeSelected: boolean;
+    isOeISelected: boolean;
+    isSyllabusMode: boolean;
+    finalMaterialType: string;
+    finalTitle: string;
+    finalDescription: string | null;
+    markAsBest: boolean;
+  };
+}
+
 const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
@@ -95,6 +123,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [markAsBest, setMarkAsBest] = useState(false);
+  const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([]);
+  const [queueCollapsed, setQueueCollapsed] = useState(false);
+  const processingJobRef = useRef<string | null>(null);
 
   // Instructions builder state
   const [instrTitle, setInstrTitle] = useState('');
@@ -669,7 +700,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     if (availableSubjects.length > 0 && !subject && !isInstructionsMode && !isSyllabusMode) {
       return 'Please select a subject.';
     }
-    if (isOeSelected && !oeSubject && !isInstructionsMode && !isSyllabusMode) {
+    if (isOeSelected && !oeSubject && !isInstructionsMode) {
       return `Please choose your ${isOeISelected ? 'O.E-I' : 'O.E-II'} subject.`;
     }
 
@@ -699,49 +730,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     return null;
   };
 
-  const uploadFileWithRetry = async (filePath: string, uploadFile: File, maxRetries = 3) => {
-    let attempt = 0;
-    while (attempt < maxRetries) {
-      attempt++;
-      try {
-        const { data, error } = await supabase.storage
-          .from('study-materials')
-          .upload(filePath, uploadFile, {
-            cacheControl: '31536000',
-            upsert: true,
-            contentType: uploadFile.type || 'application/pdf',
-          });
-
-        if (error) {
-          // If already exists, generate a new path and retry
-          if (error.message?.includes('already exists') || (error as any)?.statusCode === '409') {
-            const fileExt = (uploadFile.name.split('.').pop() || 'pdf').toLowerCase();
-            const newPath = filePath.replace(/\.[^/.]+$/, `-${Date.now()}.${fileExt}`);
-            return uploadFileWithRetry(newPath, uploadFile, maxRetries - 1);
-          }
-          throw error;
-        }
-        return { data, filePath };
-      } catch (err: any) {
-        console.warn(`[UploadMaterial] Attempt ${attempt} failed:`, err);
-        if (attempt >= maxRetries) throw err;
-        // Wait before retrying (exponential backoff)
-        await new Promise(r => setTimeout(r, 1000 * attempt));
-      }
-    }
-    throw new Error('Upload failed after multiple retries. Please check your internet connection.');
+  const updateQueueItem = (id: string, patch: Partial<UploadQueueItem>) => {
+    setUploadQueue(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
   };
 
-  const handleSubmit = async () => {
-    const validationError = getValidationError();
-    if (validationError) {
-      toast({ title: 'Missing info', description: validationError, variant: 'destructive' });
-      return;
-    }
-    setUploading(true);
+  const processQueueItem = async (job: UploadQueueItem) => {
+    const { payload } = job;
+    updateQueueItem(job.id, { status: 'uploading', progress: 3, errorMessage: undefined });
 
     try {
-      // Ensure active session is fresh on mobile devices
       let currentUser = user;
       try {
         const { data: sessionData } = await supabase.auth.getSession();
@@ -755,135 +752,29 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         currentUser = authData?.user ?? null;
       }
 
-      const dbSemester = getDbSemester(category, semester, isFirstYear ? 'ALL' : branch);
-
-      // Special fast path for point-wise Instructions (no PDF storage upload required)
-      if (isInstructionsMode) {
-        const finalInstrTitle = instrTitle.trim();
-        const serializedInstr = serializeInstructionsPayload(instrIntro, instrPoints);
-
-        const { error: instrInsertError } = await supabase.from('notes').insert({
-          title: finalInstrTitle,
-          subject: 'Instructions',
-          semester: dbSemester,
-          material_type: 'instructions',
-          year: year || null,
-          description: serializedInstr,
-          file_url: 'instruction://point-wise',
-          file_name: 'instructions.json',
-          uploaded_by: currentUser?.id || 'admin',
-          user_email: currentUser?.email || 'admin@studyhub.com',
-          user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
-          status: isOwner ? 'approved' : 'pending',
-          approved: isOwner ? true : false,
-          approved_at: isOwner ? new Date().toISOString() : null,
-          approved_by: isOwner ? currentUser?.id : null,
-        });
-
-        if (instrInsertError) throw instrInsertError;
-
-        clearCachePrefix('notes');
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('studyhub_notes_updated'));
-        }
-
-        toast({
-          title: isOwner ? '📋 Instructions Published!' : '📤 Instructions Submitted!',
-          description: isOwner
-            ? 'Point-wise instructions are now live under the Instructions button on the branch page.'
-            : 'Your instructions have been submitted for owner approval.',
-        });
-
-        setInstrTitle('');
-        setInstrIntro('');
-        setInstrPoints([{ heading: '', text: '' }]);
-        setActiveStep(7);
-        onUploadSuccess?.();
-        return;
-      }
-
-      // Special fast path for YouTube Playlists / One-Shot Videos (no PDF storage upload required)
-      if (isPlaylistMode) {
-        const cleanUrl = playlistUrl.trim();
-        const finalPlaylistTitle = title.trim();
-        const targetSubject = isOeSelected && oeSubject ? oeSubject : (subject || category);
-        const oeDesc = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
-        const playlistDesc = [
-          `playlist_type:${playlistType}`,
-          description.trim(),
-          oeDesc,
-        ]
-          .filter(Boolean)
-          .join(' | ');
-
-        const { data: insertedPlaylist, error: plError } = await supabase
-          .from('notes')
-          .insert({
-            title: finalPlaylistTitle,
-            subject: targetSubject,
-            semester: dbSemester,
-            material_type: 'playlist',
-            year: year || null,
-            description: playlistDesc || null,
-            file_url: cleanUrl,
-            file_name: playlistType === 'oneshot' ? 'playlist_oneshot' : 'playlist_detailed',
-            uploaded_by: currentUser?.id || 'admin',
-            user_email: currentUser?.email || 'admin@studyhub.com',
-            user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
-            status: isOwner ? 'approved' : 'pending',
-            approved: isOwner ? true : false,
-            approved_at: isOwner ? new Date().toISOString() : null,
-            approved_by: isOwner ? currentUser?.id : null,
-          })
-          .select('id')
-          .maybeSingle();
-
-        if (plError) throw plError;
-
-        if (isOwner && markAsBest) {
-          const recNote = { id: insertedPlaylist?.id, url: cleanUrl, title: finalPlaylistTitle };
-          if (!isRecommended(recNote)) {
-            await toggleRecommendation(recNote);
-          }
-        }
-
-        clearCachePrefix('notes');
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('studyhub_notes_updated'));
-        }
-
-        toast({
-          title: isOwner ? '🎬 Playlist Published!' : '📤 Playlist Submitted!',
-          description: isOwner
-            ? `"${finalPlaylistTitle}" (${playlistType === 'oneshot' ? 'One Shot' : 'Detailed'}) is now live on the subject card.`
-            : 'Your playlist link has been submitted for owner approval.',
-        });
-
-        setTitle('');
-        setPlaylistUrl('');
-        setDescription('');
-        setMarkAsBest(false);
-        setActiveStep(7);
-        onUploadSuccess?.();
-        return;
-      }
-
-      const finalTitle = effectiveTitle.trim();
-
-      const fileExt = (file!.name.split('.').pop() || 'pdf').toLowerCase();
-      const safeCat = category || 'misc';
-      const safeBranch = branch || 'general';
-      const safeSem = semester || 'misc';
+      const dbSemester = getDbSemester(payload.category, payload.semester, payload.isFirstYear ? 'ALL' : payload.branch);
+      const fileExt = (payload.file.name.split('.').pop() || 'pdf').toLowerCase();
+      const safeCat = payload.category || 'misc';
+      const safeBranch = payload.branch || 'general';
+      const safeSem = payload.semester || 'misc';
       const rand = Math.random().toString(36).slice(2, 10);
       const filePath = `${safeCat}/${safeBranch}/${safeSem}/${Date.now()}-${rand}.${fileExt}`;
 
-      const { filePath: uploadedPath } = await uploadFileWithRetry(filePath, file!);
+      const { filePath: uploadedPath } = await uploadFileWithProgress({
+        bucket: 'study-materials',
+        filePath,
+        file: payload.file,
+        onProgress: (pct) => {
+          updateQueueItem(job.id, { progress: pct, status: 'uploading' });
+        },
+      });
+
+      updateQueueItem(job.id, { status: 'saving', progress: 97 });
 
       const { data: urlData } = supabase.storage
         .from('study-materials')
         .getPublicUrl(uploadedPath);
 
-      // Check contributor's previous uploads and contributors list to accurately trigger 1st milestone or league upgrade
       let previousCount = 0;
       let alreadyInContributorList = false;
       try {
@@ -891,7 +782,6 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         const uEmail = currentUser?.email?.toLowerCase();
         const uName = (currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || '').toLowerCase().trim();
 
-        // Check contributors table first
         const { data: contribList } = await (supabase as any)
           .from('contributors')
           .select('id, name, coins');
@@ -907,7 +797,6 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           }
         }
 
-        // If not in contributors table, check existing notes
         if (!alreadyInContributorList && (uId || uEmail)) {
           const { count } = await supabase
             .from('notes')
@@ -919,27 +808,26 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         console.warn('Could not check contribution count:', cErr);
       }
 
-      const targetSubject = isSyllabusMode
-        ? 'Syllabus'
-        : isOeSelected && oeSubject
-          ? oeSubject
-          : (subject || category);
-      const oeDescription = isOeSelected && !isSyllabusMode ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
-      const finalDescription = description.trim()
-        ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
-        : oeDescription;
+      const targetSubject =
+        payload.isSyllabusMode && payload.isOeSelected && payload.oeSubject
+          ? payload.oeSubject
+          : payload.isSyllabusMode
+            ? 'Syllabus'
+            : payload.isOeSelected && payload.oeSubject
+              ? payload.oeSubject
+              : (payload.subject || payload.category);
 
       const { data: insertedNote, error: insertError } = await supabase
         .from('notes')
         .insert({
-          title: finalTitle,
+          title: payload.finalTitle,
           subject: targetSubject,
           semester: dbSemester,
-          material_type: finalMaterialType,
-          year: year || null,
-          description: finalDescription,
+          material_type: payload.finalMaterialType,
+          year: payload.year || null,
+          description: payload.finalDescription,
           file_url: urlData.publicUrl,
-          file_name: file!.name,
+          file_name: payload.file.name,
           uploaded_by: currentUser?.id || 'admin',
           user_email: currentUser?.email || 'admin@studyhub.com',
           user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
@@ -956,13 +844,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         throw insertError;
       }
 
-      // Contributor coins: Owners are platform owners and not added to contributor list
-      let syncResult = null;
-      // Do not sync contributor coins for owner
-
-
-      if (isOwner && markAsBest) {
-        const recNote = { id: insertedNote?.id, url: urlData.publicUrl, title: finalTitle };
+      if (isOwner && payload.markAsBest) {
+        const recNote = { id: insertedNote?.id, url: urlData.publicUrl, title: payload.finalTitle };
         if (!isRecommended(recNote)) {
           await toggleRecommendation(recNote);
         }
@@ -973,70 +856,259 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         window.dispatchEvent(new Event('studyhub_notes_updated'));
       }
 
-      if (syncResult) {
-        // Trigger celebration only if new contributor OR tier upgraded
-        if (syncResult.isNew || syncResult.tierUpgraded) {
-          setCelebrationData({
-            isOpen: true,
-            contributorName: syncResult.name || currentUser?.user_metadata?.first_name || 'Contributor',
-            coins: syncResult.coins,
-            isFirst: syncResult.isNew,
-            isPending: false,
-            tierName: syncResult.tierBadge,
-          });
-        }
-      } else {
-        const newTotalCount = previousCount + 1;
-        const prevTier = previousCount > 0 ? getLeagueUpgradeInfo(previousCount).tierName : null;
-        const nextLeague = getLeagueUpgradeInfo(newTotalCount);
-        const isFirstPending = !alreadyInContributorList && previousCount === 0;
-        const tierChanged = !isFirstPending && prevTier !== null && prevTier !== nextLeague.tierName;
+      const newTotalCount = previousCount + 1;
+      const prevTier = previousCount > 0 ? getLeagueUpgradeInfo(previousCount).tierName : null;
+      const nextLeague = getLeagueUpgradeInfo(newTotalCount);
+      const isFirstPending = !alreadyInContributorList && previousCount === 0;
+      const tierChanged = !isFirstPending && prevTier !== null && prevTier !== nextLeague.tierName;
 
-        if (isFirstPending || tierChanged) {
-          setCelebrationData({
-            isOpen: true,
-            contributorName: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Contributor',
-            coins: newTotalCount,
-            isFirst: isFirstPending,
-            isPending: !isOwner,
-            tierName: nextLeague.badgeLabel,
-          });
-        }
+      if (isFirstPending || tierChanged) {
+        setCelebrationData({
+          isOpen: true,
+          contributorName: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Contributor',
+          coins: newTotalCount,
+          isFirst: isFirstPending,
+          isPending: !isOwner,
+          tierName: nextLeague.badgeLabel,
+        });
       }
 
-      const isFirst = syncResult ? syncResult.isNew : (!alreadyInContributorList && previousCount === 0);
-
+      updateQueueItem(job.id, { status: 'done', progress: 100 });
       toast({
-        title: isFirst ? '🎉 Congratulations on Your 1st Contribution!' : (isOwner ? '✅ Uploaded Successfully!' : '📤 Submitted for Approval!'),
-        description: isOwner
-          ? 'Your material is approved and live on the website immediately.'
-          : (isFirst 
-              ? 'Congratulations! Your first contribution is submitted for review and will be added to the Wall of Contributors once verified by the owner!' 
-              : 'Your material has been submitted for owner approval. It will appear on the website once approved by the owner.'),
+        title: isFirstPending ? '🎉 Congratulations on Your 1st Contribution!' : (isOwner ? '✅ Uploaded Successfully!' : '📤 Submitted for Approval!'),
+        description: `"${payload.finalTitle}" ${isOwner ? 'is now live.' : 'submitted for review.'}`,
       });
-
-      // Reset only per-file fields so admin can upload multiple PDFs sequentially in the same section
-      setTitle('');
-      setDescription('');
-      setFile(null);
-      setPyqExamType('');
-      setPyqCustomTitle('');
-      setMarkAsBest(false);
-      if (!pyqAcademicYear) setPyqAcademicYear('2024-25');
-      setActiveStep(7);
-      if (fileInputRef.current) fileInputRef.current.value = '';
       onUploadSuccess?.();
+
+      setTimeout(() => {
+        setUploadQueue(prev => prev.filter(item => item.id !== job.id));
+      }, 4500);
     } catch (error: any) {
-      console.error('[UploadMaterial] Failed:', error);
+      console.error('[UploadQueue] Failed:', error);
       let errMsg = error?.message || 'Failed to upload file';
       if (errMsg === 'Failed to fetch' || errMsg.includes('fetch')) {
-        errMsg = 'Connection glitch or upload timed out. Please check your internet connection, turn off any AdBlocker/Private DNS, and retry.';
+        errMsg = 'Connection glitch or upload timed out. Retry when online.';
       }
-      toast({ title: 'Upload failed', description: errMsg, variant: 'destructive' });
+      updateQueueItem(job.id, { status: 'error', errorMessage: errMsg });
+      toast({ title: `Upload failed: ${payload.finalTitle}`, description: errMsg, variant: 'destructive' });
     } finally {
-      setUploading(false);
+      processingJobRef.current = null;
     }
   };
+
+  useEffect(() => {
+    if (processingJobRef.current) return;
+    const isRunning = uploadQueue.some(item => item.status === 'uploading' || item.status === 'saving');
+    if (isRunning) return;
+    const nextQueued = uploadQueue.find(item => item.status === 'queued');
+    if (!nextQueued) return;
+    processingJobRef.current = nextQueued.id;
+    processQueueItem(nextQueued);
+  }, [uploadQueue]);
+
+  const handleSubmit = async () => {
+    const validationError = getValidationError();
+    if (validationError) {
+      toast({ title: 'Missing info', description: validationError, variant: 'destructive' });
+      return;
+    }
+
+    // Fast path for non-PDF modes (Instructions & Playlists)
+    if (isInstructionsMode || isPlaylistMode) {
+      setUploading(true);
+      try {
+        let currentUser = user;
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData?.session?.user) {
+            currentUser = sessionData.session.user;
+          }
+        } catch {}
+
+        if (!currentUser) {
+          const { data: authData } = await supabase.auth.getUser();
+          currentUser = authData?.user ?? null;
+        }
+
+        const dbSemester = getDbSemester(category, semester, isFirstYear ? 'ALL' : branch);
+
+        if (isInstructionsMode) {
+          const finalInstrTitle = instrTitle.trim();
+          const serializedInstr = serializeInstructionsPayload(instrIntro, instrPoints);
+
+          const { error: instrInsertError } = await supabase.from('notes').insert({
+            title: finalInstrTitle,
+            subject: 'Instructions',
+            semester: dbSemester,
+            material_type: 'instructions',
+            year: year || null,
+            description: serializedInstr,
+            file_url: 'instruction://point-wise',
+            file_name: 'instructions.json',
+            uploaded_by: currentUser?.id || 'admin',
+            user_email: currentUser?.email || 'admin@studyhub.com',
+            user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+            status: isOwner ? 'approved' : 'pending',
+            approved: isOwner ? true : false,
+            approved_at: isOwner ? new Date().toISOString() : null,
+            approved_by: isOwner ? currentUser?.id : null,
+          });
+
+          if (instrInsertError) throw instrInsertError;
+
+          clearCachePrefix('notes');
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('studyhub_notes_updated'));
+          }
+
+          toast({
+            title: isOwner ? '📋 Instructions Published!' : '📤 Instructions Submitted!',
+            description: isOwner
+              ? 'Point-wise instructions are now live under the Instructions button on the branch page.'
+              : 'Your instructions have been submitted for owner approval.',
+          });
+
+          setInstrTitle('');
+          setInstrIntro('');
+          setInstrPoints([{ heading: '', text: '' }]);
+          setActiveStep(7);
+          onUploadSuccess?.();
+          return;
+        }
+
+        if (isPlaylistMode) {
+          const cleanUrl = playlistUrl.trim();
+          const finalPlaylistTitle = title.trim();
+          const targetSubject = isOeSelected && oeSubject ? oeSubject : (subject || category);
+          const oeDesc = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+          const playlistDesc = [
+            `playlist_type:${playlistType}`,
+            description.trim(),
+            oeDesc,
+          ]
+            .filter(Boolean)
+            .join(' | ');
+
+          const { data: insertedPlaylist, error: plError } = await supabase
+            .from('notes')
+            .insert({
+              title: finalPlaylistTitle,
+              subject: targetSubject,
+              semester: dbSemester,
+              material_type: 'playlist',
+              year: year || null,
+              description: playlistDesc || null,
+              file_url: cleanUrl,
+              file_name: playlistType === 'oneshot' ? 'playlist_oneshot' : 'playlist_detailed',
+              uploaded_by: currentUser?.id || 'admin',
+              user_email: currentUser?.email || 'admin@studyhub.com',
+              user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+              status: isOwner ? 'approved' : 'pending',
+              approved: isOwner ? true : false,
+              approved_at: isOwner ? new Date().toISOString() : null,
+              approved_by: isOwner ? currentUser?.id : null,
+            })
+            .select('id')
+            .maybeSingle();
+
+          if (plError) throw plError;
+
+          if (isOwner && markAsBest) {
+            const recNote = { id: insertedPlaylist?.id, url: cleanUrl, title: finalPlaylistTitle };
+            if (!isRecommended(recNote)) {
+              await toggleRecommendation(recNote);
+            }
+          }
+
+          clearCachePrefix('notes');
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('studyhub_notes_updated'));
+          }
+
+          toast({
+            title: isOwner ? '🎬 Playlist Published!' : '📤 Playlist Submitted!',
+            description: isOwner
+              ? `"${finalPlaylistTitle}" (${playlistType === 'oneshot' ? 'One Shot' : 'Detailed'}) is now live on the subject card.`
+              : 'Your playlist link has been submitted for owner approval.',
+          });
+
+          setTitle('');
+          setPlaylistUrl('');
+          setDescription('');
+          setMarkAsBest(false);
+          setActiveStep(7);
+          onUploadSuccess?.();
+          return;
+        }
+      } catch (error: any) {
+        console.error('[UploadMaterial] Failed:', error);
+        toast({ title: 'Upload failed', description: error?.message || 'Failed to publish.', variant: 'destructive' });
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
+    // Non-blocking sequential PDF upload queue: enqueue immediately and clear per-file fields!
+    const selectedFile = file!;
+    const finalTitle = effectiveTitle.trim();
+    const oeDescription = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+    const finalDescription = description.trim()
+      ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
+      : oeDescription;
+
+    const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const newJob: UploadQueueItem = {
+      id: jobId,
+      title: finalTitle,
+      fileName: selectedFile.name,
+      fileSizeMb: (selectedFile.size / (1024 * 1024)).toFixed(1),
+      status: 'queued',
+      progress: 0,
+      payload: {
+        file: selectedFile,
+        category,
+        branch,
+        semester,
+        year,
+        subject,
+        oeSubject,
+        isFirstYear,
+        isOeSelected,
+        isOeISelected,
+        isSyllabusMode,
+        finalMaterialType,
+        finalTitle,
+        finalDescription,
+        markAsBest,
+      },
+    };
+
+    const hadActive = uploadQueue.some(item => item.status === 'uploading' || item.status === 'saving' || item.status === 'queued');
+    setUploadQueue(prev => [...prev, newJob]);
+    setQueueCollapsed(false);
+
+    if (hadActive) {
+      toast({
+        title: 'Added to Upload Queue',
+        description: `"${finalTitle}" queued. You can keep adding more PDFs immediately.`,
+      });
+    }
+
+    // Reset only per-file fields so admin can immediately queue the next PDF
+    setTitle('');
+    setDescription('');
+    setFile(null);
+    setPyqExamType('');
+    setPyqCustomTitle('');
+    setMarkAsBest(false);
+    if (!pyqAcademicYear) setPyqAcademicYear('2024-25');
+    setActiveStep(7);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const activeQueueJob = uploadQueue.find(item => item.status === 'uploading' || item.status === 'saving');
+  const pendingQueueCount = uploadQueue.filter(item => item.status === 'queued' || item.status === 'uploading' || item.status === 'saving').length;
 
   // ── Interactive Navigation Path Trail ─────────────────────────────────
   const pathSteps = useMemo(() => {
@@ -1834,10 +1906,16 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => {
-                    setSubject('Syllabus');
+                    if (!(isOeSelected && oeSubject)) {
+                      setSubject('Syllabus');
+                    }
                     setMaterialType('syllabus');
                     if (!title.trim()) {
-                      setTitle(`${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim());
+                      setTitle(
+                        isOeSelected && oeSubject
+                          ? `${oeSubject} Syllabus`
+                          : `${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim()
+                      );
                     }
                   }}
                 >
@@ -2126,30 +2204,174 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </>
           )}
 
-          {/* Submit Button */}
+          {/* Submit Button with Left-to-Right Progress Fill */}
           <Button
             onClick={handleSubmit}
             disabled={uploading}
-            className="w-full h-10 sm:h-11 text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border border-slate-800 dark:border-slate-200 shadow-sm transition-all rounded-lg mt-2 cursor-pointer"
+            className={`relative overflow-hidden w-full h-10 sm:h-11 text-sm font-bold shadow-sm transition-all rounded-lg mt-2 cursor-pointer border ${
+              activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode
+                ? 'bg-slate-900/20 text-slate-900 dark:bg-slate-100/15 dark:text-white border-slate-800/30 dark:border-slate-200/30'
+                : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border-slate-800 dark:border-slate-200'
+            }`}
           >
-            {uploading ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" /> {isOwner ? (isInstructionsMode ? 'Publishing Instructions...' : 'Uploading PDF & Publishing...') : (isInstructionsMode ? 'Submitting Instructions...' : 'Uploading PDF & Submitting...')}
-              </span>
-            ) : (
-              <span className="flex items-center justify-center gap-2">
-                {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : isPlaylistMode ? <Play className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-                {isOwner
-                  ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : isPlaylistMode ? 'Publish Playlist Now' : 'Publish Material Now')
-                  : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : isPlaylistMode ? 'Submit Playlist for Approval' : 'Submit Material for Approval')}
-              </span>
+            {activeQueueJob && !isInstructionsMode && !isPlaylistMode && (
+              <span
+                className={`absolute inset-y-0 left-0 transition-all duration-200 ease-out ${
+                  file
+                    ? 'bg-emerald-600/35 dark:bg-emerald-500/35'
+                    : 'bg-slate-900 dark:bg-slate-100'
+                }`}
+                style={{ width: `${Math.max(4, activeQueueJob.progress)}%` }}
+              />
             )}
+            <span
+              className={`relative z-10 flex items-center justify-center gap-2 ${
+                activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode
+                  ? 'mix-blend-difference text-white'
+                  : ''
+              }`}
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {isOwner ? 'Publishing...' : 'Submitting...'}
+                </>
+              ) : activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>
+                    Uploading {activeQueueJob.progress}% ({pendingQueueCount} in queue)
+                  </span>
+                </>
+              ) : (
+                <>
+                  {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : isPlaylistMode ? <Play className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+                  {activeQueueJob && file
+                    ? (isOwner ? 'Add to Queue & Publish PDF' : 'Add to Queue & Submit PDF')
+                    : isOwner
+                      ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : isPlaylistMode ? 'Publish Playlist Now' : 'Publish Material Now')
+                      : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : isPlaylistMode ? 'Submit Playlist for Approval' : 'Submit Material for Approval')}
+                </>
+              )}
+            </span>
           </Button>
 
           {!isOwner && (
             <div className="flex items-start gap-2 text-[11px] sm:text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2.5">
               <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
               <span>Submitted materials undergo owner verification before appearing live on the notes page.</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Slim Floating Background Upload Queue Panel (Bottom-Right, 1st uploaded on top) */}
+      {uploadQueue.length > 0 && (
+        <div className="fixed bottom-4 right-4 z-50 w-[min(92vw,360px)] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-2xl overflow-hidden text-foreground">
+          <div className="px-3 py-2 bg-slate-900 text-white dark:bg-slate-950 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {activeQueueJob ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400 shrink-0" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+              )}
+              <span className="text-[11px] font-bold tracking-wide truncate">
+                {pendingQueueCount > 0
+                  ? `Upload Queue (${pendingQueueCount} active)`
+                  : 'Uploads Complete'}
+              </span>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {uploadQueue.some(q => q.status === 'done' || q.status === 'error') && (
+                <button
+                  type="button"
+                  onClick={() => setUploadQueue(prev => prev.filter(q => q.status === 'queued' || q.status === 'uploading' || q.status === 'saving'))}
+                  className="text-[10px] font-semibold px-1.5 py-0.5 rounded hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setQueueCollapsed(c => !c)}
+                className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer"
+                title={queueCollapsed ? 'Expand queue' : 'Minimize queue'}
+              >
+                {queueCollapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          </div>
+
+          {!queueCollapsed && (
+            <div className="max-h-60 overflow-y-auto divide-y divide-border">
+              {uploadQueue.map((item, idx) => (
+                <div key={item.id} className="px-3 py-2 space-y-1.5 bg-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        {idx + 1}.
+                      </span>
+                      <p className="text-xs font-semibold truncate text-foreground" title={`${item.title} (${item.fileName})`}>
+                        {item.title}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {item.status === 'uploading' || item.status === 'saving' ? (
+                        <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                          {item.progress}%
+                        </span>
+                      ) : item.status === 'queued' ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                          <Clock className="h-3 w-3" /> Queued
+                        </span>
+                      ) : item.status === 'done' ? (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="h-3 w-3" /> Done
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => updateQueueItem(item.id, { status: 'queued', progress: 0, errorMessage: undefined })}
+                            className="text-[10px] font-bold text-amber-600 hover:underline cursor-pointer"
+                          >
+                            Retry
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setUploadQueue(prev => prev.filter(q => q.id !== item.id))}
+                            className="text-muted-foreground hover:text-foreground cursor-pointer"
+                            title="Dismiss"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Slim File Name & Progress Bar */}
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                    <span className="truncate">{item.fileName}</span>
+                    <span className="shrink-0 font-mono">{item.fileSizeMb} MB</span>
+                  </div>
+
+                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-200 ease-out ${
+                        item.status === 'error'
+                          ? 'bg-red-500'
+                          : item.status === 'done'
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-900 dark:bg-emerald-400'
+                      }`}
+                      style={{
+                        width: `${item.status === 'queued' ? 0 : item.progress}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
