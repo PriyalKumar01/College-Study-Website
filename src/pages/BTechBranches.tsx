@@ -281,7 +281,7 @@ const BTechBranches = () => {
     });
 
     return attachDynamicPlaylists(base, semPlaylists);
-  }, [semesterNum, semCommunityNotes, semCustomPlaceholders, semPlaylists]);
+  }, [semesterNum, semesterOrd, semCommunityNotes, semCustomPlaceholders, semDeletedSubjects, semPlaylists, subjectCatalogTick]);
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
