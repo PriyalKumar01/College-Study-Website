@@ -558,6 +558,64 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     toast({ title: "Subject Renamed! ✏️", description: `Renamed "${old}" to "${trimmed}".` });
   };
 
+  const canDeleteSelectedSubject = useMemo(() => {
+    if (!subject) return false;
+    const lower = subject.trim().toLowerCase();
+    if (
+      lower === 'previous year questions' ||
+      lower === 'previous year questions (pyqs)' ||
+      lower === 'all mid & ese pyqs' ||
+      lower === 'assignments' ||
+      lower === 'assignments - all subjects' ||
+      lower === 'syllabus' ||
+      lower === 'instructions' ||
+      isOeSelected
+    ) {
+      return false;
+    }
+    return true;
+  }, [subject, isOeSelected]);
+
+  const selectedSubjectNotesCount = useMemo(() => {
+    if (!subject) return 0;
+    return remoteApprovedRows.filter(row => matchesSubject(row.subject, subject)).length;
+  }, [subject, remoteApprovedRows]);
+
+  const handleRequestDeleteSubject = () => {
+    if (!isOwner || !subject || !canDeleteSelectedSubject) return;
+    if (selectedSubjectNotesCount > 0) {
+      toast({
+        title: "Cannot Delete Subject ⚠️",
+        description: `"${subject}" currently has ${selectedSubjectNotesCount} uploaded file(s). Only subjects with 0 files can be deleted.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    setIsAddingSubject(false);
+    setIsRenamingSubject(false);
+    setIsConfirmingDeleteSubject(true);
+  };
+
+  const handleConfirmDeleteSubject = async () => {
+    if (!isOwner || !subject) return;
+    setIsDeletingSubject(true);
+    try {
+      const targetSub = subject;
+      await deleteSubject(targetSub, category, semester, isFirstYear ? 'ALL' : branch, user);
+      setSubject('');
+      setIsConfirmingDeleteSubject(false);
+      setCustomRefresh(c => c + 1);
+      toast({
+        title: "Subject Deleted! 🗑️",
+        description: `"${targetSub}" has been removed from cards and all dropdowns.`,
+      });
+    } catch (err: any) {
+      toast({ title: "Delete Failed", description: err?.message || "Could not delete subject.", variant: "destructive" });
+    } finally {
+      setIsDeletingSubject(false);
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (selected) {
@@ -1329,20 +1387,36 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       )}
                     </Button>
                     {subject && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setRenameValue(subject);
-                          setIsRenamingSubject(!isRenamingSubject);
-                          setIsAddingSubject(false);
-                        }}
-                        className="text-xs h-8 px-2.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 font-semibold flex items-center gap-1.5 shadow-sm"
-                      >
-                        <Pencil className="h-3.5 w-3.5 mr-1" />
-                        Rename
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setRenameValue(subject);
+                            setIsRenamingSubject(!isRenamingSubject);
+                            setIsAddingSubject(false);
+                            setIsConfirmingDeleteSubject(false);
+                          }}
+                          className="text-xs h-8 px-2.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 font-semibold flex items-center gap-1.5 shadow-sm"
+                        >
+                          <Pencil className="h-3.5 w-3.5 mr-1" />
+                          Rename
+                        </Button>
+                        {canDeleteSelectedSubject && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleRequestDeleteSubject}
+                            className="text-xs h-8 px-2.5 border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/15 font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                            title={selectedSubjectNotesCount > 0 ? `Cannot delete (${selectedSubjectNotesCount} files)` : 'Delete subject (0 files)'}
+                          >
+                            <Trash2 className="h-3.5 w-3.5 mr-1" />
+                            Delete
+                          </Button>
+                        )}
+                      </>
                     )}
                   </div>
                 )}
