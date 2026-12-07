@@ -277,7 +277,8 @@ const SeventhSemesterOpenElectives = () => {
           const cnDesc = (cn.description || '').toLowerCase();
           const cnSem = (cn.semester || '').toLowerCase();
           const codeMatch = cnSub.includes(course.code.toLowerCase()) || cnDesc.includes(course.code.toLowerCase());
-          const nameMatch = matchesSubject(cn.subject || '', course.name);
+          const isOeMarked = isOpenElectiveEntry(cn) || cnSem === 'oe-ii' || cnSem === 'open elective-ii';
+          const nameMatch = isOeMarked && matchesSubject(cn.subject || '', course.name);
           return codeMatch || nameMatch;
         })
         .map(cn => ({
