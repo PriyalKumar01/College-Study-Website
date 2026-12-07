@@ -874,15 +874,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       }
 
       updateQueueItem(job.id, { status: 'done', progress: 100 });
-      toast({
-        title: isFirstPending ? '🎉 Congratulations on Your 1st Contribution!' : (isOwner ? '✅ Uploaded Successfully!' : '📤 Submitted for Approval!'),
-        description: `"${payload.finalTitle}" ${isOwner ? 'is now live.' : 'submitted for review.'}`,
-      });
       onUploadSuccess?.();
 
       setTimeout(() => {
         setUploadQueue(prev => prev.filter(item => item.id !== job.id));
-      }, 4500);
+      }, 2000);
     } catch (error: any) {
       console.error('[UploadQueue] Failed:', error);
       let errMsg = error?.message || 'Failed to upload file';
@@ -1084,16 +1080,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       },
     };
 
-    const hadActive = uploadQueue.some(item => item.status === 'uploading' || item.status === 'saving' || item.status === 'queued');
     setUploadQueue(prev => [...prev, newJob]);
     setQueueCollapsed(false);
-
-    if (hadActive) {
-      toast({
-        title: 'Added to Upload Queue',
-        description: `"${finalTitle}" queued. You can keep adding more PDFs immediately.`,
-      });
-    }
 
     // Reset only per-file fields so admin can immediately queue the next PDF
     setTitle('');
@@ -2204,56 +2192,25 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </>
           )}
 
-          {/* Submit Button with Left-to-Right Progress Fill */}
+          {/* Submit Button */}
           <Button
             onClick={handleSubmit}
             disabled={uploading}
-            className={`relative overflow-hidden w-full h-10 sm:h-11 text-sm font-bold shadow-sm transition-all rounded-lg mt-2 cursor-pointer border ${
-              activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode
-                ? 'bg-slate-900/20 text-slate-900 dark:bg-slate-100/15 dark:text-white border-slate-800/30 dark:border-slate-200/30'
-                : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border-slate-800 dark:border-slate-200'
-            }`}
+            className="w-full h-10 sm:h-11 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 border border-slate-800 dark:border-slate-200 text-sm font-bold shadow-sm transition-all rounded-lg mt-2 cursor-pointer"
           >
-            {activeQueueJob && !isInstructionsMode && !isPlaylistMode && (
-              <span
-                className={`absolute inset-y-0 left-0 transition-all duration-200 ease-out ${
-                  file
-                    ? 'bg-emerald-600/35 dark:bg-emerald-500/35'
-                    : 'bg-slate-900 dark:bg-slate-100'
-                }`}
-                style={{ width: `${Math.max(4, activeQueueJob.progress)}%` }}
-              />
+            {uploading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {isOwner ? 'Publishing...' : 'Submitting...'}
+              </>
+            ) : (
+              <>
+                {isInstructionsMode ? <ListChecks className="mr-2 h-4 w-4" /> : isPlaylistMode ? <Play className="mr-2 h-4 w-4" /> : <Upload className="mr-2 h-4 w-4" />}
+                {isOwner
+                  ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : isPlaylistMode ? 'Publish Playlist Now' : 'Publish Material Now')
+                  : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : isPlaylistMode ? 'Submit Playlist for Approval' : 'Submit Material for Approval')}
+              </>
             )}
-            <span
-              className={`relative z-10 flex items-center justify-center gap-2 ${
-                activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode
-                  ? 'mix-blend-difference text-white'
-                  : ''
-              }`}
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {isOwner ? 'Publishing...' : 'Submitting...'}
-                </>
-              ) : activeQueueJob && !file && !isInstructionsMode && !isPlaylistMode ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>
-                    Uploading {activeQueueJob.progress}% ({pendingQueueCount} in queue)
-                  </span>
-                </>
-              ) : (
-                <>
-                  {isInstructionsMode ? <ListChecks className="h-4 w-4" /> : isPlaylistMode ? <Play className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-                  {activeQueueJob && file
-                    ? (isOwner ? 'Add to Queue & Publish PDF' : 'Add to Queue & Submit PDF')
-                    : isOwner
-                      ? (isInstructionsMode ? 'Publish Instructions Now' : isSyllabusMode ? 'Publish Syllabus Now' : isPlaylistMode ? 'Publish Playlist Now' : 'Publish Material Now')
-                      : (isInstructionsMode ? 'Submit Instructions for Approval' : isSyllabusMode ? 'Submit Syllabus for Approval' : isPlaylistMode ? 'Submit Playlist for Approval' : 'Submit Material for Approval')}
-                </>
-              )}
-            </span>
           </Button>
 
           {!isOwner && (
@@ -2265,27 +2222,27 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         </div>
       )}
 
-      {/* Slim Floating Background Upload Queue Panel (Bottom-Right, 1st uploaded on top) */}
+      {/* Slim Floating Side Upload Queue Panel (1st uploaded on top, auto-disappears when done) */}
       {uploadQueue.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-50 w-[min(92vw,360px)] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-2xl overflow-hidden text-foreground">
-          <div className="px-3 py-2 bg-slate-900 text-white dark:bg-slate-950 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+        <div className="fixed bottom-24 right-4 z-50 w-[min(90vw,310px)] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-xl overflow-hidden text-foreground transition-all">
+          <div className="px-3 py-1.5 bg-slate-900 text-white dark:bg-slate-950 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
               {activeQueueJob ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400 shrink-0" />
+                <Loader2 className="h-3 w-3 animate-spin text-emerald-400 shrink-0" />
               ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
               )}
               <span className="text-[11px] font-bold tracking-wide truncate">
                 {pendingQueueCount > 0
-                  ? `Upload Queue (${pendingQueueCount} active)`
-                  : 'Uploads Complete'}
+                  ? `Uploading (${pendingQueueCount})`
+                  : 'Done'}
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              {uploadQueue.some(q => q.status === 'done' || q.status === 'error') && (
+              {uploadQueue.some(q => q.status === 'error') && (
                 <button
                   type="button"
-                  onClick={() => setUploadQueue(prev => prev.filter(q => q.status === 'queued' || q.status === 'uploading' || q.status === 'saving'))}
+                  onClick={() => setUploadQueue(prev => prev.filter(q => q.status !== 'error'))}
                   className="text-[10px] font-semibold px-1.5 py-0.5 rounded hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer"
                 >
                   Clear
@@ -2294,7 +2251,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               <button
                 type="button"
                 onClick={() => setQueueCollapsed(c => !c)}
-                className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer"
+                className="p-0.5 rounded hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer"
                 title={queueCollapsed ? 'Expand queue' : 'Minimize queue'}
               >
                 {queueCollapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -2303,16 +2260,25 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           </div>
 
           {!queueCollapsed && (
-            <div className="max-h-60 overflow-y-auto divide-y divide-border">
+            <div className="max-h-56 overflow-y-auto divide-y divide-border">
               {uploadQueue.map((item, idx) => (
-                <div key={item.id} className="px-3 py-2 space-y-1.5 bg-card">
+                <div
+                  key={item.id}
+                  className={`px-3 py-2 space-y-1 transition-colors duration-300 ${
+                    item.status === 'done'
+                      ? 'bg-emerald-500/15 dark:bg-emerald-500/20'
+                      : item.status === 'error'
+                        ? 'bg-red-500/10'
+                        : 'bg-card'
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                         {idx + 1}.
                       </span>
                       <p className="text-xs font-semibold truncate text-foreground" title={`${item.title} (${item.fileName})`}>
-                        {item.title}
+                        {item.fileName}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -2322,7 +2288,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                         </span>
                       ) : item.status === 'queued' ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
-                          <Clock className="h-3 w-3" /> Queued
+                          <Clock className="h-2.5 w-2.5" /> Queued
                         </span>
                       ) : item.status === 'done' ? (
                         <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -2350,13 +2316,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     </div>
                   </div>
 
-                  {/* Slim File Name & Progress Bar */}
-                  <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-                    <span className="truncate">{item.fileName}</span>
-                    <span className="shrink-0 font-mono">{item.fileSizeMb} MB</span>
-                  </div>
-
-                  <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div className="w-full h-1 rounded-full bg-muted overflow-hidden">
                     <div
                       className={`h-full transition-all duration-200 ease-out ${
                         item.status === 'error'
