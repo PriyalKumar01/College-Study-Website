@@ -101,12 +101,19 @@ const FinalYearBranchNotes = () => {
   // Filter notes relevant to this branch and semester (strict branch prefix matching)
   const relevantNotes = useMemo(() => {
     if (!communityNotes) return [];
+    const targetSem = `${semParam}th semester`.toLowerCase();
+    const targetBranch = branchParam.toLowerCase();
     return communityNotes.filter(n => {
-      if (n.material_type === 'subject_placeholder' || n.material_type === 'syllabus' || n.material_type === 'instructions') return false;
+      if (
+        n.material_type === 'subject_placeholder' ||
+        n.material_type === 'subject_deleted' ||
+        n.material_type === 'syllabus' ||
+        n.material_type === 'instructions'
+      ) {
+        return false;
+      }
       const sem = (n.semester || '').toLowerCase();
-      const targetSem = `${semParam}th semester`.toLowerCase();
-      const targetBranch = branchParam.toLowerCase();
-
+      const semPrefix = sem.split('-')[0]?.trim() || '';
       const semMatches = sem.includes(targetSem) || sem.includes(`${semParam}th`);
       const branchMatches = sem.includes(targetBranch) || sem.startsWith('all-');
       return semMatches && branchMatches;
