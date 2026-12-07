@@ -318,10 +318,10 @@ const FinalYearBranchNotes = () => {
     if (!isOwner || !confirmDeleteSubject) return;
     setDeletingSubject(confirmDeleteSubject.name);
     try {
-      await deleteSubject(subName, 'btech', semesterStr, branchParam);
+      await deleteSubject(confirmDeleteSubject.name, 'btech', semesterStr, branchParam, user);
       toast({
         title: 'Subject Deleted! 🗑️',
-        description: `"${subName}" has been removed from ${branchParam} ${semesterStr}.`,
+        description: `"${confirmDeleteSubject.name}" has been removed from ${branchParam} ${semesterStr} & all dropdowns.`,
       });
       setRefreshKey(k => k + 1);
       refreshNotes();
