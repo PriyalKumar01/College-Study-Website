@@ -323,9 +323,10 @@ const FinalYearBranchNotes = () => {
         title: 'Subject Deleted! 🗑️',
         description: `"${confirmDeleteSubject.name}" has been removed from ${branchParam} ${semesterStr} & all dropdowns.`,
       });
+      if (selectedSubject === confirmDeleteSubject.name) setSelectedSubject(null);
+      setConfirmDeleteSubject(null);
       setRefreshKey(k => k + 1);
       refreshNotes();
-      if (selectedSubject === subName) setSelectedSubject(null);
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {
