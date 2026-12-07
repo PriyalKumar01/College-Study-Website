@@ -541,7 +541,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 ): T[] {
   const remoteDeleted = options?.deletedSubjects || ((communityNotes as any)?.__deletedSubjects as any[] | undefined);
   const context = options?.category
-    ? { category: options.category, semester: options.semester, branch: options.branch }
+    ? { category: options.category, semester: options.semester, branch: options.branch, deletedSubjects: remoteDeleted }
     : undefined;
 
   const dynamicSubs = extractDynamicSubjects(
@@ -555,7 +555,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
 
   // Filter out deleted static subjects and apply renames
   const activeStatic = staticSubjects
-    .filter(sub => !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch))
+    .filter(sub => !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch, remoteDeleted))
     .map(sub => {
       const renamed = renamedMap[sub.name];
       return renamed ? { ...sub, name: renamed } : sub;
