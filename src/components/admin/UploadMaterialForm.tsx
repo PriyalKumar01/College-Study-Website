@@ -227,10 +227,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   useEffect(() => {
     if (!category || (!semester && selectedCategory?.hasSemesters)) {
       setRemoteCustomSubjects([]);
+      setRemoteDeletedSubjects([]);
+      setRemoteApprovedRows([]);
       return;
     }
     if (category === 'btech' && !isFirstYear && !branch) {
       setRemoteCustomSubjects([]);
+      setRemoteDeletedSubjects([]);
+      setRemoteApprovedRows([]);
       return;
     }
 
