@@ -61,13 +61,36 @@ export function getDeletedSubjects(): string[] {
   }
 }
 
+const CSE_SIBLING_BRANCHES = ['CSE', 'IT', 'CSE-AIML'];
+
+function expandBranchVariants(branch?: string): string[] {
+  const b = (branch || '').trim().toUpperCase();
+  if (!b) return [];
+  if (CSE_SIBLING_BRANCHES.includes(b) || b === 'CSE/IT') {
+    return CSE_SIBLING_BRANCHES;
+  }
+  return [b];
+}
+
 export function isSubjectDeleted(
   subjectName: string,
   category?: string,
   semester?: string,
-  branch?: string
+  branch?: string,
+  remoteDeletedRows?: any[]
 ): boolean {
   if (!subjectName) return false;
+  const nameLower = subjectName.trim().toLowerCase();
+
+  // Check remote Supabase subject_deleted tombstones first
+  if (Array.isArray(remoteDeletedRows) && remoteDeletedRows.length > 0) {
+    const matchedRemote = remoteDeletedRows.some(row => {
+      const rowSub = (row?.subject || '').trim().toLowerCase();
+      return rowSub === nameLower;
+    });
+    if (matchedRemote) return true;
+  }
+
   const deleted = getDeletedSubjects();
   if (deleted.length === 0) return false;
 
