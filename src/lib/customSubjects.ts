@@ -267,8 +267,13 @@ export async function saveCustomSubject(
     // 0. If this subject was previously deleted, un-delete it
     if (typeof window !== 'undefined') {
       const nameLower = trimmedName.toLowerCase();
-      const contextualKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase();
-      const deleted = getDeletedSubjects().filter(d => d !== nameLower && d !== contextualKey);
+      const branchesToClear = branch ? expandBranchVariants(branch) : ['all'];
+      const keysToClear = new Set<string>([
+        nameLower,
+        `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase(),
+        ...branchesToClear.map(b => `${category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase()),
+      ]);
+      const deleted = getDeletedSubjects().filter(d => !keysToClear.has(d));
       localStorage.setItem(DELETED_SUBJECTS_STORAGE_KEY, JSON.stringify(deleted));
     }
 
@@ -295,6 +300,23 @@ export async function saveCustomSubject(
     const dbSemester = getDbSemester(category, semester, branch);
 
     if (currentUser) {
+      // Remove any previous subject_deleted tombstone for this subject & semester context
+      try {
+        const branchesToSync = branch ? expandBranchVariants(branch) : [branch];
+        const semTags = branchesToSync
+          .map(b => getDbSemester(category, semester, b))
+          .filter(Boolean);
+        let clearDelQuery = supabase
+          .from('notes')
+          .delete()
+          .eq('material_type', 'subject_deleted')
+          .ilike('subject', trimmedName);
+        if (semTags.length > 0) {
+          clearDelQuery = clearDelQuery.in('semester', semTags);
+        }
+        await clearDelQuery;
+      } catch {}
+
       // Avoid duplicate placeholders for same subject & semester
       const { data: existing } = await supabase
         .from('notes')
