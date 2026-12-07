@@ -216,14 +216,14 @@ export function matchesSubject(
       cleanName === expanded ||
       baseName === expanded ||
       (cleanId && cleanId === expanded) ||
-      cleanName.includes(expanded) ||
-      expanded.includes(cleanName)
+      containsWholeWords(baseName, expanded) ||
+      containsWholeWords(cleanName, expanded)
     ) {
       return true;
     }
   }
-  if (KNOWN_MAP[cleanName]) {
-    const expanded = KNOWN_MAP[cleanName];
+  if (KNOWN_MAP[cleanName] || KNOWN_MAP[baseName]) {
+    const expanded = KNOWN_MAP[cleanName] || KNOWN_MAP[baseName];
     if (
       cleanCn === expanded ||
       cleanCn.includes(expanded) ||
