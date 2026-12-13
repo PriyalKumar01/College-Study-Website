@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   FileText, Download, Eye, Plus, Upload, Loader2, CheckCircle2, Trash2, Sparkles
@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { uploadFileWithProgress } from '@/lib/storageUpload';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { clearCachePrefix } from '@/lib/cacheUtils';
+import { isStaticItemDeleted, deleteStaticItem } from '@/lib/customSubjects';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,7 @@ interface BranchSyllabusCardProps {
   subtitle?: string;
   staticUrl?: string;
   uploadedSyllabi?: any[];
+  deletedStaticItems?: any[];
   dbSemester: string;
   category?: string;
   year?: string;
@@ -31,6 +33,7 @@ export const BranchSyllabusCard = ({
   subtitle = 'Official HBTU curriculum & syllabus PDF',
   staticUrl,
   uploadedSyllabi = [],
+  deletedStaticItems,
   dbSemester,
   category = 'btech',
   year,
@@ -46,9 +49,36 @@ export const BranchSyllabusCard = ({
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [locallyDeletedStatic, setLocallyDeletedStatic] = useState(false);
+  const [remoteDeletedStaticRows, setRemoteDeletedStaticRows] = useState<any[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const validStaticUrl = staticUrl && staticUrl !== '#' && staticUrl.trim() !== '' ? staticUrl : null;
+  const rawStaticUrl = staticUrl && staticUrl !== '#' && staticUrl.trim() !== '' ? staticUrl : null;
+
+  useEffect(() => {
+    if (!rawStaticUrl || deletedStaticItems !== undefined || !dbSemester) return;
+    let active = true;
+    supabase
+      .from('notes')
+      .select('id, file_url, semester, material_type')
+      .eq('semester', dbSemester)
+      .eq('material_type', 'static_syllabus_deleted')
+      .eq('status', 'approved')
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setRemoteDeletedStaticRows(data);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [rawStaticUrl, deletedStaticItems, dbSemester]);
+
+  const effectiveDeletedItems = deletedStaticItems !== undefined ? deletedStaticItems : remoteDeletedStaticRows;
+  const isStaticRemoved =
+    locallyDeletedStatic ||
+    (rawStaticUrl ? isStaticItemDeleted('syllabus', dbSemester, rawStaticUrl, effectiveDeletedItems) : false);
+  const validStaticUrl = rawStaticUrl && !isStaticRemoved ? rawStaticUrl : null;
   const latestUploaded = uploadedSyllabi.length > 0 ? uploadedSyllabi[0] : null;
   const primaryUrl = latestUploaded?.file_url || validStaticUrl;
   const primaryTitle = latestUploaded?.title || title;
@@ -155,6 +185,19 @@ export const BranchSyllabusCard = ({
     }
   };
 
+  const handleDeleteStaticSyllabus = async () => {
+    if (!isOwner || !rawStaticUrl) return;
+    if (!window.confirm('Remove this pre-existing official syllabus from this page?')) return;
+    try {
+      await deleteStaticItem('syllabus', dbSemester, rawStaticUrl, title, subjectName || 'Syllabus', user);
+      setLocallyDeletedStatic(true);
+      toast({ title: 'Deleted', description: 'Pre-existing syllabus removed successfully.' });
+      onRefresh?.();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err?.message || 'Could not remove syllabus.', variant: 'destructive' });
+    }
+  };
+
   return (
     <>
       <motion.div
@@ -201,6 +244,15 @@ export const BranchSyllabusCard = ({
                     onClick={() => handleDeleteSyllabus(latestUploaded.id)}
                     className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                     title="Delete uploaded syllabus"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {isOwner && !latestUploaded && validStaticUrl && (
+                  <button
+                    onClick={handleDeleteStaticSyllabus}
+                    className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                    title="Delete pre-existing syllabus"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -269,12 +321,30 @@ export const BranchSyllabusCard = ({
               </div>
             ))}
             {latestUploaded && validStaticUrl && (
-              <button
-                onClick={() => smartDownload(validStaticUrl, `${title}.pdf`)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs font-semibold hover:text-primary cursor-pointer"
-              >
-                <Download className="h-3 w-3" /> Official Archive Syllabus
-              </button>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs">
+                <button
+                  onClick={() => viewInBrowser(validStaticUrl, title)}
+                  className="font-semibold hover:text-primary cursor-pointer"
+                >
+                  Official Archive Syllabus
+                </button>
+                <button
+                  onClick={() => smartDownload(validStaticUrl, `${title}.pdf`)}
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                  title="Download"
+                >
+                  <Download className="h-3 w-3" />
+                </button>
+                {isOwner && (
+                  <button
+                    onClick={handleDeleteStaticSyllabus}
+                    className="text-red-500 hover:text-red-600 cursor-pointer"
+                    title="Delete pre-existing syllabus"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}
