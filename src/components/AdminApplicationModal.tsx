@@ -5,6 +5,7 @@ import { X, ShieldCheck, Sparkles, Send, CheckCircle2, GraduationCap, Building2,
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { normalizeBranchShortCode } from '@/utils/branchNormalizer';
 
 export interface AdminApplicationModalProps {
   isOpen: boolean;
@@ -83,7 +84,7 @@ export const AdminApplicationModal: React.FC<AdminApplicationModalProps> = ({ is
       last_name: lastName.trim(),
       email: verifiedEmail || email.trim().toLowerCase(),
       phone: phone.trim(),
-      branch: branch.trim().toUpperCase(),
+      branch: normalizeBranchShortCode(branch) || branch.trim().toUpperCase(),
       batch_year: batchYear.trim(),
       college: college.trim().toUpperCase(),
       status: 'pending',
