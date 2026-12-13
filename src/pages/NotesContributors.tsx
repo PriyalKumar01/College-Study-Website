@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from "@/lib/cacheUtils";
 import { getContributorBadge } from "@/lib/contributorBadgeUtils";
 import { MilestoneCelebrationModal } from "@/components/MilestoneCelebrationModal";
+import { normalizeBranchShortCode } from "@/utils/branchNormalizer";
 
 // ── Interfaces ──────────────────────────────────────────────────────────────
 interface Contributor {
@@ -244,7 +245,8 @@ const NotesContributors = ({ defaultTab }: { defaultTab?: "contributors" | "admi
           const fullName = [prof?.first_name, prof?.last_name].filter(Boolean).join(' ');
 
           // Priority: explicit admin_roles > owner local override > submitted admin_application > profile
-          const resolvedBranch = a.branch || ovr?.branch || app?.branch || prof?.branch || null;
+          const rawBranch = a.branch || ovr?.branch || app?.branch || prof?.branch || null;
+          const resolvedBranch = rawBranch ? normalizeBranchShortCode(rawBranch) : null;
           const resolvedBatch = normBatch(a.batch || ovr?.batch || app?.batch_year || prof?.year);
           const resolvedCollege = a.college || ovr?.college || app?.college || prof?.college || 'HBTU Kanpur';
 

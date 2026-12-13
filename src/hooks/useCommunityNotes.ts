@@ -12,6 +12,8 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     if (
       note.material_type === 'subject_placeholder' ||
       note.material_type === 'subject_deleted' ||
+      note.material_type === 'static_syllabus_deleted' ||
+      note.material_type === 'static_note_deleted' ||
       note.material_type === 'syllabus' ||
       note.material_type === 'instructions' ||
       note.material_type === 'playlist'
@@ -39,6 +41,13 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
 
   const deletedSubjects = safeRows.filter(
     (note) => note && note.material_type === 'subject_deleted' && note.subject
+  );
+
+  const deletedStaticItems = safeRows.filter(
+    (note) =>
+      note &&
+      (note.material_type === 'static_syllabus_deleted' || note.material_type === 'static_note_deleted') &&
+      note.file_url
   );
 
   // Expose playlists and deletedSubjects on data array non-enumerably so mergeSubjectsWithDynamic can consume them automatically
@@ -70,7 +79,7 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     .filter((note) => note && note.material_type === 'instructions')
     .sort((a, b) => new Date(b.uploaded_at || 0).getTime() - new Date(a.uploaded_at || 0).getTime());
 
-  return { data, customSubjects, deletedSubjects, syllabi, instructions, playlists };
+  return { data, customSubjects, deletedSubjects, deletedStaticItems, syllabi, instructions, playlists };
 }
 
 export function useCommunityNotes(category: string, semester?: string | string[]) {
@@ -168,6 +177,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     data: partitioned.data,
     customSubjects: partitioned.customSubjects,
     deletedSubjects: partitioned.deletedSubjects,
+    deletedStaticItems: partitioned.deletedStaticItems,
     syllabi: partitioned.syllabi,
     instructions: partitioned.instructions,
     playlists: partitioned.playlists,

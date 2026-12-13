@@ -31,7 +31,9 @@ import {
   getDbSemester,
   isSubjectDeleted,
   isOpenElectiveEntry,
-  getRenamedSubjectsMap
+  getRenamedSubjectsMap,
+  parseSubjectNameAndCode,
+  formatSubjectWithCode
 } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import {
@@ -319,6 +321,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             row &&
             row.material_type !== 'subject_placeholder' &&
             row.material_type !== 'subject_deleted' &&
+            row.material_type !== 'static_syllabus_deleted' &&
+            row.material_type !== 'static_note_deleted' &&
             row.material_type !== 'syllabus' &&
             row.material_type !== 'instructions' &&
             row.material_type !== 'playlist' &&
@@ -334,7 +338,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             row.material_type === 'syllabus' ||
             row.material_type === 'instructions' ||
             row.material_type === 'playlist' ||
-            row.material_type === 'subject_deleted'
+            row.material_type === 'subject_deleted' ||
+            row.material_type === 'static_syllabus_deleted' ||
+            row.material_type === 'static_note_deleted'
           ) {
             return;
           }
@@ -367,10 +373,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   // Owner custom subject management states
   const [isAddingSubject, setIsAddingSubject] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState('');
-  const [newSubjectFullName, setNewSubjectFullName] = useState('');
+  const [newSubjectCode, setNewSubjectCode] = useState('');
 
   const [isRenamingSubject, setIsRenamingSubject] = useState(false);
   const [renameValue, setRenameValue] = useState('');
+  const [renameCodeValue, setRenameCodeValue] = useState('');
 
   const [isConfirmingDeleteSubject, setIsConfirmingDeleteSubject] = useState(false);
   const [isDeletingSubject, setIsDeletingSubject] = useState(false);
@@ -387,6 +394,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   // Derived data
   const categoryYears = useMemo(() => {
+    if (category === 'bba') return BBA_YEARS;
     if (category === 'bsms') return BSMS_YEARS;
     if (category === 'bpharma') return BPHARMA_YEARS;
     if (category === 'mba') return MBA_YEARS;
@@ -544,49 +552,51 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   const handleSaveNewSubject = async () => {
     if (!isOwner) return;
-    const trimmed = newSubjectName.trim();
-    if (!trimmed) {
+    const trimmedName = newSubjectName.trim();
+    if (!trimmedName) {
       toast({ title: "Name required", description: "Please enter a subject name.", variant: "destructive" });
       return;
     }
+    const finalSubjectName = formatSubjectWithCode(trimmedName, newSubjectCode);
     await saveCustomSubject(
       category,
       semester,
       isFirstYear ? undefined : branch,
       {
-        name: trimmed,
-        fullName: newSubjectFullName.trim() || trimmed
+        name: finalSubjectName,
+        fullName: finalSubjectName
       },
       user
     );
-    setSubject(trimmed);
+    setSubject(finalSubjectName);
     setIsAddingSubject(false);
     setNewSubjectName('');
-    setNewSubjectFullName('');
+    setNewSubjectCode('');
     setCustomRefresh(c => c + 1);
     toast({
       title: "Subject Created! 🎓",
-      description: `"${trimmed}" is now live on the website! You or admins can now share notes under it.`
+      description: `"${finalSubjectName}" is now live on the website! You or admins can now share notes under it.`
     });
   };
 
   const handleSaveRenameSubject = async () => {
     if (!isOwner) return;
-    const trimmed = renameValue.trim();
-    if (!trimmed) {
-      toast({ title: "Name required", description: "Please enter a new name.", variant: "destructive" });
+    const trimmedName = renameValue.trim();
+    if (!trimmedName) {
+      toast({ title: "Name required", description: "Please enter a subject name.", variant: "destructive" });
       return;
     }
-    if (trimmed === subject) {
+    const finalSubjectName = formatSubjectWithCode(trimmedName, renameCodeValue);
+    if (finalSubjectName === subject) {
       setIsRenamingSubject(false);
       return;
     }
     const old = subject;
-    await saveRenamedSubject(old, trimmed);
-    setSubject(trimmed);
+    await saveRenamedSubject(old, finalSubjectName);
+    setSubject(finalSubjectName);
     setIsRenamingSubject(false);
     setCustomRefresh(c => c + 1);
-    toast({ title: "Subject Renamed! ✏️", description: `Renamed "${old}" to "${trimmed}".` });
+    toast({ title: "Subject Updated! ✏️", description: `Updated "${old}" to "${finalSubjectName}".` });
   };
 
   const canDeleteSelectedSubject = useMemo(() => {
@@ -1245,7 +1255,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 <span className="w-6 h-6 sm:w-7 sm:h-7 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-sm shrink-0">2</span>
                 Select Year
               </Label>
-              <div className={`grid grid-cols-2 ${categoryYears.length >= 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-3`}>
+              <div className={`grid grid-cols-2 ${categoryYears.length >= 5 ? 'sm:grid-cols-5' : categoryYears.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-3`}>
                 {categoryYears.map(y => (
                   <Card
                     key={y.id}
@@ -1453,7 +1463,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                           variant="outline"
                           size="sm"
                           onClick={() => {
-                            setRenameValue(subject);
+                            const parsed = parseSubjectNameAndCode(subject);
+                            setRenameValue(parsed.name);
+                            setRenameCodeValue(parsed.code);
                             setIsRenamingSubject(!isRenamingSubject);
                             setIsAddingSubject(false);
                             setIsConfirmingDeleteSubject(false);
@@ -1461,7 +1473,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                           className="text-xs h-8 px-2.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 font-semibold flex items-center gap-1.5 shadow-sm"
                         >
                           <Pencil className="h-3.5 w-3.5 mr-1" />
-                          Rename
+                          Edit
                         </Button>
                         {canDeleteSelectedSubject && (
                           <Button
@@ -1538,10 +1550,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
-                        Subject Code / Name <span className="text-red-500">*</span>
+                        Subject Name <span className="text-red-500">*</span>
                       </label>
                       <Input
-                        placeholder="e.g. DCS102 or AI Ethics"
+                        placeholder={category === 'bba' ? "e.g. Principles of Management" : "e.g. Artificial Intelligence & Ethics"}
                         value={newSubjectName}
                         onChange={(e) => setNewSubjectName(e.target.value)}
                         className="h-9 text-xs bg-background"
@@ -1549,12 +1561,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     </div>
                     <div>
                       <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
-                        Full Descriptive Name (Optional)
+                        Subject Code (Optional)
                       </label>
                       <Input
-                        placeholder="e.g. Artificial Intelligence & Ethics"
-                        value={newSubjectFullName}
-                        onChange={(e) => setNewSubjectFullName(e.target.value)}
+                        placeholder={category === 'bba' ? "e.g. BBA 101" : "e.g. DCS 102"}
+                        value={newSubjectCode}
+                        onChange={(e) => setNewSubjectCode(e.target.value)}
                         className="h-9 text-xs bg-background"
                       />
                     </div>
@@ -1581,30 +1593,43 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 </div>
               )}
 
-              {/* Owner: Rename Subject Form */}
+              {/* Owner: Edit / Rename Subject Form */}
               {isOwner && isRenamingSubject && subject && (
                 <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-3 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                      <Pencil className="h-3.5 w-3.5" /> Rename Subject: <span className="font-extrabold underline">{subject}</span>
+                      <Pencil className="h-3.5 w-3.5" /> Edit Subject: <span className="font-extrabold underline">{subject}</span>
                     </p>
                     <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
                       Owner Only
                     </Badge>
                   </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
-                      Updated Subject Name <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      placeholder="Enter new subject name"
-                      value={renameValue}
-                      onChange={(e) => setRenameValue(e.target.value)}
-                      className="h-9 text-xs bg-background"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
+                        Subject Name <span className="text-red-500">*</span>
+                      </label>
+                      <Input
+                        placeholder={category === 'bba' ? "e.g. Principles of Management" : "Enter subject name"}
+                        value={renameValue}
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        className="h-9 text-xs bg-background"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
+                        Subject Code (Optional)
+                      </label>
+                      <Input
+                        placeholder={category === 'bba' ? "e.g. BBA 101" : "e.g. DCS 102"}
+                        value={renameCodeValue}
+                        onChange={(e) => setRenameCodeValue(e.target.value)}
+                        className="h-9 text-xs bg-background"
+                      />
+                    </div>
                   </div>
                   <p className="text-[10px] text-muted-foreground">
-                    ⚡ This updates the subject label and synchronizes existing notes in the database.
+                    ⚡ This updates both the subject name and code, and synchronizes existing notes in the database.
                   </p>
                   <div className="flex justify-end gap-2 pt-1">
                     <Button
@@ -1622,7 +1647,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       onClick={handleSaveRenameSubject}
                       className="h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4"
                     >
-                      Save Rename
+                      Save Changes
                     </Button>
                   </div>
                 </div>

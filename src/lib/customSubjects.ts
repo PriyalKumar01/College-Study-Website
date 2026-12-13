@@ -12,6 +12,136 @@ import { matchesSubject } from '@/utils/subjectMatcher';
 const CUSTOM_SUBJECTS_STORAGE_KEY = 'studyhub_custom_subjects_v1';
 const RENAMED_SUBJECTS_STORAGE_KEY = 'studyhub_renamed_subjects_v1';
 const DELETED_SUBJECTS_STORAGE_KEY = 'studyhub_deleted_subjects_v1';
+const DELETED_STATIC_ITEMS_STORAGE_KEY = 'studyhub_deleted_static_items_v1';
+
+export function parseSubjectNameAndCode(raw: string): { name: string; code: string } {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return { name: '', code: '' };
+  const match = trimmed.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if (match && match[1].trim()) {
+    return { name: match[1].trim(), code: match[2].trim() };
+  }
+  return { name: trimmed, code: '' };
+}
+
+export function formatSubjectWithCode(name: string, code?: string): string {
+  const cleanName = (name || '').trim();
+  const cleanCode = (code || '').trim();
+  if (!cleanName) return '';
+  if (!cleanCode) return cleanName;
+  if (cleanName.toLowerCase().endsWith(`(${cleanCode.toLowerCase()})`)) {
+    return cleanName;
+  }
+  return `${cleanName} (${cleanCode})`;
+}
+
+export function getDeletedStaticItems(): string[] {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_STATIC_ITEMS_STORAGE_KEY) : null;
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isStaticItemDeleted(
+  type: 'syllabus' | 'note',
+  semester: string,
+  url: string,
+  remoteDeletedItems?: any[]
+): boolean {
+  if (!url) return false;
+  const cleanUrl = url.trim().toLowerCase();
+  const cleanSem = (semester || '').trim().toLowerCase();
+  const expectedMaterialType = type === 'syllabus' ? 'static_syllabus_deleted' : 'static_note_deleted';
+
+  if (Array.isArray(remoteDeletedItems) && remoteDeletedItems.length > 0) {
+    const matchedRemote = remoteDeletedItems.some(row => {
+      if (!row || row.material_type !== expectedMaterialType) return false;
+      const rowUrl = (row.file_url || '').trim().toLowerCase();
+      const rowSem = (row.semester || '').trim().toLowerCase();
+      return rowUrl === cleanUrl && (!cleanSem || !rowSem || rowSem === cleanSem);
+    });
+    if (matchedRemote) return true;
+  }
+
+  const localList = getDeletedStaticItems();
+  const key = `${type}::${cleanSem}::${cleanUrl}`;
+  const anySemKey = `${type}::::${cleanUrl}`;
+  return localList.includes(key) || localList.includes(anySemKey);
+}
+
+export async function deleteStaticItem(
+  type: 'syllabus' | 'note',
+  semester: string,
+  url: string,
+  title?: string,
+  subject?: string,
+  user?: any
+): Promise<boolean> {
+  try {
+    const cleanUrl = (url || '').trim();
+    const cleanSem = (semester || '').trim();
+    if (!cleanUrl) return false;
+
+    const key = `${type}::${cleanSem.toLowerCase()}::${cleanUrl.toLowerCase()}`;
+    const existing = getDeletedStaticItems();
+    if (!existing.includes(key)) {
+      existing.push(key);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(DELETED_STATIC_ITEMS_STORAGE_KEY, JSON.stringify(existing));
+      }
+    }
+
+    const materialType = type === 'syllabus' ? 'static_syllabus_deleted' : 'static_note_deleted';
+    try {
+      let currentUser = user;
+      if (!currentUser) {
+        const { data: authData } = await supabase.auth.getUser();
+        currentUser = authData?.user ?? null;
+      }
+
+      if (currentUser && cleanSem) {
+        const { data: existingTombstone } = await supabase
+          .from('notes')
+          .select('id')
+          .eq('semester', cleanSem)
+          .eq('material_type', materialType)
+          .eq('file_url', cleanUrl)
+          .limit(1);
+
+        if (!existingTombstone || existingTombstone.length === 0) {
+          await supabase.from('notes').insert({
+            title: `[DELETED_${type.toUpperCase()}] ${title || 'Static File'}`.slice(0, 200),
+            subject: subject || (type === 'syllabus' ? 'Syllabus' : 'Notes'),
+            semester: cleanSem,
+            material_type: materialType,
+            file_url: cleanUrl,
+            file_name: 'static.deleted',
+            description: `Removed pre-existing ${type}`,
+            status: 'approved',
+            approved: true,
+            approved_at: new Date().toISOString(),
+            uploaded_by: currentUser.id,
+            user_email: currentUser.email || 'admin@studyhub.com',
+            user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
+          });
+        }
+      }
+    } catch (dbErr) {
+      console.warn('Could not sync deleted static item with Supabase:', dbErr);
+    }
+
+    clearCachePrefix('notes');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('studyhub_notes_updated'));
+    }
+    return true;
+  } catch (err) {
+    console.error('Failed to delete static item', err);
+    return false;
+  }
+}
 
 export function getDbSemester(
   category: string,
@@ -693,9 +823,14 @@ export async function saveRenamedSubject(
     const trimmedNew = newName.trim();
     if (!trimmedOld || !trimmedNew || trimmedOld === trimmedNew) return;
 
-    // Save to localStorage
+    // Save to localStorage (update chained renames too)
     const raw = localStorage.getItem(RENAMED_SUBJECTS_STORAGE_KEY);
     const map: Record<string, string> = raw ? JSON.parse(raw) : {};
+    Object.keys(map).forEach(k => {
+      if (map[k] === trimmedOld) {
+        map[k] = trimmedNew;
+      }
+    });
     map[trimmedOld] = trimmedNew;
     localStorage.setItem(RENAMED_SUBJECTS_STORAGE_KEY, JSON.stringify(map));
 
@@ -705,7 +840,7 @@ export async function saveRenamedSubject(
       const customParsed: Record<string, SubjectInfo[]> = JSON.parse(customRaw);
       Object.keys(customParsed).forEach(k => {
         customParsed[k] = customParsed[k].map(sub =>
-          sub.name === trimmedOld ? { ...sub, name: trimmedNew } : sub
+          sub.name === trimmedOld ? { ...sub, name: trimmedNew, fullName: trimmedNew } : sub
         );
       });
       localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(customParsed));
@@ -716,7 +851,17 @@ export async function saveRenamedSubject(
       await (supabase as any)
         .from('notes')
         .update({ subject: trimmedNew })
-        .eq('subject', trimmedOld);
+        .eq('subject', trimmedOld)
+        .neq('material_type', 'subject_placeholder');
+      await (supabase as any)
+        .from('notes')
+        .update({
+          subject: trimmedNew,
+          title: `[SUBJECT] ${trimmedNew}`,
+          description: trimmedNew,
+        })
+        .eq('subject', trimmedOld)
+        .eq('material_type', 'subject_placeholder');
       clearCachePrefix('notes');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('studyhub_notes_updated'));

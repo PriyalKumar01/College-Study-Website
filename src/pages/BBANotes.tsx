@@ -25,19 +25,23 @@ import {
   attachDynamicPlaylists,
   extractDynamicSubjects,
   saveRenamedSubject,
-  deleteSubject
+  deleteSubject,
+  parseSubjectNameAndCode,
+  formatSubjectWithCode,
+  isStaticItemDeleted,
+  deleteStaticItem
 } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { shareContent } from '@/utils/shareUtils';
 import { supabase } from '@/integrations/supabase/client';
 
-// Thumbnails for BBA semesters
-import sem1Img from '@/assets/sem1-thumbnail-new.png';
-import sem2Img from '@/assets/sem2-thumbnail-new.png';
-import sem3Img from '@/assets/sem3-thumbnail-new.png';
-import sem4Img from '@/assets/sem4-thumbnail-new.png';
-import fifthSemImg from '@/assets/5th-sem-thumbnail.jpg';
-import sixthSemImg from '@/assets/6th-sem-thumbnail.jpg';
+// Thumbnails for BBA semesters (1st to 6th Sem)
+import bbaSem1Img from '@/assets/bba-sem1-thumbnail.jpg';
+import bbaSem2Img from '@/assets/bba-sem2-thumbnail.jpg';
+import bbaSem3Img from '@/assets/bba-sem3-thumbnail.jpg';
+import bbaSem4Img from '@/assets/bba-sem4-thumbnail.jpg';
+import bbaSem5Img from '@/assets/bba-sem5-thumbnail.jpg';
+import bbaSem6Img from '@/assets/bba-sem6-thumbnail.jpg';
 
 // Curated legacy notes for HBTU BBA 1st Year subjects
 const LEGACY_BBA_NOTES: Record<string, { title: string; url: string }[]> = {
@@ -82,67 +86,49 @@ const LEGACY_BBA_NOTES: Record<string, { title: string; url: string }[]> = {
   ],
 };
 
-// 6 Official BBA Semesters with full descriptions and metadata
+// 6 Official BBA Semesters (3-Year Degree Program)
 const BBA_SEMESTERS = [
   {
     id: '1st Semester',
     name: '1st Semester',
     shortName: 'Sem 1',
     year: '1st Year',
-    description: 'Principles of Management, Micro Economics, Business Environment, Accounting-I, CAM & Personality Dev',
-    thumbnail: sem1Img,
-    subjectsCount: 6,
-    tags: ['BBA 101', 'BBA 103', 'BBA 105', 'BBA 107', 'BBA 109', 'BBA 191'],
+    thumbnail: bbaSem1Img,
   },
   {
     id: '2nd Semester',
     name: '2nd Semester',
     shortName: 'Sem 2',
     year: '1st Year',
-    description: 'Organizational Behaviour, Macro Economics, Business Communication, Accounting-II, Quantitative Tech & Comm Skills-I',
-    thumbnail: sem2Img,
-    subjectsCount: 6,
-    tags: ['BBA 102', 'BBA 104', 'BBA 106', 'BBA 108', 'BBA 110', 'BBA 192'],
+    thumbnail: bbaSem2Img,
   },
   {
     id: '3rd Semester',
     name: '3rd Semester',
     shortName: 'Sem 3',
     year: '2nd Year',
-    description: 'Finance Management, Marketing Management, HRM, Operations Management, IT Applications & GD/Public Speaking',
-    thumbnail: sem3Img,
-    subjectsCount: 6,
-    tags: ['BBA 201', 'BBA 203', 'BBA 205', 'BBA 207', 'BBA 209', 'BBA 291'],
+    thumbnail: bbaSem3Img,
   },
   {
     id: '4th Semester',
     name: '4th Semester',
     shortName: 'Sem 4',
     year: '2nd Year',
-    description: 'Taxation Management, CRM, Industrial Relations, Logistics & SCM, Business Statistics & Comm Skills-II',
-    thumbnail: sem4Img,
-    subjectsCount: 6,
-    tags: ['BBA 202', 'BBA 204', 'BBA 206', 'BBA 208', 'BBA 210', 'BBA 292'],
+    thumbnail: bbaSem4Img,
   },
   {
     id: '5th Semester',
     name: '5th Semester',
     shortName: 'Sem 5',
     year: '3rd Year',
-    description: 'Entrepreneurship & Startup, Business Policy, Ethics & Corporate Governance, Business Laws, Electives & Internship',
-    thumbnail: fifthSemImg,
-    subjectsCount: 6,
-    tags: ['BBA 301', 'BBA 303', 'BBA 305', 'BBA 307', 'Elective-I', 'BBA 391'],
+    thumbnail: bbaSem5Img,
   },
   {
     id: '6th Semester',
     name: '6th Semester',
     shortName: 'Sem 6',
     year: '3rd Year',
-    description: 'Family Business Management, Strategic Management, E-Commerce, MIS, Electives & Major Project/Seminar',
-    thumbnail: sixthSemImg,
-    subjectsCount: 6,
-    tags: ['BBA 302', 'BBA 304', 'BBA 306', 'BBA 308', 'Elective-II', 'BBA 392'],
+    thumbnail: bbaSem6Img,
   },
 ];
 
@@ -177,6 +163,7 @@ const BBANotes = () => {
   // Owner custom subject management states
   const [editingSubject, setEditingSubject] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [renameCodeValue, setRenameCodeValue] = useState('');
   const [isSubmittingRename, setIsSubmittingRename] = useState(false);
 
   const [deletingSubject, setDeletingSubject] = useState<string | null>(null);
@@ -211,6 +198,7 @@ const BBANotes = () => {
   const {
     data: communityNotes,
     customSubjects: remoteCustomSubjects,
+    deletedStaticItems,
     syllabi,
     instructions,
     playlists: communityPlaylists,
@@ -223,13 +211,11 @@ const BBANotes = () => {
     if (!selectedSemester) return [];
     const list = getSubjectsOnly('bba', selectedSemester);
     return list.map(s => {
-      // Extract code from name e.g. "Principles and Practices of Management (BBA 101)" -> code: "BBA 101"
-      const match = s.name.match(/\((BBA\s*\d+[^)]*)\)/i);
-      const code = match ? match[1] : '';
+      const parsed = parseSubjectNameAndCode(s.name);
       return {
         id: s.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
         name: s.name,
-        code,
+        code: parsed.code,
         fullName: s.fullName || s.name,
         icon: '📊',
         isCustom: false,
@@ -279,6 +265,12 @@ const BBANotes = () => {
     return extractDynamicSubjects(relevantNotes, staticSubjects, relevantPlaceholders, {
       category: 'bba',
       semester: selectedSemester,
+    }).map(sub => {
+      const parsed = parseSubjectNameAndCode(sub.name);
+      return {
+        ...sub,
+        code: parsed.code || sub.code || '',
+      };
     });
   }, [relevantNotes, staticSubjects, relevantPlaceholders, selectedSemester, refreshKey]);
 
@@ -314,9 +306,12 @@ const BBANotes = () => {
             legacy = [...legacy, ...LEGACY_BBA_NOTES[key]];
           }
         });
+        const filteredLegacy = legacy.filter(
+          l => !isStaticItemDeleted('note', selectedSemester, l.url, deletedStaticItems)
+        );
         const community = relevantNotes.filter(n => matchesSubject(n.subject, sub.name, sub.id));
         const mergedNotes = [
-          ...legacy.map((l, i) => ({
+          ...filteredLegacy.map((l, i) => ({
             id: `legacy-${sub.id}-${i}`,
             title: l.title,
             file_url: l.url,
@@ -333,7 +328,7 @@ const BBANotes = () => {
       }),
       relevantPlaylists
     );
-  }, [selectedSemester, staticSubjects, dynamicSubjects, relevantNotes, communityPlaylists]);
+  }, [selectedSemester, staticSubjects, dynamicSubjects, relevantNotes, communityPlaylists, deletedStaticItems, refreshKey]);
 
   // Filtered subjects by search query
   const filteredSubjects = useMemo(() => {
@@ -357,27 +352,32 @@ const BBANotes = () => {
     ) || null;
   }, [allSubjects, selectedSubject]);
 
-  // Handle Owner Rename Subject
+  // Handle Owner Edit / Rename Subject (Name + Code)
   const handleRenameSubject = async () => {
     if (!isOwner || !editingSubject) return;
-    const trimmed = renameValue.trim();
-    if (!trimmed || trimmed === editingSubject) {
+    const trimmedName = renameValue.trim();
+    if (!trimmedName) {
+      toast({ title: 'Subject Name Required', description: 'Please enter a subject name.', variant: 'destructive' });
+      return;
+    }
+    const nextSubjectName = formatSubjectWithCode(trimmedName, renameCodeValue);
+    if (!nextSubjectName || nextSubjectName === editingSubject) {
       setEditingSubject(null);
       return;
     }
 
     setIsSubmittingRename(true);
     try {
-      await saveRenamedSubject(editingSubject, trimmed);
+      await saveRenamedSubject(editingSubject, nextSubjectName);
       toast({
-        title: 'Subject Renamed! ✏️',
-        description: `Renamed to "${trimmed}".`,
+        title: 'Subject Updated! ✏️',
+        description: `Updated to "${nextSubjectName}".`,
       });
       setEditingSubject(null);
       setRefreshKey(k => k + 1);
       refreshNotes();
     } catch (err: any) {
-      toast({ title: 'Rename Failed', description: err.message, variant: 'destructive' });
+      toast({ title: 'Update Failed', description: err.message, variant: 'destructive' });
     } finally {
       setIsSubmittingRename(false);
     }
@@ -432,6 +432,28 @@ const BBANotes = () => {
       refreshNotes();
     } catch (err: any) {
       toast({ title: 'Error deleting', description: err.message, variant: 'destructive' });
+    }
+  };
+
+  // Handle Legacy / Pre-existing Note Deletion
+  const handleDeleteLegacyNote = async (note: any) => {
+    if (!user || !isOwner || !selectedSemester) return;
+    if (!window.confirm(`Remove pre-existing study material "${note.title}"?`)) return;
+
+    try {
+      await deleteStaticItem(
+        'note',
+        selectedSemester,
+        note.file_url || note.url,
+        note.title,
+        activeSubjectItem?.name,
+        user
+      );
+      toast({ title: 'Material Removed', description: 'Pre-existing study material has been removed.' });
+      setRefreshKey(k => k + 1);
+      refreshNotes();
+    } catch (err: any) {
+      toast({ title: 'Error removing', description: err?.message || 'Could not remove material.', variant: 'destructive' });
     }
   };
 
@@ -565,10 +587,14 @@ const BBANotes = () => {
                           <Download className="h-3.5 w-3.5 text-foreground" />
                         </button>
 
-                        {note.isCommunity && isOwner && (
+                        {isOwner && (note.isCommunity || note.isLegacy) && (
                           <button
-                            onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
-                            className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
+                            onClick={() =>
+                              note.isLegacy
+                                ? handleDeleteLegacyNote(note)
+                                : handleDeleteCommunityNote(note.id, note.file_name)
+                            }
+                            className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
                             title="Delete Material"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -645,7 +671,7 @@ const BBANotes = () => {
                   {selectedSemester} Subjects
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                  {semInfo?.description || 'Select any course to view all available lecture notes, reference books, and PYQs.'}
+                  Select any course to view all available lecture notes, reference books, and PYQs.
                 </p>
               </div>
 
@@ -668,8 +694,9 @@ const BBANotes = () => {
           <BranchSyllabusCard
             title={`BBA ${selectedSemester} Syllabus`}
             subtitle={`Official HBTU Kanpur BBA ${selectedSemester} syllabus`}
-            staticUrl="https://hbtu.ac.in/wp-content/uploads/2024/11/BBA-Syllbus-HBTU-Kanpur.pdf"
+            staticUrl="https://hbtu.ac.in/syllabus/BBA_Syllabus24-25_compressed.pdf"
             uploadedSyllabi={semSyllabi}
+            deletedStaticItems={deletedStaticItems}
             dbSemester={selectedSemester}
             category="bba"
             onRefresh={refreshNotes}
@@ -734,11 +761,13 @@ const BBANotes = () => {
                             <div className="flex items-center gap-1 ml-1" onClick={e => e.stopPropagation()}>
                               <button
                                 onClick={() => {
+                                  const parsed = parseSubjectNameAndCode(subject.name);
                                   setEditingSubject(subject.name);
-                                  setRenameValue(subject.name);
+                                  setRenameValue(parsed.name);
+                                  setRenameCodeValue(parsed.code || subject.code || '');
                                 }}
-                                className="p-1 rounded text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
-                                title="Rename subject"
+                                className="p-1 rounded text-muted-foreground hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                                title="Edit subject name & code"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -795,7 +824,7 @@ const BBANotes = () => {
           </div>
         </div>
 
-        {/* Owner Rename Subject Modal */}
+        {/* Owner Edit Subject Modal (Name + Code) */}
         <AnimatePresence>
           {editingSubject && (
             <motion.div
@@ -806,27 +835,38 @@ const BBANotes = () => {
             >
               <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-foreground">Rename Subject</h3>
-                  <button onClick={() => setEditingSubject(null)} className="p-1 rounded hover:bg-muted text-muted-foreground">
+                  <h3 className="text-base font-bold text-foreground">Edit Subject</h3>
+                  <button onClick={() => setEditingSubject(null)} className="p-1 rounded hover:bg-muted text-muted-foreground cursor-pointer">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-xs font-semibold text-muted-foreground">New Subject Name</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Subject Name *</label>
                     <input
                       type="text"
+                      placeholder="e.g. Principles of Management"
                       value={renameValue}
                       onChange={e => setRenameValue(e.target.value)}
                       className="w-full mt-1 px-3 py-2 text-xs rounded-lg border border-border bg-background text-foreground focus:ring-1 focus:ring-primary"
                       required
                     />
                   </div>
+                  <div>
+                    <label className="text-xs font-semibold text-muted-foreground">Subject Code (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. BBA 101"
+                      value={renameCodeValue}
+                      onChange={e => setRenameCodeValue(e.target.value)}
+                      className="w-full mt-1 px-3 py-2 text-xs rounded-lg border border-border bg-background text-foreground focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => setEditingSubject(null)}
-                      className="px-3 py-2 text-xs rounded-lg border border-border hover:bg-muted font-semibold"
+                      className="px-3 py-2 text-xs rounded-lg border border-border hover:bg-muted font-semibold cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -834,7 +874,7 @@ const BBANotes = () => {
                       type="button"
                       onClick={handleRenameSubject}
                       disabled={isSubmittingRename}
-                      className="px-4 py-2 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                      className="px-4 py-2 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
                     >
                       {isSubmittingRename ? 'Saving...' : 'Save Changes'}
                     </button>
@@ -885,7 +925,7 @@ const BBANotes = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 mt-5">
             <a
-              href="https://hbtu.ac.in/wp-content/uploads/2024/11/BBA-Syllbus-HBTU-Kanpur.pdf"
+              href="https://hbtu.ac.in/syllabus/BBA_Syllabus24-25_compressed.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all shadow-xs cursor-pointer"
@@ -895,11 +935,7 @@ const BBANotes = () => {
             </a>
 
             <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
-              6 Semesters • 36 Core Subjects
-            </span>
-
-            <span className="text-xs font-semibold tracking-wider uppercase border border-slate-700 bg-slate-800/80 px-3 py-1 rounded-md text-slate-300">
-              3-Year Degree Program
+              6 Semesters • 3-Year Program
             </span>
           </div>
         </div>
@@ -960,39 +996,27 @@ const BBANotes = () => {
                   </div>
                 </div>
 
-                {/* Card Body */}
+                {/* Card Body (Clean Card Layout) */}
                 <div className="p-5 flex flex-col flex-1 justify-between gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                        {sem.subjectsCount} Core Subjects
+                      <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                        BBA Curriculum
                       </span>
                       <BookOpen className="h-4 w-4 text-muted-foreground" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-foreground leading-snug group-hover:text-primary transition-colors mb-2">
+                    <h3 className="text-xl font-bold text-foreground leading-snug group-hover:text-primary transition-colors mb-1.5">
                       {sem.name}
                     </h3>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                      {sem.description}
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      Explore curated {sem.name} notes, syllabus & PYQs.
                     </p>
-
-                    {/* Tags preview */}
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                      {sem.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border border-border bg-muted/60 text-muted-foreground"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   {/* Primary Action Button */}
-                  <div className="pt-2 border-t border-border mt-auto">
+                  <div className="pt-3 border-t border-border mt-auto">
                     <button
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                       onClick={(e) => {

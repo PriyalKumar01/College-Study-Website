@@ -2,6 +2,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { clearCachePrefix, removeCachedData } from '@/lib/cacheUtils';
 import { getLeagueUpgradeInfo } from '@/lib/contributorBadgeUtils';
+import { normalizeBranchShortCode } from '@/utils/branchNormalizer';
 
 export interface ContributorSyncResult {
   isNew: boolean;
@@ -159,6 +160,9 @@ export async function syncContributorCount({
   // Fallbacks if still generic or empty
   if (!resolvedName || resolvedName.toLowerCase() === 'admin' || resolvedName.toLowerCase() === 'owner') {
     resolvedName = cleanEmail ? cleanEmail.split('@')[0] : 'Community Contributor';
+  }
+  if (cleanBranch) {
+    cleanBranch = normalizeBranchShortCode(cleanBranch);
   }
 
   try {
