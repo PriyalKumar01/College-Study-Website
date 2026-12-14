@@ -27,6 +27,7 @@ import Footer from "@/components/Footer";
 import { PlaylistModal } from "@/components/PlaylistModal";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { shareContent } from "@/utils/shareUtils";
 import { smartDownload, viewInBrowser } from "@/lib/downloadUtils";
 import thirdSemImg from "@/assets/sem3-thumbnail-new.png";
@@ -40,6 +41,7 @@ const BTechSemesters = () => {
   const navigate = useNavigate();
   const { year } = useParams<{ year: string }>();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [dropdownSearchQuery, setDropdownSearchQuery] = useState('');
@@ -270,7 +272,7 @@ const BTechSemesters = () => {
       });
       return;
     }
-    smartDownload(url, title, toast);
+    smartDownload(url, title, user);
   };
 
   const handleOpenPlaylist = (subject: SemesterSubjectItem, type: 'detailed' | 'oneshot') => {

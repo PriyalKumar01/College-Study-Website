@@ -1426,10 +1426,11 @@ const OwnerDashboard = () => {
 
   const filteredMaterials = allMaterials.filter(m => {
     const matchesFilter = materialFilter === 'all' || m.status === materialFilter;
+    const q = searchQuery.toLowerCase();
     const matchesSearch = !searchQuery || 
-      m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.user_email.toLowerCase().includes(searchQuery.toLowerCase());
+      (m.title || '').toLowerCase().includes(q) ||
+      (m.subject || '').toLowerCase().includes(q) ||
+      (m.user_email || '').toLowerCase().includes(q);
     return matchesFilter && matchesSearch;
   });
 
@@ -1485,11 +1486,11 @@ const OwnerDashboard = () => {
 
   const filteredGroupedList = groupedList.filter((item: any) => {
     const search = searchPremiumQuery.toLowerCase();
-    const fullName = `${item.first_name} ${item.last_name}`.toLowerCase();
+    const fullName = `${item.first_name || ''} ${item.last_name || ''}`.toLowerCase();
     return (
       fullName.includes(search) ||
-      item.email.toLowerCase().includes(search) ||
-      item.branch.toLowerCase().includes(search)
+      (item.email || '').toLowerCase().includes(search) ||
+      (item.branch || '').toLowerCase().includes(search)
     );
   });
 
@@ -1506,8 +1507,10 @@ const OwnerDashboard = () => {
     if (isOwner) {
       fetchAll();
       fetchNotifications();
+    } else if (!authLoading) {
+      setLoading(false);
     }
-  }, [isOwner]);
+  }, [isOwner, authLoading]);
 
   useEffect(() => {
     const handleAppsUpdated = () => {
@@ -1785,24 +1788,27 @@ const OwnerDashboard = () => {
 
   const fetchAll = async () => {
     setLoading(true);
-    await Promise.all([
-      fetchPendingMaterials(),
-      fetchAllMaterials(),
-      fetchAdminRoles(),
-      fetchAdminApplications(),
-      fetchScholarships(),
-      fetchContributors(),
-      fetchPremiumPurchases(),
-      fetchPendingGateRequests(),
-      fetchPendingApprovals(),
-      fetchSignupStats(),
-      fetchCampaignStats(),
-      fetchTotalStudents(),
-      fetchCollegeStats(),
-      fetchDashboardStats(),
-      getPendingR2SyncNotes().then(n => setPendingR2Count(n.length)).catch(() => {})
-    ]);
-    setLoading(false);
+    try {
+      await Promise.allSettled([
+        fetchPendingMaterials(),
+        fetchAllMaterials(),
+        fetchAdminRoles(),
+        fetchAdminApplications(),
+        fetchScholarships(),
+        fetchContributors(),
+        fetchPremiumPurchases(),
+        fetchPendingGateRequests(),
+        fetchPendingApprovals(),
+        fetchSignupStats(),
+        fetchCampaignStats(),
+        fetchTotalStudents(),
+        fetchCollegeStats(),
+        fetchDashboardStats(),
+        getPendingR2SyncNotes().then(n => setPendingR2Count(n.length)).catch(() => {})
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const fetchPendingGateRequests = async () => {

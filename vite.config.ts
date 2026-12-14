@@ -63,7 +63,7 @@ export default defineConfig(({ mode }) => {
     },
     react(),
     VitePWA({
-      selfDestroying: false,
+      selfDestroying: true,
       registerType: 'autoUpdate',
       strategies: 'generateSW',
       injectRegister: 'auto',

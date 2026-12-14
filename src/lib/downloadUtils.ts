@@ -50,10 +50,44 @@ export const normalizeToZeroEgressUrl = (url?: string): string => {
   return url;
 };
 
+async function fetchValidBinaryBlob(url: string): Promise<Blob | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html') || contentType.includes('application/xhtml')) {
+      return null;
+    }
+    const blob = await response.blob();
+    if (!blob || blob.size === 0) return null;
+    if (blob.type && (blob.type.toLowerCase().includes('text/html') || blob.type.toLowerCase().includes('xhtml'))) {
+      return null;
+    }
+    const headText = (await blob.slice(0, 128).text()).trim().toLowerCase();
+    if (headText.startsWith('<!doctype') || headText.startsWith('<html') || headText.startsWith('<head')) {
+      return null;
+    }
+    return blob;
+  } catch {
+    return null;
+  }
+}
+
+function triggerBlobDownload(blob: Blob, safeFilename: string) {
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = safeFilename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}
+
 /**
  * Downloads a file using blob fetch or triggers direct browser download.
  * Handles Cloudflare R2, Supabase Storage, and provides seamless fallback
- * so newly uploaded and synced notes download reliably without 404 errors.
+ * so newly uploaded and synced notes download reliably without saving HTML/blank PDFs.
  */
 export const downloadFile = async (rawUrl: string, filename: string) => {
   if (!rawUrl || rawUrl === '#') return;
@@ -61,90 +95,51 @@ export const downloadFile = async (rawUrl: string, filename: string) => {
 
   // 1. Supabase Storage URLs (newly uploaded / unsynced files)
   if (isSupabaseStorageUrl(rawUrl)) {
-    try {
-      const response = await fetch(rawUrl);
-      if (response.ok) {
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = safeFilename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
-        return;
-      }
-    } catch {}
+    const blob = await fetchValidBinaryBlob(rawUrl);
+    if (blob) {
+      triggerBlobDownload(blob, safeFilename);
+      return;
+    }
 
     // Fallback: direct download parameter for Supabase Storage
     const downloadUrl = rawUrl.includes('?')
       ? `${rawUrl}&download=${encodeURIComponent(safeFilename)}`
       : `${rawUrl}?download=${encodeURIComponent(safeFilename)}`;
-    window.open(downloadUrl, '_blank');
+    window.open(downloadUrl, '_blank', 'noopener,noreferrer');
     return;
   }
 
   // 2. Cloudflare R2 URLs (synced files)
   if (isCloudflareR2Url(rawUrl)) {
-    try {
-      const response = await fetch(rawUrl);
-      if (response.ok) {
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = safeFilename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
-        return;
-      }
-    } catch {}
+    const blob = await fetchValidBinaryBlob(rawUrl);
+    if (blob) {
+      triggerBlobDownload(blob, safeFilename);
+      return;
+    }
 
-    // Fallback 2a: If R2 returns 404 or CORS fails, attempt Supabase Storage equivalent
+    // Fallback 2a: If R2 returns 404/HTML or CORS fails, attempt Supabase Storage equivalent
     const match = rawUrl.match(/study-materials\/(.*)/);
     if (match) {
       const supabaseFallback = `https://axalbmmjqdezbkpffore.supabase.co/storage/v1/object/public/study-materials/${match[1]}`;
-      try {
-        const fbResp = await fetch(supabaseFallback);
-        if (fbResp.ok) {
-          const blob = await fbResp.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = safeFilename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(blobUrl);
-          return;
-        }
-      } catch {}
+      const fbBlob = await fetchValidBinaryBlob(supabaseFallback);
+      if (fbBlob) {
+        triggerBlobDownload(fbBlob, safeFilename);
+        return;
+      }
     }
 
     // Fallback 2b: Open in new tab
-    window.open(rawUrl, '_blank');
+    window.open(rawUrl, '_blank', 'noopener,noreferrer');
     return;
   }
 
   // 3. Fallback for any other URL
-  try {
-    const response = await fetch(rawUrl);
-    if (!response.ok) throw new Error('Download failed');
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = safeFilename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(blobUrl);
-  } catch {
-    window.open(rawUrl, '_blank');
+  const blob = await fetchValidBinaryBlob(rawUrl);
+  if (blob) {
+    triggerBlobDownload(blob, safeFilename);
+    return;
   }
+  window.open(rawUrl, '_blank', 'noopener,noreferrer');
 };
 
 /**
@@ -164,26 +159,28 @@ export const viewInBrowser = (rawUrl: string) => {
 
   try {
     // 1. Google Drive URLs
-    const fileId =
-      rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/)?.[1] ||
-      new URL(rawUrl).searchParams.get('id');
+    if (isGoogleDriveUrl(rawUrl)) {
+      const fileId =
+        rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/)?.[1] ||
+        new URL(rawUrl).searchParams.get('id');
 
-    if (fileId) {
-      window.open(`https://drive.google.com/file/d/${fileId}/preview`, '_blank');
-      return;
+      if (fileId) {
+        window.open(`https://drive.google.com/file/d/${fileId}/preview`, '_blank', 'noopener,noreferrer');
+        return;
+      }
     }
 
     // 2. Supabase Storage URLs (newly uploaded files before sync):
     // Open directly in browser - Supabase Storage serves PDFs natively with HTTP 200
     if (isSupabaseStorageUrl(rawUrl)) {
-      window.open(rawUrl, '_blank');
+      window.open(rawUrl, '_blank', 'noopener,noreferrer');
       return;
     }
 
     // 3. Cloudflare R2 and other direct URLs
-    window.open(rawUrl, '_blank');
+    window.open(rawUrl, '_blank', 'noopener,noreferrer');
   } catch {
-    window.open(rawUrl, '_blank');
+    window.open(rawUrl, '_blank', 'noopener,noreferrer');
   }
 };
 
@@ -222,17 +219,17 @@ export const smartDownload = async (
         const fileId = rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/)?.[1] || parsed.searchParams.get('id');
         if (fileId) {
           const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-          window.open(downloadUrl, '_blank');
+          window.open(downloadUrl, '_blank', 'noopener,noreferrer');
           return;
         }
       }
 
       if (parsed.hostname.includes('google.com') || parsed.protocol === 'https:') {
-        window.open(rawUrl, '_blank');
+        window.open(rawUrl, '_blank', 'noopener,noreferrer');
         return;
       }
     } catch {
-      window.open(rawUrl, '_blank');
+      window.open(rawUrl, '_blank', 'noopener,noreferrer');
       return;
     }
   }

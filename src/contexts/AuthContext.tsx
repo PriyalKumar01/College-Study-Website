@@ -369,6 +369,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   useEffect(() => {
+    const withTimeout = <T,>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
+      Promise.race([
+        promise,
+        new Promise<T>((resolve) => window.setTimeout(() => resolve(fallback), ms)),
+      ]);
+
     // 1. Set up auth state listener - strictly synchronous/non-blocking
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, newSession) => {
@@ -390,14 +396,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           // Defer verification to next tick outside GoTrue auth dispatch lock
           setTimeout(async () => {
             try {
-              await checkProfileCompletion(activeUser);
-              const resolvedRole = await fetchUserRole(activeUser.email);
-              const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
+              await withTimeout(checkProfileCompletion(activeUser), 6000, false);
+              const resolvedRole = await withTimeout(fetchUserRole(activeUser.email), 6000, 'member' as UserRole);
+              const isBlocked = await withTimeout(checkAndRejectDisposable(activeUser.email, activeUser), 4000, false);
               if (isBlocked) {
                 return;
               }
 
-              const isUserBanned = await checkBanAndApproval(activeUser, false, resolvedRole);
+              const isUserBanned = await withTimeout(checkBanAndApproval(activeUser, false, resolvedRole), 6000, false);
               if (isUserBanned) return;
 
               if (_event === 'SIGNED_IN' || _event === 'INITIAL_SESSION') {
@@ -431,7 +437,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           setIsBanned(true);
         }
 
-        const { data: { session: initSession } } = await supabase.auth.getSession();
+        const { data: { session: initSession } } = await withTimeout(
+          supabase.auth.getSession(),
+          8000,
+          { data: { session: null } } as any
+        );
         setSession(initSession);
         setUser(initSession?.user ?? null);
 
@@ -445,13 +455,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
           }
 
-          await checkProfileCompletion(activeUser);
+          await withTimeout(checkProfileCompletion(activeUser), 6000, false);
           syncAvatarUrl(activeUser);
 
-          const resolvedRole = await fetchUserRole(activeUser.email);
-          const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
+          const resolvedRole = await withTimeout(fetchUserRole(activeUser.email), 6000, 'member' as UserRole);
+          const isBlocked = await withTimeout(checkAndRejectDisposable(activeUser.email, activeUser), 4000, false);
           if (!isBlocked) {
-            await checkBanAndApproval(activeUser, false, resolvedRole);
+            await withTimeout(checkBanAndApproval(activeUser, false, resolvedRole), 6000, false);
           }
         } else {
           setApprovalStatus('approved');

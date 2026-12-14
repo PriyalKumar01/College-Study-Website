@@ -12,15 +12,23 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Reload once when an updated PWA service worker takes control so stale cached bundles aren't retained
+// Unregister stale Workbox service workers & clear outdated caches that caused stale HTML/chunk failures
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!refreshing) {
-      refreshing = true;
-      window.location.reload();
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    for (const registration of registrations) {
+      registration.unregister().catch(() => {});
     }
-  });
+  }).catch(() => {});
+
+  if ('caches' in window) {
+    window.caches.keys().then((keys) => {
+      for (const key of keys) {
+        if (key.includes('workbox') || key.includes('precache') || key.includes('google-drive-cache')) {
+          window.caches.delete(key).catch(() => {});
+        }
+      }
+    }).catch(() => {});
+  }
 }
 
 createRoot(document.getElementById("root")!).render(
