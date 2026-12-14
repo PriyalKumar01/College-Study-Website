@@ -374,7 +374,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       (_event, newSession) => {
         setSession(newSession);
         setUser(newSession?.user ?? null);
-        setLoading(false);
 
         if (newSession?.user?.email) {
           const activeUser = newSession.user;
@@ -386,26 +385,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
           }
 
-          // Check profile completion & avatar immediately
-          checkProfileCompletion(activeUser);
           syncAvatarUrl(activeUser);
 
           // Defer verification to next tick outside GoTrue auth dispatch lock
           setTimeout(async () => {
-            const resolvedRole = await fetchUserRole(activeUser.email);
-            const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
-            if (isBlocked) {
+            try {
+              await checkProfileCompletion(activeUser);
+              const resolvedRole = await fetchUserRole(activeUser.email);
+              const isBlocked = await checkAndRejectDisposable(activeUser.email, activeUser);
+              if (isBlocked) {
+                return;
+              }
+
+              const isUserBanned = await checkBanAndApproval(activeUser, false, resolvedRole);
+              if (isUserBanned) return;
+
+              if (_event === 'SIGNED_IN' || _event === 'INITIAL_SESSION') {
+                syncUserMetadataIfIncomplete(activeUser);
+              }
+            } finally {
               setLoading(false);
-              return;
             }
-
-            const isUserBanned = await checkBanAndApproval(activeUser, false, resolvedRole);
-            if (isUserBanned) return;
-
-            if (_event === 'SIGNED_IN' || _event === 'INITIAL_SESSION') {
-              syncUserMetadataIfIncomplete(activeUser);
-            }
-            setLoading(false);
           }, 0);
         } else if (_event === 'SIGNED_OUT') {
           setUserRole('member');

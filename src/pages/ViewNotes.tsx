@@ -92,9 +92,10 @@ const ViewNotes = () => {
   const semesters = ['all', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
   const filteredNotes = notes.filter(note => {
-    const matchesSearch = note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         note.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         note.user_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const q = searchTerm.toLowerCase();
+    const matchesSearch = (note.title || '').toLowerCase().includes(q) ||
+                         (note.subject || '').toLowerCase().includes(q) ||
+                         (note.user_name || '').toLowerCase().includes(q);
     const matchesSubject = filterSubject === 'all' || note.subject === filterSubject;
     const matchesSemester = filterSemester === 'all' || note.semester === filterSemester;
     

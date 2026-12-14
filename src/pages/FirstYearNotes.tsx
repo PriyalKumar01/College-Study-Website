@@ -914,7 +914,7 @@ const FirstYearNotes = () => {
         sub.name.toLowerCase().includes(q) ||
         (sub.fullName && sub.fullName.toLowerCase().includes(q)) ||
         (sub.code && sub.code.toLowerCase().includes(q)) ||
-        sub.notes.some(n => n.title.toLowerCase().includes(q))
+        sub.notes.some(n => (n.title || '').toLowerCase().includes(q))
       );
     });
   }, [regularSubjects, selectedSubjects, searchQuery]);
@@ -922,13 +922,13 @@ const FirstYearNotes = () => {
   const filteredAssignmentNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return assignmentNotes;
-    return assignmentNotes.filter(n => n.title.toLowerCase().includes(q));
+    return assignmentNotes.filter(n => (n.title || '').toLowerCase().includes(q));
   }, [assignmentNotes, searchQuery]);
 
   const pyqGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const notesToGroup = q 
-      ? allPyqNotes.filter(n => n.title.toLowerCase().includes(q))
+      ? allPyqNotes.filter(n => (n.title || '').toLowerCase().includes(q))
       : allPyqNotes;
 
     const groups: { [key: string]: { key: string; label: string; badge: string; color: string; items: NoteItem[] } } = {
@@ -971,9 +971,9 @@ const FirstYearNotes = () => {
 
     notesToGroup.forEach(note => {
       // Dynamic title disambiguation for client cache resilience
-      let enrichedTitle = note.title;
+      let enrichedTitle = note.title || '';
       const fn = (note.fileName || '').toLowerCase();
-      const t = note.title.toLowerCase();
+      const t = enrichedTitle.toLowerCase();
 
       // Fix any cached generic 2026-27 titles
       if (
@@ -1072,7 +1072,7 @@ const FirstYearNotes = () => {
         sub.name.toLowerCase().includes(q) ||
         (sub.fullName && sub.fullName.toLowerCase().includes(q)) ||
         (sub.code && sub.code.toLowerCase().includes(q)) ||
-        sub.notes.some(n => n.title.toLowerCase().includes(q));
+        sub.notes.some(n => (n.title || '').toLowerCase().includes(q));
       return matchesCat && matchesSearch;
     });
   }, [subjects, activeCategory, searchQuery]);

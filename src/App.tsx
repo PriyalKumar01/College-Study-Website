@@ -4,7 +4,9 @@
  * Handles client routing, authentication boundaries, and global UI providers.
  */
 // Root application router and global context providers
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry } from "./lib/lazyWithRetry";
+import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -25,14 +27,14 @@ import BannedScreen from "./components/BannedScreen";
 import PendingApprovalScreen from "./components/PendingApprovalScreen";
 import SecurityShield from "./components/SecurityShield";
 
-const Auth = lazy(() => import("./pages/Auth"));
-const Index = lazy(() => import("./pages/Index"));
-const About = lazy(() => import("./pages/About"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const ScholarshipDeepLink = lazy(() => import("./pages/ScholarshipDeepLink"));
-const OpportunityDeepLink = lazy(() => import("./pages/OpportunityDeepLink"));
-const Maintenance = lazy(() => import("./pages/Maintenance"));
+const Auth = lazyWithRetry(() => import("./pages/Auth"));
+const Index = lazyWithRetry(() => import("./pages/Index"));
+const About = lazyWithRetry(() => import("./pages/About"));
+const TermsOfService = lazyWithRetry(() => import("./pages/TermsOfService"));
+const PrivacyPolicy = lazyWithRetry(() => import("./pages/PrivacyPolicy"));
+const ScholarshipDeepLink = lazyWithRetry(() => import("./pages/ScholarshipDeepLink"));
+const OpportunityDeepLink = lazyWithRetry(() => import("./pages/OpportunityDeepLink"));
+const Maintenance = lazyWithRetry(() => import("./pages/Maintenance"));
 
 // Configure 5-minute caching to eliminate duplicate Supabase calls
 const queryClient = new QueryClient({
@@ -70,46 +72,48 @@ const AppContent = () => {
                 <BrowserRouter>
                   <ScrollToTop />
                   <CustomCursor />
-                  <Suspense fallback={<PageLoader />}>
-                    <Routes>
-                      {/* Standalone routes */}
-                      <Route path="/auth" element={<Auth />} />
-                      <Route path="/pending-approval" element={
-                        <PendingApprovalScreen
-                          userEmail={user?.email}
-                          onRefresh={refreshApprovalStatus}
-                          onSignOut={signOut}
-                        />
-                      } />
-                      <Route path="/terms" element={<TermsOfService />} />
-                      <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <RouteErrorBoundary>
+                    <Suspense fallback={<PageLoader />}>
+                      <Routes>
+                        {/* Standalone routes */}
+                        <Route path="/auth" element={<Auth />} />
+                        <Route path="/pending-approval" element={
+                          <PendingApprovalScreen
+                            userEmail={user?.email}
+                            onRefresh={refreshApprovalStatus}
+                            onSignOut={signOut}
+                          />
+                        } />
+                        <Route path="/terms" element={<TermsOfService />} />
+                        <Route path="/privacy" element={<PrivacyPolicy />} />
 
-                      {/* Main Layout routes */}
-                      <Route element={<AppLayout />}>
-                        {/* Public Routes accessible within Layout */}
-                        <Route path="/" element={<Index />} />
-                        <Route path="/about" element={<About />} />
-                        <Route path="/terms-of-service" element={<TermsOfService />} />
-                        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                        {/* Main Layout routes */}
+                        <Route element={<AppLayout />}>
+                          {/* Public Routes accessible within Layout */}
+                          <Route path="/" element={<Index />} />
+                          <Route path="/about" element={<About />} />
+                          <Route path="/terms-of-service" element={<TermsOfService />} />
+                          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
-                        {/* Protected Routes (Require Login / Signup) */}
-                        <Route element={<ProtectedRoute />}>
-                          {/* Protected deep-link for shared URLs */}
-                          <Route path="/scholarship/:slug" element={<ScholarshipDeepLink />} />
-                          <Route path="/opportunity/:id" element={<OpportunityDeepLink />} />
-                          {navItems
-                            .filter(({ to }) => !['/', '/about', '/terms-of-service', '/privacy-policy'].includes(to))
-                            .map(({ to, page }) => (
-                              <Route
-                                key={to}
-                                path={to}
-                                element={page}
-                              />
-                            ))}
+                          {/* Protected Routes (Require Login / Signup) */}
+                          <Route element={<ProtectedRoute />}>
+                            {/* Protected deep-link for shared URLs */}
+                            <Route path="/scholarship/:slug" element={<ScholarshipDeepLink />} />
+                            <Route path="/opportunity/:id" element={<OpportunityDeepLink />} />
+                            {navItems
+                              .filter(({ to }) => !['/', '/about', '/terms-of-service', '/privacy-policy'].includes(to))
+                              .map(({ to, page }) => (
+                                <Route
+                                  key={to}
+                                  path={to}
+                                  element={page}
+                                />
+                              ))}
+                          </Route>
                         </Route>
-                      </Route>
-                    </Routes>
-                  </Suspense>
+                      </Routes>
+                    </Suspense>
+                  </RouteErrorBoundary>
                   <WhatsAppButton />
                   <AIAssistant />
                   <CookieConsent />

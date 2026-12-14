@@ -2,6 +2,15 @@
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
+import { triggerSingleChunkReload } from './components/RouteErrorBoundary'
+
+// Recover cleanly when a stale index/SW requests a missing Vite preload chunk after deployment
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    triggerSingleChunkReload();
+  });
+}
 
 // Reload once when an updated PWA service worker takes control so stale cached bundles aren't retained
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
