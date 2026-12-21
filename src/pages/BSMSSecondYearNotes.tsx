@@ -38,7 +38,7 @@ const BSMSSecondYearNotes = () => {
       <Navbar />
 
       {/* Hero Banner Header */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto">
           <button
             onClick={() => navigate('/bsms-notes')}
