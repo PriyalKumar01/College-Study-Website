@@ -765,7 +765,7 @@ const CGPACalculator = () => {
     <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-transparent text-slate-900 dark:text-slate-100">
       <Navbar />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-20 flex-1 w-full">
+      <div className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-28 md:pb-20 flex-1 w-full">
         {/* Sharp Institutional Top Header */}
         <div className="bg-[#0F2744] text-white border-b-4 border-[#2563EB] px-5 sm:px-7 py-4 sm:py-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -835,7 +835,7 @@ const CGPACalculator = () => {
                   <SelectTrigger className="rounded-none h-10 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-xs font-semibold focus:ring-1 focus:ring-[#2563EB]">
                     <SelectValue placeholder="Select branch" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-none border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 max-h-64">
+                  <SelectContent className="rounded-none border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 max-h-64 max-w-[calc(100vw-24px)] z-[9999]">
                     {BTECH_BRANCHES.map((b) => (
                       <SelectItem key={b.code} value={b.code} className="rounded-none text-xs">
                         <span className="font-bold">{b.code}</span>
@@ -921,7 +921,7 @@ const CGPACalculator = () => {
                 <SelectTrigger className="rounded-none h-10 bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-xs font-semibold focus:ring-1 focus:ring-[#2563EB]">
                   <SelectValue placeholder="Semester" />
                 </SelectTrigger>
-                <SelectContent className="rounded-none border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 max-h-64">
+                <SelectContent className="rounded-none border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 max-h-64 max-w-[calc(100vw-24px)] z-[9999]">
                   {Array.from({ length: totalSemesters }, (_, i) => i + 1).map((sem) => (
                     <SelectItem key={sem} value={String(sem)} className="rounded-none text-xs font-medium">
                       Semester {sem}
@@ -1045,7 +1045,7 @@ const CGPACalculator = () => {
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                 className="max-w-sm mx-auto mb-5"
               >
-                <div className="bg-white p-2 inline-block dark:border dark:border-slate-700">
+                <div className="bg-white/95 dark:bg-slate-100 p-2 sm:p-3 inline-block border border-slate-200 dark:border-slate-700">
                   <img
                     src={studentsIllustration}
                     alt="Students evaluating grades with calculator"
@@ -1067,9 +1067,14 @@ const CGPACalculator = () => {
                 <div className="bg-[#0F2744] text-white text-[10px] font-bold uppercase tracking-widest py-1.5 px-3 text-left">
                   Official Grading Scheme Reference (Table 2)
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-7 divide-x divide-slate-200 dark:divide-slate-700 text-[11px] bg-slate-50 dark:bg-slate-950">
-                  {GRADE_OPTIONS.map((g) => (
-                    <div key={g.value} className="p-2 text-center">
+                <div className="grid grid-cols-4 sm:grid-cols-7 text-[11px] bg-slate-50 dark:bg-slate-950">
+                  {GRADE_OPTIONS.map((g, idx) => (
+                    <div
+                      key={g.value}
+                      className={`p-2 text-center border-t border-r border-slate-200 dark:border-slate-700 ${
+                        idx === 3 || idx === GRADE_OPTIONS.length - 1 ? 'border-r-0 sm:border-r' : ''
+                      } ${idx === GRADE_OPTIONS.length - 1 ? 'sm:border-r-0 col-span-2 sm:col-span-1' : ''}`}
+                    >
                       <div className="font-extrabold text-[#0F2744] dark:text-sky-300">{g.short}</div>
                       <div className="text-[10px] text-slate-500 dark:text-slate-400">{g.range}</div>
                     </div>
@@ -1134,13 +1139,14 @@ const CGPACalculator = () => {
                               </Label>
                               <Input
                                 type="number"
+                                inputMode="decimal"
                                 min="0"
                                 max="10"
                                 step="0.001"
                                 placeholder="9.091"
                                 value={sem.sgpa}
                                 onChange={(e) => updatePrevSem(idx, 'sgpa', e.target.value)}
-                                className="rounded-none h-9 text-xs font-mono bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
+                                className="rounded-none h-10 sm:h-9 text-xs font-mono bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
                               />
                             </div>
                             <div className="space-y-1">
@@ -1149,13 +1155,14 @@ const CGPACalculator = () => {
                               </Label>
                               <Input
                                 type="number"
+                                inputMode="decimal"
                                 min="1"
                                 max="60"
                                 step="0.5"
                                 placeholder="22"
                                 value={sem.totalCredits}
                                 onChange={(e) => updatePrevSem(idx, 'totalCredits', e.target.value)}
-                                className="rounded-none h-9 text-xs font-mono bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
+                                className="rounded-none h-10 sm:h-9 text-xs font-mono bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
                               />
                             </div>
                           </div>
@@ -1275,13 +1282,14 @@ const CGPACalculator = () => {
                               </Label>
                               <Input
                                 type="number"
+                                inputMode="decimal"
                                 min="0.5"
                                 max="10"
                                 step="0.5"
                                 placeholder="4"
                                 value={sub.credits}
                                 onChange={(e) => updateSubjectRow(sub.id, 'credits', e.target.value)}
-                                className="rounded-none h-9 text-xs font-mono bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700"
+                                className="rounded-none h-10 sm:h-9 text-xs font-mono bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700"
                               />
                             </div>
                             <div className="md:col-span-3 space-y-1 md:space-y-0">
@@ -1412,7 +1420,7 @@ const CGPACalculator = () => {
                         <p className="text-[10px] font-bold uppercase tracking-widest text-[#2563EB] dark:text-sky-400 mb-1">
                           Overall {isPercentageSystem ? 'Percentage' : 'CGPA'}
                         </p>
-                        <p className="text-4xl font-black font-mono text-[#0F2744] dark:text-white">
+                        <p className="text-3xl sm:text-4xl font-black font-mono text-[#0F2744] dark:text-white break-words">
                           {isPercentageSystem ? `${overallCGPA.toFixed(2)}%` : overallCGPA.toFixed(3)}
                         </p>
                       </div>
@@ -1421,7 +1429,7 @@ const CGPACalculator = () => {
                         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
                           {isPercentageSystem ? 'Classification' : 'Percentage (CGPA × 10)'}
                         </p>
-                        <p className="text-2xl font-extrabold font-mono text-slate-800 dark:text-slate-100">
+                        <p className="text-lg sm:text-2xl font-extrabold font-mono text-slate-800 dark:text-slate-100 break-words">
                           {isPercentageSystem
                             ? getDivisionLabel(overallCGPA, true)
                             : `${(overallCGPA * 10).toFixed(2)}%`}
