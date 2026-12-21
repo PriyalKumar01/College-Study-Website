@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** 5th Semester Computer Science and Engineering course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // Syllabus: computer science fifth semester core curriculum
@@ -8,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Eye,
@@ -30,7 +31,7 @@ const FifthSemesterCSENotes = () => {
   const navigate = useNavigate();
   const { isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -270,7 +271,7 @@ const FifthSemesterCSENotes = () => {
     },
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-5th Semester', 'IT-5th Semester', 'CSE-AIML-5th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-5th Semester', 'IT-5th Semester', 'CSE-AIML-5th Semester']);
   
   interface Note {
     id?: string;
@@ -283,8 +284,8 @@ const FifthSemesterCSENotes = () => {
     userName?: string;
   }
 
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'CSE' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '5th Semester', branch: 'CSE' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '5th Semester', 'CSE', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects: any[] = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {
@@ -470,11 +471,11 @@ const FifthSemesterCSENotes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate('/btech-notes/third-year/semester-5')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
@@ -508,7 +509,7 @@ const FifthSemesterCSENotes = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
         <BranchSyllabusCard
           title={syllabus.title}
           subtitle="Official syllabus structure for CSE / IT 5th Semester (HBTU Kanpur)"
@@ -563,7 +564,7 @@ const FifthSemesterCSENotes = () => {
                         onClick={() => setSelectedSubject(subject.id)}
                         className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                       >
-                        View Notes
+                        {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                       </button>
                     </div>
                   </div>

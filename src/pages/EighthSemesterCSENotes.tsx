@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // Syllabus: computer science eighth semester core curriculum
 // 8th semester CSE branch notes
 import { useState } from 'react';
@@ -27,7 +28,7 @@ const EighthSemesterCSENotes = () => {
   const location = useLocation();
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -253,9 +254,9 @@ const EighthSemesterCSENotes = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <button onClick={() => navigate('/btech-notes/fourth-year/semester-8')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8">
+          <button onClick={() => navigate('/btech-notes/fourth-year/semester-8')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -334,7 +335,7 @@ const EighthSemesterCSENotes = () => {
 
                   <div className="mt-4">
                     <button onClick={() => setSelectedSubject(subject.id)} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer">
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

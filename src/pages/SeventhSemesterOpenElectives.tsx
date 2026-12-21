@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 7th semester open electives notes
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -194,7 +195,7 @@ const SeventhSemesterOpenElectives = () => {
   const sourceSem = searchParams.get('sem') || '7';
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -570,7 +571,7 @@ const SeventhSemesterOpenElectives = () => {
                       onClick={() => setSelectedSubject(sub.id)}
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-xl border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 cursor-pointer"
                     >
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

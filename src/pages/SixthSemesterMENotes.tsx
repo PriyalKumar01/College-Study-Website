@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 6th semester Mechanical Engineering notes
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -28,7 +29,7 @@ const SixthSemesterMENotes = () => {
   const location = useLocation();
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -77,9 +78,9 @@ const SixthSemesterMENotes = () => {
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'ME-6th Semester');
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'ME' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'ME-6th Semester');
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'ME' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '6th Semester', 'ME', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects: any[] = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {

@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 6th semester Plastic Technology notes
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Trash2, ExternalLink, Eye } from 'lucide-react';
@@ -26,7 +27,7 @@ const SixthSemesterPLNotes = () => {
   const navigate = useNavigate();
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -48,7 +49,7 @@ const SixthSemesterPLNotes = () => {
     const sub = subjects.find((s: any) => s.id === subjectId);
     return (sub as any)?.playlists || { detailed: [], oneshot: [] };
   };
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-6th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'PL-6th Semester');
 
   const staticSubjects = [
     {
@@ -110,8 +111,8 @@ const SixthSemesterPLNotes = () => {
     }
   ];
 
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'PL' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'PL' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '6th Semester', 'PL', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects: any[] = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {
@@ -229,19 +230,19 @@ const SixthSemesterPLNotes = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8">
+          <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to 6th Semester
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Plastic Technology Notes</p>
-          <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
+          <h1 className="text-2xl sm:text-3xl font-serif leading-tight mb-1.5">
             6th Semester<br />
             <span className="opacity-60">Plastic Technology Notes</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">B.Tech. Plastic Technology — 6th Semester resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Plastic Technology — 6th Semester resources</p>
             </div>
             <div className="shrink-0 md:pt-1">
               <BranchInstructionsButton
@@ -318,7 +319,7 @@ const SixthSemesterPLNotes = () => {
 
                   <button onClick={() => setSelectedSubject(subject.id)} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer mt-4">
 
-                    View Notes
+                    {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
 
                   </button>
                 </div>

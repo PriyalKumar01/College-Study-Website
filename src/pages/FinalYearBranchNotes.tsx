@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** Final Year (7th & 8th Semester) specialized engineering branch view */
 import { useState, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -65,7 +66,7 @@ const FinalYearBranchNotes = () => {
     description: `Official HBTU final year curriculum for ${branchParam}.`
   };
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);

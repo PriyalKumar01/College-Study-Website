@@ -1,3 +1,5 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
+import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 3rd Semester Paint Technology course notes */
 // Syllabus: paint technology third semester curriculum
 // 3rd semester Paint Technology notes
@@ -7,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Eye } from 'lucide-react';
@@ -29,7 +31,7 @@ const ThirdSemesterPTNotes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -280,9 +282,9 @@ const ThirdSemesterPTNotes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'PT-3rd Semester');
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'PT' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'PT-3rd Semester');
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'PT' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '3rd Semester', 'PT', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {
@@ -418,11 +420,11 @@ const ThirdSemesterPTNotes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate('/btech-notes/second-year/semester-3')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> B.Tech Notes
           </button>
@@ -433,7 +435,7 @@ const ThirdSemesterPTNotes = () => {
             3rd Semester<br />
             <span className="opacity-60">Paint Technology Notes</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">B.Tech. Paint Technology — Comprehensive study materials and resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Paint Technology — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">PT Department</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
@@ -456,12 +458,7 @@ const ThirdSemesterPTNotes = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10">
         {/* Instructions */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="border-l-4 border-primary pl-6 py-4 bg-primary/5 dark:bg-primary/10 rounded-r-xl"
-        >
+        <CollapsibleInstructionsBox title="📚 Paint Tech 3rd Semester — Important Instructions">
           <h3 className="text-base font-bold text-foreground mb-3">📚 Paint Tech 3rd Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi PT Juniors!</strong> A few important things to keep in mind as you progress through 3rd semester — read carefully, this will genuinely help you.</p>
@@ -473,7 +470,7 @@ const ThirdSemesterPTNotes = () => {
             <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Always maintain good presentation in exams — use 2 pens, underline important keywords, keep proper spacing after answers, and write sufficiently explained answers for better scoring. Cover every topic from the syllabus using playlists, notes, PYQs, YouTube, Google AI Mode, or any resource possible. Once every topic is understood properly, exams automatically become much easier.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </motion.div>
+        </CollapsibleInstructionsBox>
 
         <BranchSyllabusCard
           title={syllabus.title}
@@ -524,7 +521,7 @@ const ThirdSemesterPTNotes = () => {
                       onClick={() => setSelectedSubject(subject.id)}
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

@@ -184,22 +184,22 @@ const MBANotes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-5xl mx-auto">
           <button
             onClick={() => navigate('/notes')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Notes
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div>
               <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Management Studies</p>
-              <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
+              <h1 className="text-2xl sm:text-3xl font-serif leading-tight mb-1.5">
                 MBA Notes<br />
                 <span className="opacity-60">Study Resources</span>
               </h1>
-              <p className="text-sm opacity-50 mb-8">Master of Business Administration — Comprehensive study materials and resources</p>
+              <p className="text-xs sm:text-sm opacity-60 mb-3">Master of Business Administration — Comprehensive study materials and resources</p>
               <div className="flex flex-wrap gap-2">
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">MBA Department</span>
                 <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.length} Core Subjects</span>

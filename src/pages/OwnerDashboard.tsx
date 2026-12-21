@@ -23,7 +23,7 @@ import {
 import {
   CheckCircle, XCircle, User, Calendar, BookOpen, ShieldAlert,
   Eye, Trash2, Crown, UserPlus, UserMinus, Search, Loader2, FileText, Download, GraduationCap, ExternalLink, Bell, Send, Pencil, Trophy, Coins, Link, Lock, Sparkles, Clock, RefreshCw, RotateCcw, Code2, AlertTriangle, Database, X,
-  UserCheck, MessageSquare, Phone, PhoneCall, Mail, ShieldCheck, Cloud, CloudUpload
+  UserCheck, MessageSquare, Phone, PhoneCall, Mail, ShieldCheck, Cloud, CloudUpload, ChevronDown
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -583,6 +583,7 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
       clearCachePrefix('contributors');
       removeCachedData('contributors_list');
       if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
         window.dispatchEvent(new Event('studyhub_contributors_updated'));
       }
       setEditing(false);
@@ -603,6 +604,7 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
       clearCachePrefix('contributors');
       removeCachedData('contributors_list');
       if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
         window.dispatchEvent(new Event('studyhub_contributors_updated'));
       }
       onRefresh();
@@ -1228,6 +1230,10 @@ const OwnerDashboard = () => {
   const [newAdminName, setNewAdminName] = useState('');
   const [isPromoting, setIsPromoting] = useState(false);
   const [materialFilter, setMaterialFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [materialTypeFilter, setMaterialTypeFilter] = useState<string>('all');
+  const [materialUploaderFilter, setMaterialUploaderFilter] = useState<string>('all');
+  const [expandedMaterialIds, setExpandedMaterialIds] = useState<Record<string, boolean>>({});
+  const [allMaterialsPage, setAllMaterialsPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [scholarshipFilter, setScholarshipFilter] = useState<'all' | 'pending' | 'approved'>('all');
   const [showAddScholarshipModal, setShowAddScholarshipModal] = useState(false);
@@ -1424,15 +1430,75 @@ const OwnerDashboard = () => {
     return { week: `Week ${4 - w}`, count: total };
   }).reverse();
 
-  const filteredMaterials = allMaterials.filter(m => {
-    const matchesFilter = materialFilter === 'all' || m.status === materialFilter;
-    const q = searchQuery.toLowerCase();
-    const matchesSearch = !searchQuery || 
-      (m.title || '').toLowerCase().includes(q) ||
-      (m.subject || '').toLowerCase().includes(q) ||
-      (m.user_email || '').toLowerCase().includes(q);
-    return matchesFilter && matchesSearch;
-  });
+  const getMaterialUploaderInfo = (m: Material): { name: string; email: string; display: string; key: string } => {
+    const email = (m.user_email || '').trim().toLowerCase();
+    const rawName = (m.user_name || '').trim();
+    const adminMatch = email
+      ? adminRoles.find((r) => (r.user_email || '').trim().toLowerCase() === email)
+      : undefined;
+    const isEmailLike = !rawName || rawName.includes('@');
+    const resolvedName = !isEmailLike
+      ? rawName
+      : (adminMatch?.user_name || (email ? email.split('@')[0] : 'Unknown'));
+    const display = email ? `${resolvedName} (${email})` : resolvedName;
+    const key = email || resolvedName.toLowerCase();
+    return { name: resolvedName, email, display, key };
+  };
+
+  const materialUploaderOptions = useMemo(() => {
+    const map = new Map<string, { key: string; name: string; email: string; display: string; count: number }>();
+    allMaterials.forEach((m) => {
+      const info = getMaterialUploaderInfo(m);
+      const existing = map.get(info.key);
+      if (existing) {
+        existing.count += 1;
+        if (existing.name.includes('@') && !info.name.includes('@')) {
+          existing.name = info.name;
+          existing.display = info.display;
+        }
+      } else {
+        map.set(info.key, { ...info, count: 1 });
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.display.localeCompare(b.display));
+  }, [allMaterials, adminRoles]);
+
+  const filteredMaterials = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return allMaterials.filter((m) => {
+      const matchesStatus = materialFilter === 'all' || m.status === materialFilter;
+      const mType = (m.material_type || 'notes').toLowerCase();
+      const matchesType = materialTypeFilter === 'all' || mType === materialTypeFilter;
+      const uploader = getMaterialUploaderInfo(m);
+      const matchesUploader = materialUploaderFilter === 'all' || uploader.key === materialUploaderFilter;
+      const matchesSearch =
+        !q ||
+        (m.title || '').toLowerCase().includes(q) ||
+        (m.subject || '').toLowerCase().includes(q) ||
+        (m.semester || '').toLowerCase().includes(q) ||
+        (m.user_email || '').toLowerCase().includes(q) ||
+        (m.user_name || '').toLowerCase().includes(q) ||
+        uploader.display.toLowerCase().includes(q);
+      return matchesStatus && matchesType && matchesUploader && matchesSearch;
+    });
+  }, [allMaterials, materialFilter, materialTypeFilter, materialUploaderFilter, searchQuery, adminRoles]);
+
+  useEffect(() => {
+    setAllMaterialsPage(1);
+  }, [materialFilter, materialTypeFilter, materialUploaderFilter, searchQuery]);
+
+  const ALL_MATERIALS_PER_PAGE = 50;
+  const totalMaterialsPages = Math.max(1, Math.ceil(filteredMaterials.length / ALL_MATERIALS_PER_PAGE));
+  const paginatedMaterials = useMemo(() => {
+    return filteredMaterials.slice(
+      (allMaterialsPage - 1) * ALL_MATERIALS_PER_PAGE,
+      allMaterialsPage * ALL_MATERIALS_PER_PAGE
+    );
+  }, [filteredMaterials, allMaterialsPage]);
+
+  const toggleExpandMaterial = (id: string) => {
+    setExpandedMaterialIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const filteredContributors = useMemo(() => {
     if (!contribSearch.trim()) return contributors;
@@ -2202,6 +2268,7 @@ const OwnerDashboard = () => {
       clearCachePrefix('contributors');
       removeCachedData('contributors_list');
       if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
         window.dispatchEvent(new Event('studyhub_contributors_updated'));
       }
       fetchContributors();
@@ -2477,8 +2544,71 @@ const OwnerDashboard = () => {
     }
   };
 
+  const revokeAdminRoleByEmail = async (email: string, knownRoleId?: string): Promise<void> => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || cleanEmail === user?.email?.toLowerCase() || cleanEmail === 'priyalkumar06@gmail.com') {
+      return;
+    }
+
+    const matchedRole = adminRoles.find((r) => (r.user_email || '').trim().toLowerCase() === cleanEmail);
+    const roleId = knownRoleId || matchedRole?.id;
+
+    // Optimistic UI removal
+    setAdminRoles((prev) => prev.filter((r) => r.id !== roleId && (r.user_email || '').trim().toLowerCase() !== cleanEmail));
+
+    // 1. Try RPC first (runs with SECURITY DEFINER privileges)
+    let removedViaRpc = false;
+    try {
+      const { error: rpcErr } = await (supabase as any).rpc('remove_admin_role', {
+        p_role_id: roleId || null,
+        p_email: cleanEmail,
+      });
+      if (!rpcErr) {
+        removedViaRpc = true;
+      }
+    } catch (rpcEx) {
+      console.warn('RPC remove admin notice:', rpcEx);
+    }
+
+    // 2. Direct DELETE attempt (by id and/or email)
+    let directDeleted = false;
+    if (!removedViaRpc) {
+      const delQuery = roleId
+        ? (supabase as any).from('admin_roles').delete({ count: 'exact' }).eq('id', roleId)
+        : (supabase as any).from('admin_roles').delete({ count: 'exact' }).ilike('user_email', cleanEmail);
+      const { error: delErr, count } = await delQuery;
+      if (!delErr && count !== null && count > 0) {
+        directDeleted = true;
+      }
+    }
+
+    // 3. Robust fallback: UPDATE role = 'removed' if delete is blocked by RLS
+    if (!removedViaRpc && !directDeleted) {
+      const updQuery = roleId
+        ? (supabase as any).from('admin_roles').update({ role: 'removed', to_date: new Date().toISOString().split('T')[0] }).eq('id', roleId)
+        : (supabase as any).from('admin_roles').update({ role: 'removed', to_date: new Date().toISOString().split('T')[0] }).ilike('user_email', cleanEmail);
+      const { error: updateErr } = await updQuery;
+      if (updateErr) {
+        console.warn('Admin removal update fallback warning:', updateErr);
+      }
+    }
+
+    // 4. Invalidate client caches and broadcast updates
+    removeCachedData(`role_${cleanEmail}`);
+    removeCachedData('contributors_admins');
+    clearCachePrefix('contributors');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
+      window.dispatchEvent(new Event('studyhub_contributors_updated'));
+    }
+  };
+
   const handleRejectApplication = async (app: AdminApplication) => {
-    if (!confirm(`Are you sure you want to reject the application of ${app.first_name} ${app.last_name}?`)) return;
+    const isCurrentlyAdmin = app.status === 'approved' || adminRoles.some((r) => (r.user_email || '').trim().toLowerCase() === (app.email || '').trim().toLowerCase());
+    const confirmMsg = isCurrentlyAdmin
+      ? `Remove admin privileges from ${app.first_name} ${app.last_name} (${app.email}) and mark their application as rejected?`
+      : `Are you sure you want to reject the application of ${app.first_name} ${app.last_name}?`;
+    if (!confirm(confirmMsg)) return;
     setProcessingAppId(app.id);
     try {
       // 1. Update status in Supabase
@@ -2491,7 +2621,12 @@ const OwnerDashboard = () => {
         console.warn('Supabase application reject notice:', e);
       }
 
-      // 2. Update status in localStorage
+      // 2. If approved / currently in admin_roles, ACTUALLY revoke admin role so admin count drops immediately
+      if (app.email && isCurrentlyAdmin) {
+        await revokeAdminRoleByEmail(app.email);
+      }
+
+      // 3. Update status in localStorage
       try {
         const stored = localStorage.getItem('studyhub_admin_applications');
         if (stored) {
@@ -2522,11 +2657,13 @@ const OwnerDashboard = () => {
       }
 
       toast({
-        title: 'Application Rejected',
-        description: `Marked application of ${app.first_name} as rejected.`
+        title: isCurrentlyAdmin ? 'Admin Removed & Application Rejected ✅' : 'Application Rejected',
+        description: isCurrentlyAdmin
+          ? `${app.first_name} ${app.last_name} has been removed from Admins and marked rejected.`
+          : `Marked application of ${app.first_name} as rejected.`,
       });
 
-      await fetchAdminApplications();
+      await Promise.all([fetchAdminApplications(), fetchAdminRoles()]);
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {
@@ -2535,7 +2672,8 @@ const OwnerDashboard = () => {
   };
 
   const handleDeleteApplication = async (app: AdminApplication) => {
-    if (!confirm(`Are you sure you want to permanently delete the application of ${app.first_name} ${app.last_name}? This cannot be undone.`)) return;
+    const isCurrentlyAdmin = app.status === 'approved' || adminRoles.some((r) => (r.user_email || '').trim().toLowerCase() === (app.email || '').trim().toLowerCase());
+    if (!confirm(`Are you sure you want to permanently delete the application of ${app.first_name} ${app.last_name}?${isCurrentlyAdmin ? ' This will also revoke their admin privileges.' : ''} This cannot be undone.`)) return;
     setProcessingAppId(app.id);
     try {
       // 1. Delete from Supabase
@@ -2548,7 +2686,12 @@ const OwnerDashboard = () => {
         console.warn('Supabase application delete notice:', e);
       }
 
-      // 2. Delete from localStorage
+      // 2. Also revoke admin role if present
+      if (app.email && isCurrentlyAdmin) {
+        await revokeAdminRoleByEmail(app.email);
+      }
+
+      // 3. Delete from localStorage
       try {
         const stored = localStorage.getItem('studyhub_admin_applications');
         if (stored) {
@@ -2574,10 +2717,10 @@ const OwnerDashboard = () => {
 
       toast({
         title: 'Application Deleted 🗑️',
-        description: `Application of ${app.first_name} ${app.last_name} deleted permanently.`
+        description: `Application of ${app.first_name} ${app.last_name} deleted permanently${isCurrentlyAdmin ? ' and admin access revoked' : ''}.`,
       });
 
-      await fetchAdminApplications();
+      await Promise.all([fetchAdminApplications(), fetchAdminRoles()]);
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {
@@ -2782,6 +2925,7 @@ const OwnerDashboard = () => {
       clearCachePrefix('contributors');
 
       if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('studyhub_admin_roles_updated'));
         window.dispatchEvent(new Event('studyhub_contributors_updated'));
       }
 
@@ -2825,7 +2969,7 @@ const OwnerDashboard = () => {
 
   return (
     <div 
-      className={isDark ? 'min-h-screen relative overflow-y-auto pb-16 transition-colors duration-300 bg-slate-950 text-slate-100' : 'min-h-screen relative overflow-y-auto pb-16 transition-colors duration-300 bg-sky-50/40 text-slate-900'}
+      className={isDark ? 'min-h-screen relative overflow-y-auto pb-28 md:pb-16 transition-colors duration-300 bg-slate-950 text-slate-100' : 'min-h-screen relative overflow-y-auto pb-28 md:pb-16 transition-colors duration-300 bg-sky-50/40 text-slate-900'}
       style={{
         backgroundImage: isDark
           ? `linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.98)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop')`
@@ -4377,235 +4521,353 @@ const OwnerDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* TAB 3: All Materials (Grid card layout) */}
-          <TabsContent value="all" className="space-y-6">
+          {/* TAB 3: All Materials (Compact expandable rows like GATE Section Access) */}
+          <TabsContent value="all" className="space-y-4">
             {/* Filters */}
-            <div className={`flex flex-col md:flex-row gap-4 border p-4 rounded-xl ${
+            <div className={`flex flex-col gap-3 border p-3.5 sm:p-4 rounded-xl ${
               isDark ? 'bg-slate-900/60 border-slate-800' : 'bg-white/80 border-slate-200 shadow-sm'
             }`}>
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-                <Input
-                  placeholder="Search by title, subject, or email..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={`pl-10 h-9 text-xs ${
-                    isDark ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-900'
-                  }`}
-                />
-              </div>
-              <div className={`flex items-center gap-1 border p-1 rounded-xl w-fit ${
-                isDark ? 'bg-slate-950 border-slate-900' : 'bg-slate-100 border-slate-200'
-              }`}>
-                {(['all', 'pending', 'approved', 'rejected'] as const).map(filter => (
-                  <button
-                    key={filter}
-                    onClick={() => setMaterialFilter(filter)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all uppercase tracking-wider cursor-pointer ${
-                      materialFilter === filter 
-                        ? isDark 
-                          ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' 
-                          : 'bg-white text-sky-700 shadow-xs border border-slate-200'
-                        : isDark 
-                          ? 'text-slate-400 hover:text-slate-200 border border-transparent' 
-                          : 'text-slate-600 hover:text-slate-800 border border-transparent'
+              <div className="flex flex-col lg:flex-row gap-2.5">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+                  <Input
+                    placeholder='Search by title, subject, semester, or "Name (email)"...'
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className={`pl-9 h-9 text-xs ${
+                      isDark ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-900'
                     }`}
-                  >
-                    {filter === 'all' ? 'All' : filter === 'pending' ? 'Pending' : filter === 'approved' ? 'Approved' : 'Rejected'}
-                  </button>
-                ))}
+                  />
+                </div>
+
+                {/* Category / Type filter */}
+                <select
+                  value={materialTypeFilter}
+                  onChange={(e) => setMaterialTypeFilter(e.target.value)}
+                  className={`h-9 px-3 rounded-md border text-xs font-semibold cursor-pointer ${
+                    isDark ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'
+                  }`}
+                  aria-label="Filter by material category"
+                >
+                  <option value="all">All Categories</option>
+                  <option value="notes">Notes</option>
+                  <option value="pyqs">PYQs</option>
+                  <option value="assignments">Assignments</option>
+                  <option value="syllabus">Syllabus</option>
+                  <option value="instructions">Instructions</option>
+                  <option value="playlist">Playlists</option>
+                  <option value="book">Books</option>
+                  <option value="practical_file">Practical Files</option>
+                </select>
+
+                {/* Uploaded By filter ("Name (email)") */}
+                <select
+                  value={materialUploaderFilter}
+                  onChange={(e) => setMaterialUploaderFilter(e.target.value)}
+                  className={`h-9 px-3 rounded-md border text-xs font-semibold cursor-pointer max-w-full lg:max-w-[280px] truncate ${
+                    isDark ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'
+                  }`}
+                  aria-label="Filter by uploader"
+                >
+                  <option value="all">All Uploaders ({materialUploaderOptions.length})</option>
+                  {materialUploaderOptions.map((u) => (
+                    <option key={u.key} value={u.key}>
+                      {u.display} [{u.count}]
+                    </option>
+                  ))}
+                </select>
               </div>
-              <Button
-                onClick={() => setShowR2SyncModal(true)}
-                size="sm"
-                className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 h-9 px-3 rounded-md shadow-xs cursor-pointer shrink-0"
-              >
-                <Cloud className="w-3.5 h-3.5" />
-                <span>Cloudflare Sync</span>
-                {pendingR2Count > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-black leading-none">
-                    {pendingR2Count}
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className={`flex items-center gap-1 border p-1 rounded-lg w-fit ${
+                    isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
+                  }`}>
+                    {(['all', 'pending', 'approved', 'rejected'] as const).map(filter => (
+                      <button
+                        key={filter}
+                        onClick={() => setMaterialFilter(filter)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all uppercase tracking-wider cursor-pointer ${
+                          materialFilter === filter
+                            ? isDark
+                              ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                              : 'bg-white text-sky-700 shadow-xs border border-slate-200'
+                            : isDark
+                              ? 'text-slate-400 hover:text-slate-200 border border-transparent'
+                              : 'text-slate-600 hover:text-slate-800 border border-transparent'
+                        }`}
+                      >
+                        {filter === 'all' ? 'All' : filter}
+                      </button>
+                    ))}
+                  </div>
+                  {(materialFilter !== 'all' || materialTypeFilter !== 'all' || materialUploaderFilter !== 'all' || searchQuery) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMaterialFilter('all');
+                        setMaterialTypeFilter('all');
+                        setMaterialUploaderFilter('all');
+                        setSearchQuery('');
+                      }}
+                      className="text-[11px] font-bold text-rose-500 hover:underline px-1.5 cursor-pointer"
+                    >
+                      Clear Filters
+                    </button>
+                  )}
+                  <span className="text-[11px] text-muted-foreground font-semibold">
+                    {filteredMaterials.length} result{filteredMaterials.length === 1 ? '' : 's'}
                   </span>
-                )}
-              </Button>
+                </div>
+
+                <Button
+                  onClick={() => setShowR2SyncModal(true)}
+                  size="sm"
+                  className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs gap-1.5 h-8 px-3 rounded-md shadow-xs cursor-pointer shrink-0"
+                >
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>Cloudflare Sync</span>
+                  {pendingR2Count > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-black leading-none">
+                      {pendingR2Count}
+                    </span>
+                  )}
+                </Button>
+              </div>
             </div>
 
             {filteredMaterials.length === 0 ? (
-              <Card className={`border rounded-lg text-center py-14 ${
+              <Card className={`border rounded-lg text-center py-12 ${
                 isDark ? 'border-slate-800 bg-slate-900/40 text-slate-100' : 'border-slate-200 bg-white/70 text-slate-900 shadow-sm'
               }`}>
                 <CardContent>
-                  <FileText className="h-14 w-14 text-slate-500 mx-auto mb-3" />
-                  <h3 className="text-xl font-bold mb-1.5">No materials found</h3>
-                  <p className="text-slate-400 text-sm">
-                    {searchQuery ? 'Try adjusting your search criteria.' : 'No materials recorded yet.'}
+                  <FileText className="h-12 w-12 text-slate-500 mx-auto mb-3" />
+                  <h3 className="text-lg font-bold mb-1">No materials found</h3>
+                  <p className="text-slate-400 text-xs">
+                    {searchQuery || materialUploaderFilter !== 'all' || materialTypeFilter !== 'all'
+                      ? 'Try adjusting your search or filter selections.'
+                      : 'No materials recorded yet.'}
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {filteredMaterials.map((material) => (
-                  <Card key={material.id} className={`border rounded-lg transition-all duration-200 shadow-sm overflow-hidden flex flex-col justify-between h-full group min-w-0 ${
-                    isDark 
-                      ? 'border-slate-800 bg-slate-900/70 hover:border-sky-500/50' 
-                      : 'border-slate-200 bg-white hover:border-sky-500/50 hover:shadow-md'
-                  }`}>
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-                          <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] uppercase font-bold border border-sky-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
-                            {material.material_type === 'pyqs'
-                              ? 'PYQs'
-                              : material.material_type === 'assignments'
-                                ? 'Assignment'
-                                : material.material_type === 'syllabus'
-                                  ? 'Syllabus'
-                                  : material.material_type === 'instructions'
-                                    ? 'Instructions'
-                                    : material.material_type === 'playlist'
-                                      ? 'Playlist'
-                                      : 'Notes'}
-                          </span>
-                          <span className={`inline-flex items-center text-[10px] uppercase font-bold px-2 py-0.5 rounded-md border whitespace-nowrap ${
-                            material.status === 'pending'
-                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
-                              : material.status === 'approved'
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25'
+              <Card className={`border rounded-xl overflow-hidden shadow-sm ${
+                isDark ? 'border-slate-800 bg-slate-900/60' : 'border-slate-200 bg-white'
+              }`}>
+                <div className={`divide-y ${isDark ? 'divide-slate-800/70' : 'divide-slate-200/80'}`}>
+                  {paginatedMaterials.map((material, idx) => {
+                    const globalIndex = (allMaterialsPage - 1) * ALL_MATERIALS_PER_PAGE + idx + 1;
+                    const isExpanded = !!expandedMaterialIds[material.id];
+                    const uploader = getMaterialUploaderInfo(material);
+                    const typeLabel =
+                      material.material_type === 'pyqs'
+                        ? 'PYQs'
+                        : material.material_type === 'assignments'
+                          ? 'Assignment'
+                          : material.material_type === 'syllabus'
+                            ? 'Syllabus'
+                            : material.material_type === 'instructions'
+                              ? 'Instructions'
+                              : material.material_type === 'playlist'
+                                ? 'Playlist'
+                                : material.material_type === 'book'
+                                  ? 'Book'
+                                  : material.material_type === 'practical_file'
+                                    ? 'Practical'
+                                    : 'Notes';
+
+                    return (
+                      <div key={material.id} className="transition-colors">
+                        {/* Compact Data-Entry Row */}
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => toggleExpandMaterial(material.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              toggleExpandMaterial(material.id);
+                            }
+                          }}
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 sm:px-4 py-2.5 text-xs cursor-pointer select-none transition-colors ${
+                            isExpanded
+                              ? (isDark ? 'bg-sky-950/30' : 'bg-sky-50/70')
+                              : (isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50')
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <span className="w-7 text-muted-foreground font-mono text-[10px] shrink-0 text-right">
+                              #{globalIndex}
+                            </span>
+                            <span className="inline-flex items-center bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[9px] uppercase font-bold border border-sky-500/25 px-1.5 py-0.5 rounded shrink-0">
+                              {typeLabel}
+                            </span>
+                            <span className={`inline-flex items-center text-[9px] uppercase font-bold px-1.5 py-0.5 rounded border shrink-0 ${
+                              material.status === 'pending'
+                                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                                : material.status === 'approved'
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25'
+                            }`}>
+                              {material.status}
+                            </span>
+                            <span className={`font-semibold truncate min-w-0 flex-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`} title={material.title}>
+                              {material.title}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pl-9 sm:pl-0 shrink-0 max-w-full">
+                            <span className="text-[10px] font-medium text-purple-600 dark:text-purple-400 bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 rounded truncate max-w-[140px]" title={`${material.subject} • ${material.semester}`}>
+                              {material.semester}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground truncate max-w-[180px] hidden md:inline" title={`Uploaded by ${uploader.display}`}>
+                              {uploader.display}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground font-mono hidden xl:inline shrink-0">
+                              {material.uploaded_at ? new Date(material.uploaded_at).toLocaleDateString('en-IN') : '—'}
+                            </span>
+                            <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-sky-500' : ''}`} />
+                          </div>
+                        </div>
+
+                        {/* Expanded Card Details & Actions */}
+                        {isExpanded && (
+                          <div className={`px-4 pb-4 pt-2 border-t text-xs space-y-3 ${
+                            isDark ? 'bg-slate-950/60 border-slate-800/70' : 'bg-slate-50/70 border-slate-200/80'
                           }`}>
-                            {material.status}
-                          </span>
-                          <span className="inline-flex items-center bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-semibold border border-purple-500/25 px-2 py-0.5 rounded-md truncate max-w-[180px]" title={`Sem ${material.semester}`}>
-                            Sem {material.semester}
-                          </span>
-                        </div>
-                        
-                        <h4 className={`text-sm sm:text-base font-bold mb-1 line-clamp-1 group-hover:text-sky-500 transition-colors ${
-                          isDark ? 'text-slate-100' : 'text-slate-900'
-                        }`} title={material.title}>
-                          {material.title}
-                        </h4>
-                        <p className={`text-xs line-clamp-2 min-h-[2rem] leading-relaxed ${
-                          isDark ? 'text-slate-400' : 'text-slate-600'
-                        }`}>
-                          {material.description || 'No description provided.'}
-                        </p>
-                      </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <BookOpen className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                                <span className="font-semibold shrink-0">Subject:</span>
+                                <span className="truncate">{material.subject}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <User className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                                <span className="font-semibold shrink-0">Uploaded by:</span>
+                                <span className="truncate" title={uploader.display}>{uploader.display}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Calendar className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                                <span className="font-semibold shrink-0">Uploaded:</span>
+                                <span>{material.uploaded_at ? new Date(material.uploaded_at).toLocaleString('en-IN') : 'Unknown Date'}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <FileText className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                                <span className="font-semibold shrink-0">File:</span>
+                                <span className="truncate">{material.file_name || '—'}</span>
+                              </div>
+                            </div>
 
-                      <div className={`space-y-1.5 text-[11px] border-t pt-2.5 min-w-0 ${
-                        isDark ? 'text-slate-400 border-slate-800/70' : 'text-slate-500 border-slate-200'
-                      }`}>
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <BookOpen className="h-3.5 w-3.5 text-sky-500 shrink-0" />
-                          <span className={`font-semibold shrink-0 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Subject:</span>
-                          <span className="truncate min-w-0 flex-1" title={material.subject}>{material.subject}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <User className="h-3.5 w-3.5 text-sky-500 shrink-0" />
-                          <span className={`font-semibold shrink-0 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Uploader:</span>
-                          <span className="truncate min-w-0 flex-1" title={material.user_email}>{material.user_email}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <Calendar className="h-3.5 w-3.5 text-sky-500 shrink-0" />
-                          <span className="truncate">Uploaded: {material.uploaded_at ? new Date(material.uploaded_at).toLocaleDateString('en-IN') : 'Unknown Date'}</span>
-                        </div>
-                      </div>
-                    </div>
+                            {material.description && (
+                              <p className={`text-xs leading-relaxed p-2.5 rounded-md border ${
+                                isDark ? 'bg-slate-900 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
+                              }`}>
+                                {material.description}
+                              </p>
+                            )}
 
-                    {/* Actions */}
-                    <div className={`p-3 border-t space-y-2 ${
-                      isDark ? 'bg-slate-950/40 border-slate-800/70' : 'bg-slate-50/70 border-slate-200'
-                    }`}>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
-                            isDark 
-                              ? 'text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800' 
-                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200 bg-white'
-                          }`}
-                          onClick={() => window.open(material.file_url, '_blank')}
-                        >
-                          <Eye className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">Preview</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
-                            isDark 
-                              ? 'text-blue-300 hover:text-white hover:bg-blue-900/40 border-slate-800' 
-                              : 'text-blue-700 hover:text-blue-900 hover:bg-blue-50 border-slate-200 bg-white'
-                          }`}
-                          onClick={() => handleOpenEditMaterial(material)}
-                        >
-                          <Pencil className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">Edit</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={`text-[11px] font-semibold h-8 px-2 gap-1 rounded-md border w-full ${
-                            isDark 
-                              ? 'text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800' 
-                              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200 bg-white'
-                          }`}
-                          onClick={() => handleDownload(material.file_url)}
-                        >
-                          <Download className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">Save</span>
-                        </Button>
-                      </div>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-[11px] font-semibold h-8 px-3 gap-1"
+                                onClick={(e) => { e.stopPropagation(); window.open(material.file_url, '_blank'); }}
+                              >
+                                <Eye className="h-3.5 w-3.5" /> Preview
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-[11px] font-semibold h-8 px-3 gap-1 text-blue-600 dark:text-blue-400 border-blue-500/30"
+                                onClick={(e) => { e.stopPropagation(); handleOpenEditMaterial(material); }}
+                              >
+                                <Pencil className="h-3.5 w-3.5" /> Edit
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-[11px] font-semibold h-8 px-3 gap-1"
+                                onClick={(e) => { e.stopPropagation(); handleDownload(material.file_url); }}
+                              >
+                                <Download className="h-3.5 w-3.5" /> Save
+                              </Button>
 
-                      <div className={`flex flex-col gap-1.5 border-t pt-2 ${isDark ? 'border-slate-800/80' : 'border-slate-200'}`}>
-                        {material.status === 'pending' && (
-                          <div className="grid grid-cols-2 gap-1.5 w-full">
-                            <Button
-                              size="sm"
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 rounded-md w-full"
-                              onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
-                            >
-                              <CheckCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Approve
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              className="font-bold text-xs h-8 rounded-md w-full"
-                              onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'rejected'); }}
-                            >
-                              <XCircle className="h-3.5 w-3.5 mr-1 shrink-0" /> Reject
-                            </Button>
+                              {material.status === 'pending' && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] h-8 px-3 gap-1"
+                                    onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
+                                  >
+                                    <CheckCircle className="h-3.5 w-3.5" /> Approve
+                                  </Button>
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    className="font-bold text-[11px] h-8 px-3 gap-1"
+                                    onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'rejected'); }}
+                                  >
+                                    <XCircle className="h-3.5 w-3.5" /> Reject
+                                  </Button>
+                                </>
+                              )}
+
+                              {material.status === 'rejected' && (
+                                <Button
+                                  size="sm"
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] h-8 px-3 gap-1"
+                                  onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" /> Restore
+                                </Button>
+                              )}
+
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-[11px] font-bold h-8 px-3 gap-1 text-red-500 hover:text-red-700 hover:bg-red-500/10 border border-red-500/20 ml-auto"
+                                onClick={(e) => { e.stopPropagation(); handleDeleteMaterial(material.id); }}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
+                              </Button>
+                            </div>
                           </div>
                         )}
-
-                        {material.status === 'rejected' && (
-                          <Button
-                            size="sm"
-                            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-8 rounded-md shadow-xs"
-                            onClick={(e) => { e.stopPropagation(); handleApproval(material.id, 'approved'); }}
-                          >
-                            <RotateCcw className="h-3.5 w-3.5 mr-1 shrink-0" /> Restore Material (Approve)
-                          </Button>
-                        )}
-
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className={`w-full font-bold text-xs h-8 rounded-md border ${
-                            isDark 
-                              ? 'text-red-400 hover:text-red-500 hover:bg-red-500/10 border-red-500/20' 
-                              : 'text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 bg-white'
-                          }`}
-                          onClick={() => handleDeleteMaterial(material.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete Material
-                        </Button>
                       </div>
+                    );
+                  })}
+                </div>
+
+                {totalMaterialsPages > 1 && (
+                  <div className={`flex flex-col sm:flex-row items-center justify-between px-4 py-3 border-t gap-2 text-xs ${
+                    isDark ? 'bg-slate-950/40 border-slate-800' : 'bg-slate-50 border-slate-200'
+                  }`}>
+                    <span className="text-muted-foreground">
+                      Showing {(allMaterialsPage - 1) * ALL_MATERIALS_PER_PAGE + 1}–{Math.min(allMaterialsPage * ALL_MATERIALS_PER_PAGE, filteredMaterials.length)} of {filteredMaterials.length} (Page {allMaterialsPage} of {totalMaterialsPages})
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={allMaterialsPage <= 1}
+                        onClick={() => setAllMaterialsPage((p) => Math.max(1, p - 1))}
+                        className="h-7 text-xs"
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={allMaterialsPage >= totalMaterialsPages}
+                        onClick={() => setAllMaterialsPage((p) => Math.min(totalMaterialsPages, p + 1))}
+                        className="h-7 text-xs"
+                      >
+                        Next
+                      </Button>
                     </div>
-                  </Card>
-                ))}
-              </div>
+                  </div>
+                )}
+              </Card>
             )}
           </TabsContent>
 
@@ -5321,7 +5583,7 @@ const OwnerDashboard = () => {
                               className="text-xs text-muted-foreground hover:text-rose-600 border-border hover:border-rose-300 dark:hover:border-rose-800 h-9 px-3 gap-1"
                             >
                               <XCircle className="h-3.5 w-3.5" />
-                              Reject
+                              {isApproved ? 'Remove Admin & Reject' : 'Reject'}
                             </Button>
                           )}
 

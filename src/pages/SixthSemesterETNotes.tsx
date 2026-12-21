@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 6th semester Electronics Engineering notes
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -5,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -27,7 +28,7 @@ const SixthSemesterETNotes = () => {
   const location = useLocation();
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -137,9 +138,9 @@ const SixthSemesterETNotes = () => {
     url: 'https://drive.google.com/file/d/1uMAxZktTub4htDZPrgom1mHYXU5Bg-Jc/view?usp=drivesdk'
   };
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-6th Semester');
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'ET' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'ET-6th Semester');
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'ET' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '6th Semester', 'ET', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects: any[] = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {
@@ -263,9 +264,9 @@ const SixthSemesterETNotes = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8">
+          <button onClick={() => navigate('/btech-notes/third-year/semester-6')} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -275,7 +276,7 @@ const SixthSemesterETNotes = () => {
             6th Semester<br />
             <span className="opacity-60">Electronics Engineering Notes</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">B.Tech. Electronics Engineering — Comprehensive study materials and resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Electronics Engineering — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">ET Department</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Subjects</span>
@@ -340,7 +341,7 @@ const SixthSemesterETNotes = () => {
 
                   <div className="mt-4">
                     <button onClick={() => setSelectedSubject(subject.id)} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer">
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

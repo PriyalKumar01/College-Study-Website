@@ -1,3 +1,5 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
+import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 3rd Semester Civil Engineering course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // Syllabus: civil engineering third semester curriculum
@@ -10,7 +12,7 @@ import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Eye,
@@ -31,9 +33,9 @@ const ThirdSemesterCENotes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-3rd Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'CE-3rd Semester');
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -167,8 +169,8 @@ interface Note {
   userName?: string;
 }
 
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'CE' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '3rd Semester', branch: 'CE' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '3rd Semester', 'CE', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => ({
@@ -274,14 +276,14 @@ interface Note {
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
-                        className="absolute top-3 right-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
+                        className="absolute top-3 left-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
                         onClick={() => handleDeleteCommunityNote(note.id)}
                         title="Delete material"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
+                    <div className={`flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28 ${note.isCommunity && isOwner ? "pl-9" : ""}`}>
                       <PdfCardBadge />
                       {note.isCommunity && (
                         <span className="text-[10px] font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900/50">Community</span>
@@ -349,22 +351,22 @@ interface Note {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate('/btech-notes/second-year/semester-3')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Civil Engineering Notes</p>
-          <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
+          <h1 className="text-2xl sm:text-3xl font-serif leading-tight mb-1.5">
             3rd Semester<br />
             <span className="opacity-60">Civil Engineering Notes</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">B.Tech. Civil Engineering — Comprehensive study materials and resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Civil Engineering — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">CE Department</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
@@ -385,14 +387,9 @@ interface Note {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
         {/* Instructions */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="border-l-4 border-primary pl-6 py-4 bg-primary/5 dark:bg-primary/10 rounded-r-xl"
-        >
+        <CollapsibleInstructionsBox title="📚 Civil Engg 3rd Semester — Important Instructions">
           <h3 className="text-base font-bold text-foreground mb-3">📚 Civil Engg 3rd Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi CE Juniors!</strong> Here are a few important points for your 3rd semester.</p>
@@ -402,7 +399,7 @@ interface Note {
             <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Exams require neat sketches for structural elements and step-by-step mathematical reasoning. Make sure to present your answers clearly.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </motion.div>
+        </CollapsibleInstructionsBox>
 
         <BranchSyllabusCard
           title={syllabus.title}
@@ -453,7 +450,7 @@ interface Note {
                       onClick={() => setSelectedSubject(subject.id)}
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

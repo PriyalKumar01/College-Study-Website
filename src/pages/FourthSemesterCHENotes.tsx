@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** 4th Semester Chemical Engineering course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // 4th semester Chemical Engineering notes
@@ -7,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -31,7 +32,7 @@ const FourthSemesterCHENotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'CHE-4th Semester');
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'CHE-4th Semester');
 
   const handleDeleteCommunityNote = async (id: string, fileName: string) => {
     if (!user || !isOwner) return;
@@ -49,7 +50,7 @@ const FourthSemesterCHENotes = () => {
     }
   };
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -219,8 +220,8 @@ const FourthSemesterCHENotes = () => {
     url: 'https://drive.google.com/file/d/1MhO63XR0C3lz4ZI7RfuOLLbc4wT2rjkw/view?usp=drivesdk'
   };
 
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '4th Semester', branch: 'CHE' });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '4th Semester', branch: 'CHE' , deletedSubjects: remoteDeletedSubjects });
+  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '4th Semester', 'CHE', remoteDeletedSubjects)), ...dynamicCustomSubjects];
 
   const subjects: any[] = attachDynamicPlaylists(
     allSubjectsWithDynamic.map((sub) => {
@@ -231,7 +232,7 @@ const FourthSemesterCHENotes = () => {
     notes: [
       ...sub.notes,
       ...(communityNotes || [])
-        .filter(cn => cn.subject === sub.name || cn.subject === sub.id)
+        .filter(cn => matchesSubject(cn.subject, sub.name, sub.id) || (sub.fullName && matchesSubject(cn.subject, sub.fullName, sub.id)))
         .map(cn => ({
           id: cn.id,
           title: cn.title,
@@ -307,14 +308,14 @@ const FourthSemesterCHENotes = () => {
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
-                        className="absolute top-3 right-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
+                        className="absolute top-3 left-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
                         onClick={() => handleDeleteCommunityNote(note.id, note.fileName)}
                         title="Delete material"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
+                    <div className={`flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28 ${note.isCommunity && isOwner ? "pl-9" : ""}`}>
                       <PdfCardBadge />
                       {note.isCommunity && (
                         <span className="text-[10px] font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900/50">Community</span>
@@ -382,22 +383,22 @@ const FourthSemesterCHENotes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate('/btech-notes/second-year/semester-4')}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-50 hover:opacity-100 transition-opacity mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Branches
           </button>
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">Chemical Engineering Notes</p>
-          <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
+          <h1 className="text-2xl sm:text-3xl font-serif leading-tight mb-1.5">
             4th Semester<br />
             <span className="opacity-60">Chemical Engineering Notes</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">B.Tech. Chemical Engineering — Comprehensive study materials and resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Chemical Engineering — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">CHE Department</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
@@ -418,7 +419,7 @@ const FourthSemesterCHENotes = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
         <BranchSyllabusCard
           title={syllabus.title}
           subtitle="Official syllabus structure for CHE 4th Semester (HBTU Kanpur)"
@@ -468,7 +469,7 @@ const FourthSemesterCHENotes = () => {
                       onClick={() => setSelectedSubject(subject.id)}
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>

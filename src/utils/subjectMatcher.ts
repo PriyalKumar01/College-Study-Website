@@ -57,6 +57,8 @@ const KNOWN_MAP: Record<string, string> = {
 
   // Entrepreneurship Development / Management
   'ed': 'entrepreneurship',
+  'entrepreneur': 'entrepreneurship',
+  'entrepreneurship notes': 'entrepreneurship',
   'entrepreneurship development': 'entrepreneurship',
   'entrepreneurship and startup': 'entrepreneurship',
 
@@ -65,8 +67,12 @@ const KNOWN_MAP: Record<string, string> = {
   'fmmo': 'fluid mechanics and mechanical operations',
   'cpc': 'chemical process calculation',
   'cre': 'chemical reaction engineering',
+  'nct': 'chemical reaction engineering',
+  'chemical reaction engg': 'chemical reaction engineering',
   'ht': 'heat transfer',
   'mt': 'mass transfer',
+  'mto': 'mass transfer operations',
+  'mass transfer operation': 'mass transfer operations',
   'td': 'thermodynamics',
 };
 

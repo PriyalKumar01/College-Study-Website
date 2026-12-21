@@ -1,3 +1,4 @@
+import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** Web development full-stack learning notes and cheat sheets */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
@@ -81,7 +82,7 @@ const WebDevelopmentNotes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex items-start gap-4 flex-col">
           <button
             onClick={() => navigate('/notes')}
@@ -107,7 +108,7 @@ const WebDevelopmentNotes = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
         {/* Notes Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {allNotes.map((note, index) => (
@@ -161,7 +162,7 @@ const WebDevelopmentNotes = () => {
         </div>
 
         {/* Info Section */}
-        <div className="border-l-4 border-primary pl-6 py-4 bg-primary/5 dark:bg-primary/10 rounded-r-xl">
+        <CollapsibleInstructionsBox title="📚 About Web Development Notes">
           <h3 className="text-base font-bold text-foreground mb-3">📚 About Web Development Notes</h3>
           <p className="text-sm text-muted-foreground mb-4">
             Our comprehensive web development notes collection covers everything from frontend 
@@ -174,7 +175,7 @@ const WebDevelopmentNotes = () => {
             <span className="text-[10px] font-bold tracking-wider uppercase bg-muted text-muted-foreground px-2.5 py-1 rounded">🔗 Full Stack</span>
             <span className="text-[10px] font-bold tracking-wider uppercase bg-muted text-muted-foreground px-2.5 py-1 rounded">📊 System Design</span>
           </div>
-        </div>
+        </CollapsibleInstructionsBox>
       </div>
       <Footer />
     </div>
