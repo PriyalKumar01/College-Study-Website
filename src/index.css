@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Allow shared multi-wave backdrop to show cleanly on inner pages (not Home) */
+.wave-shell-main > .bg-background,
+.wave-shell-main > .min-h-screen.bg-background {
+  background-color: transparent;
+}
+
 /* College Study Hub Design System */
 
 :root {
