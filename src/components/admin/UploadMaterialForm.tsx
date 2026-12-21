@@ -20,7 +20,7 @@ import {
 import { uploadFileWithProgress } from '@/lib/storageUpload';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
-  getSubjects, getSemesters, SubjectInfo,
+  getSubjects, getSemesters, getAllCatalogSubjectEntries, SubjectInfo,
   OPEN_ELECTIVE_I_ENGG_SUBJECTS, OPEN_ELECTIVE_I_TECH_SUBJECTS, ALL_OPEN_ELECTIVE_I_SUBJECTS, OPEN_ELECTIVE_II_SUBJECTS,
   isTechnologyBranch
 } from '@/data/courseStructure';
@@ -31,6 +31,10 @@ import {
   getDbSemester,
   isSubjectDeleted,
   isOpenElectiveEntry,
+  isSubjectCrossCategoryMismatch,
+  findSimilarSubjectsAcrossCatalog,
+  findSharedCommonSubject,
+  SimilarSubjectMatch,
   getRenamedSubjectsMap,
   parseSubjectNameAndCode,
   formatSubjectWithCode
@@ -289,7 +293,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           semList.push(primarySem);
           if (category === 'btech' && (branch === 'CSE' || branch === 'IT' || branch === 'CSE-AIML')) {
             semList.push(`CSE-${semester}`, `IT-${semester}`, `CSE-AIML-${semester}`);
-          } else if (semester && !semList.includes(semester)) {
+          } else if (category !== 'btech' && category !== 'bba' && category !== 'mba' && category !== 'bpharma' && semester && !semList.includes(semester)) {
             semList.push(semester);
           }
         }
@@ -345,6 +349,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             return;
           }
           if (isOpenElectiveEntry(row)) return;
+          if (isSubjectCrossCategoryMismatch(rawSub, category)) return;
           if (reserved.has(rawSub.toLowerCase())) return;
           if (!seen.has(rawSub.toLowerCase())) {
             seen.set(rawSub.toLowerCase(), {
@@ -374,6 +379,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [isAddingSubject, setIsAddingSubject] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState('');
   const [newSubjectCode, setNewSubjectCode] = useState('');
+  const [selectedExtraBranches, setSelectedExtraBranches] = useState<string[]>([]);
+  const [includeBsmsForNewSubject, setIncludeBsmsForNewSubject] = useState(false);
+  const [duplicateAlertMatches, setDuplicateAlertMatches] = useState<SimilarSubjectMatch[]>([]);
+  const [checkingDuplicates, setCheckingDuplicates] = useState(false);
+  const [ignoredDuplicateCheckKey, setIgnoredDuplicateCheckKey] = useState('');
+  const [isSavingNewSubject, setIsSavingNewSubject] = useState(false);
 
   const [isRenamingSubject, setIsRenamingSubject] = useState(false);
   const [renameValue, setRenameValue] = useState('');
@@ -381,6 +392,27 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   const [isConfirmingDeleteSubject, setIsConfirmingDeleteSubject] = useState(false);
   const [isDeletingSubject, setIsDeletingSubject] = useState(false);
+
+  // Sync primary branch into multi-branch checkboxes when opening Add Subject
+  useEffect(() => {
+    if (isAddingSubject) {
+      if (category === 'btech' && branch && !isFirstYear) {
+        setSelectedExtraBranches([branch]);
+      } else {
+        setSelectedExtraBranches([]);
+      }
+      setIncludeBsmsForNewSubject(category === 'bsms');
+      setDuplicateAlertMatches([]);
+      setIgnoredDuplicateCheckKey('');
+    }
+  }, [isAddingSubject, category, branch, isFirstYear]);
+
+  // Pre-detect shared common subject hint while typing
+  const detectedCommonSubject = useMemo(() => {
+    const q = newSubjectName.trim() || newSubjectCode.trim();
+    if (q.length < 3) return null;
+    return findSharedCommonSubject(q) || null;
+  }, [newSubjectName, newSubjectCode]);
 
   // Celebration modal state for 1st contribution / league upgrades
   const [celebrationData, setCelebrationData] = useState<{
@@ -410,7 +442,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         : (category && semester
             ? getSubjects(category, semester, branch)
             : [])
-    ).filter(s => !isSubjectDeleted(s.name, category, semester, targetBranch, remoteDeletedSubjects));
+    ).filter(s =>
+      !isSubjectDeleted(s.name, category, semester, targetBranch, remoteDeletedSubjects) &&
+      !isSubjectCrossCategoryMismatch(s.name, category)
+    );
 
     if (base.length === 0 && remoteCustomSubjects.length === 0) return [];
 
@@ -430,6 +465,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       ) {
         return;
       }
+      if (isSubjectCrossCategoryMismatch(resolved, category)) return;
       const alreadyExists = merged.some(m => matchesSubject(resolved, m.name) || m.name.toLowerCase() === resolved.toLowerCase());
       if (!alreadyExists && !toAdd.some(t => t.name.toLowerCase() === resolved.toLowerCase())) {
         toAdd.push({ name: resolved, fullName: rs.fullName || resolved });
@@ -550,33 +586,99 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     scrollToRef(detailsRef);
   };
 
-  const handleSaveNewSubject = async () => {
+  const toggleExtraBranch = (code: string) => {
+    setSelectedExtraBranches((prev) =>
+      prev.includes(code) ? prev.filter((b) => b !== code) : [...prev, code]
+    );
+  };
+
+  const commitSaveNewSubject = async (finalSubjectName: string, commonCode?: string) => {
+    setIsSavingNewSubject(true);
+    try {
+      const targetBranches =
+        category === 'btech' && !isFirstYear
+          ? (selectedExtraBranches.length > 0 ? selectedExtraBranches : (branch ? [branch] : []))
+          : undefined;
+      await saveCustomSubject(
+        category,
+        semester,
+        isFirstYear ? undefined : branch,
+        {
+          name: finalSubjectName,
+          fullName: finalSubjectName,
+        },
+        user,
+        {
+          targetBranches,
+          includeBsms: includeBsmsForNewSubject && category !== 'bsms',
+          commonCode: commonCode || parseSubjectNameAndCode(finalSubjectName).code || undefined,
+        }
+      );
+      setSubject(finalSubjectName);
+      setIsAddingSubject(false);
+      setNewSubjectName('');
+      setNewSubjectCode('');
+      setDuplicateAlertMatches([]);
+      setIgnoredDuplicateCheckKey('');
+      setCustomRefresh(c => c + 1);
+      const branchSummary =
+        targetBranches && targetBranches.length > 0
+          ? `${targetBranches.join(', ')}${includeBsmsForNewSubject ? ', BS-MS' : ''}`
+          : (includeBsmsForNewSubject ? 'BS-MS' : (branch || category.toUpperCase()));
+      toast({
+        title: "Subject Created! 🎓",
+        description: `"${finalSubjectName}" is now live in ${branchSummary}!`,
+      });
+    } finally {
+      setIsSavingNewSubject(false);
+    }
+  };
+
+  const handleSaveNewSubject = async (forceIgnoreDuplicates = false) => {
     if (!isOwner) return;
     const trimmedName = newSubjectName.trim();
+    const trimmedCode = newSubjectCode.trim();
     if (!trimmedName) {
       toast({ title: "Name required", description: "Please enter a subject name.", variant: "destructive" });
       return;
     }
-    const finalSubjectName = formatSubjectWithCode(trimmedName, newSubjectCode);
-    await saveCustomSubject(
-      category,
-      semester,
-      isFirstYear ? undefined : branch,
-      {
-        name: finalSubjectName,
-        fullName: finalSubjectName
-      },
-      user
-    );
-    setSubject(finalSubjectName);
-    setIsAddingSubject(false);
-    setNewSubjectName('');
-    setNewSubjectCode('');
-    setCustomRefresh(c => c + 1);
-    toast({
-      title: "Subject Created! 🎓",
-      description: `"${finalSubjectName}" is now live on the website! You or admins can now share notes under it.`
-    });
+    if (!trimmedCode) {
+      toast({
+        title: "Subject Code required",
+        description: "Please enter a unique subject code (e.g. NCT, DHS 301, DCS 102) so every subject stays uniquely identified.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const checkKey = `${trimmedName.toLowerCase()}::${trimmedCode.toLowerCase()}`;
+    if (!forceIgnoreDuplicates && ignoredDuplicateCheckKey !== checkKey) {
+      setCheckingDuplicates(true);
+      try {
+        const matches = await findSimilarSubjectsAcrossCatalog(
+          trimmedName,
+          trimmedCode,
+          getAllCatalogSubjectEntries()
+        );
+        if (matches.length > 0) {
+          setDuplicateAlertMatches(matches);
+          setCheckingDuplicates(false);
+          return;
+        }
+      } finally {
+        setCheckingDuplicates(false);
+      }
+    }
+
+    const finalSubjectName = formatSubjectWithCode(trimmedName, trimmedCode);
+    await commitSaveNewSubject(finalSubjectName, trimmedCode);
+  };
+
+  const handleAcceptExistingSubject = async (match: SimilarSubjectMatch) => {
+    const canonicalName = match.code
+      ? formatSubjectWithCode(match.baseName, match.code)
+      : match.subject;
+    await commitSaveNewSubject(canonicalName, match.code || undefined);
   };
 
   const handleSaveRenameSubject = async () => {
@@ -1399,22 +1501,21 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 <ArrowLeft className="h-3 w-3" /> Back
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 pb-24 sm:pb-0">
               {BTECH_BRANCHES.map(b => (
-                <Card
+                <button
                   key={b.code}
-                  className={`cursor-pointer transition-all duration-200 border-border bg-card ${
+                  type="button"
+                  className={`w-full text-left rounded-lg border cursor-pointer touch-manipulation select-none transition-all duration-150 active:scale-[0.98] p-3 min-h-[56px] relative z-10 bg-card ${
                     branch === b.code
                       ? 'ring-2 ring-primary bg-primary/10 border-primary'
-                      : 'hover:border-primary/40 hover:bg-muted/50'
+                      : 'border-border hover:border-primary/40 hover:bg-muted/50'
                   }`}
                   onClick={() => handleBranchChange(b.code)}
                 >
-                  <CardContent className="p-2.5 sm:p-3">
-                    <div className="text-xs sm:text-sm font-bold text-primary">{b.code}</div>
-                    <div className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1 mt-0.5">{b.fullName}</div>
-                  </CardContent>
-                </Card>
+                  <div className="text-xs sm:text-sm font-bold text-primary">{b.code}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground line-clamp-1 mt-0.5">{b.fullName}</div>
+                </button>
               ))}
             </div>
           </div>
@@ -1535,10 +1636,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
               {/* Owner: Add Subject Form */}
               {isOwner && isAddingSubject && (
-                <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3.5 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-primary flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" /> Add New Subject
+                <div className="p-3.5 sm:p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3.5 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <p className="text-xs font-bold text-primary flex items-center gap-1.5 flex-wrap">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" /> Add New Subject
                       <span className="text-muted-foreground font-normal">
                         ({category?.toUpperCase()} {branch ? `• ${branch}` : ''} • {semester})
                       </span>
@@ -1553,41 +1654,247 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                         Subject Name <span className="text-red-500">*</span>
                       </label>
                       <Input
-                        placeholder={category === 'bba' ? "e.g. Principles of Management" : "e.g. Artificial Intelligence & Ethics"}
+                        placeholder={category === 'bba' ? "e.g. Principles of Management" : "e.g. Mass Transfer Operations"}
                         value={newSubjectName}
-                        onChange={(e) => setNewSubjectName(e.target.value)}
-                        className="h-9 text-xs bg-background"
+                        onChange={(e) => {
+                          setNewSubjectName(e.target.value);
+                          setDuplicateAlertMatches([]);
+                        }}
+                        className="h-10 sm:h-9 text-xs bg-background"
                       />
                     </div>
                     <div>
                       <label className="text-[11px] font-semibold text-foreground/80 block mb-1">
-                        Subject Code (Optional)
+                        Subject Code <span className="text-red-500">*</span>
                       </label>
                       <Input
-                        placeholder={category === 'bba' ? "e.g. BBA 101" : "e.g. DCS 102"}
+                        placeholder={category === 'bba' ? "e.g. BBA 101" : "e.g. NCT / DCS 102 / MTO"}
                         value={newSubjectCode}
-                        onChange={(e) => setNewSubjectCode(e.target.value)}
-                        className="h-9 text-xs bg-background"
+                        onChange={(e) => {
+                          setNewSubjectCode(e.target.value);
+                          setDuplicateAlertMatches([]);
+                        }}
+                        className="h-10 sm:h-9 text-xs bg-background"
                       />
                     </div>
                   </div>
-                  <div className="flex justify-end gap-2 pt-1">
+
+                  {/* Quick Common Subject Hint */}
+                  {detectedCommonSubject && (
+                    <div className="p-2.5 rounded-lg border border-sky-500/30 bg-sky-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                      <span className="text-sky-800 dark:text-sky-200">
+                        💡 <strong>{detectedCommonSubject.canonicalName}</strong> is common across{' '}
+                        <span className="font-mono font-bold">{detectedCommonSubject.branches.filter(b => !['CSE', 'IT', 'CSE-AIML'].includes(b)).join(', ')}</span>.
+                      </span>
+                      {category === 'btech' && !isFirstYear && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const btechOnly = detectedCommonSubject.branches.filter(b => BTECH_BRANCHES.some(br => br.code === b) && !['CSE', 'IT', 'CSE-AIML'].includes(b));
+                            setSelectedExtraBranches(Array.from(new Set([...(branch ? [branch] : []), ...btechOnly])));
+                            if (detectedCommonSubject.branches.includes('BSMS')) setIncludeBsmsForNewSubject(true);
+                          }}
+                          className="h-7 px-2.5 text-[10px] font-bold border-sky-500/40 text-sky-700 dark:text-sky-300 shrink-0"
+                        >
+                          Tick All Common Branches
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Multi-branch Creation Checkboxes */}
+                  {category === 'btech' && !isFirstYear && (
+                    <div className="p-3 rounded-lg border border-border/80 bg-background/80 space-y-2.5">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <p className="text-[11px] font-bold text-foreground">
+                          Create in multiple branches at once (tick to include):
+                        </p>
+                        <div className="flex items-center flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedExtraBranches(Array.from(new Set([...(branch ? [branch] : []), 'BE', 'FT', 'OT', 'PT', 'PL', 'LFT', 'BT'])))}
+                            className="text-[10px] px-2 py-0.5 rounded border border-border hover:bg-muted font-semibold cursor-pointer"
+                          >
+                            MTO Group
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedExtraBranches(Array.from(new Set([...(branch ? [branch] : []), 'BE', 'CHE', 'FT', 'OT', 'PT', 'PL', 'LFT'])))}
+                            className="text-[10px] px-2 py-0.5 rounded border border-border hover:bg-muted font-semibold cursor-pointer"
+                          >
+                            Chemical Group
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedExtraBranches(branch ? [branch] : []);
+                              setIncludeBsmsForNewSubject(false);
+                            }}
+                            className="text-[10px] px-2 py-0.5 rounded border border-border hover:bg-muted font-semibold text-muted-foreground cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {BTECH_BRANCHES.map((b) => {
+                          const checked = selectedExtraBranches.includes(b.code);
+                          const isCurrent = b.code === branch;
+                          return (
+                            <label
+                              key={b.code}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold cursor-pointer select-none transition-colors ${
+                                checked
+                                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                                  : 'bg-card text-foreground border-border hover:bg-muted'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                className="sr-only"
+                                checked={checked}
+                                onChange={() => toggleExtraBranch(b.code)}
+                              />
+                              <span>{checked ? '✓' : '+'}</span>
+                              <span>{b.code}</span>
+                              {isCurrent && <span className="text-[9px] opacity-80">(current)</span>}
+                            </label>
+                          );
+                        })}
+                        <label
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold cursor-pointer select-none transition-colors ${
+                            includeBsmsForNewSubject
+                              ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                              : 'bg-card text-foreground border-border hover:bg-muted'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="sr-only"
+                            checked={includeBsmsForNewSubject}
+                            onChange={() => setIncludeBsmsForNewSubject(v => !v)}
+                          />
+                          <span>{includeBsmsForNewSubject ? '✓' : '+'}</span>
+                          <span>BS-MS</span>
+                        </label>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground">
+                        Selected ({selectedExtraBranches.length + (includeBsmsForNewSubject ? 1 : 0)}):{' '}
+                        <span className="font-semibold text-foreground">
+                          {[...selectedExtraBranches, ...(includeBsmsForNewSubject ? ['BS-MS'] : [])].join(', ') || 'None'}
+                        </span>
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Professional Duplicate / Existing Subject Alert */}
+                  {duplicateAlertMatches.length > 0 && (
+                    <div className="p-3.5 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 space-y-2.5 animate-in fade-in duration-200">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2">
+                          <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-xs font-extrabold text-amber-900 dark:text-amber-200">
+                              Similar Subject Already Exists in Database!
+                            </p>
+                            <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 mt-0.5">
+                              Do you think this subject is the same as an existing one? Accepting it links the same canonical name &amp; code so existing notes stay visible across branches.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const checkKey = `${newSubjectName.trim().toLowerCase()}::${newSubjectCode.trim().toLowerCase()}`;
+                            setIgnoredDuplicateCheckKey(checkKey);
+                            setDuplicateAlertMatches([]);
+                          }}
+                          className="p-1 rounded hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 cursor-pointer shrink-0"
+                          title="Dismiss alert"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        {duplicateAlertMatches.map((m, idx) => (
+                          <div
+                            key={`${m.subject}-${idx}`}
+                            className="p-2.5 rounded-lg border border-amber-500/30 bg-background/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs">
+                                <span className="font-bold text-foreground">{m.baseName}</span>
+                                {m.code && (
+                                  <span className="text-muted-foreground font-normal ml-1.5">-- {m.code}</span>
+                                )}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
+                                Found in: {m.semesters.slice(0, 4).join(', ')}
+                                {m.semesters.length > 4 ? ` +${m.semesters.length - 4} more` : ''}
+                                {m.notesCount > 0 ? ` • ${m.notesCount} file(s)` : ' • catalog'}
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={isSavingNewSubject}
+                              onClick={() => handleAcceptExistingSubject(m)}
+                              className="h-8 px-3 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                            >
+                              Accept &amp; Link
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-1 border-t border-amber-500/20">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isSavingNewSubject}
+                          onClick={() => {
+                            const checkKey = `${newSubjectName.trim().toLowerCase()}::${newSubjectCode.trim().toLowerCase()}`;
+                            setIgnoredDuplicateCheckKey(checkKey);
+                            setDuplicateAlertMatches([]);
+                            handleSaveNewSubject(true);
+                          }}
+                          className="h-8 text-[11px] font-semibold"
+                        >
+                          Ignore &amp; Add Separately
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end gap-2 pt-1 flex-wrap">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => setIsAddingSubject(false)}
-                      className="h-8 text-xs"
+                      onClick={() => {
+                        setIsAddingSubject(false);
+                        setDuplicateAlertMatches([]);
+                      }}
+                      className="h-9 sm:h-8 text-xs"
                     >
                       Cancel
                     </Button>
                     <Button
                       type="button"
                       size="sm"
-                      onClick={handleSaveNewSubject}
-                      className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4"
+                      disabled={checkingDuplicates || isSavingNewSubject}
+                      onClick={() => handleSaveNewSubject(false)}
+                      className="h-9 sm:h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4"
                     >
-                      Save & Select Subject
+                      {checkingDuplicates || isSavingNewSubject ? (
+                        <><Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> Checking...</>
+                      ) : (
+                        'Save & Select Subject'
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -1654,18 +1961,24 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               )}
 
               <Select value={subject} onValueChange={handleSubjectChange}>
-                <SelectTrigger className="h-10 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm">
+                <SelectTrigger className="h-11 sm:h-11 bg-background border-border text-foreground text-xs sm:text-sm">
                   <SelectValue placeholder={availableSubjects.length > 0 ? "Choose subject" : "No subjects yet — click + Add Subject"} />
                 </SelectTrigger>
-                <SelectContent className="bg-card border-border text-foreground max-h-64">
-                  {availableSubjects.map(s => (
-                    <SelectItem key={s.name} value={s.name} className="hover:bg-muted">
-                      <span className="font-semibold text-foreground">{s.name}</span>
-                      {s.name !== s.fullName && (
-                        <span className="text-muted-foreground ml-2">— {s.fullName}</span>
-                      )}
-                    </SelectItem>
-                  ))}
+                <SelectContent className="bg-card border-border text-foreground max-h-64 z-[9999]">
+                  {availableSubjects.map(s => {
+                    const parsed = parseSubjectNameAndCode(s.name, s.fullName);
+                    const displayCode = parsed.code;
+                    return (
+                      <SelectItem key={s.name} value={s.name} className="hover:bg-muted">
+                        <span className="font-semibold text-foreground">{parsed.name || s.name}</span>
+                        {displayCode ? (
+                          <span className="text-muted-foreground/70 font-normal ml-1.5">-- {displayCode}</span>
+                        ) : s.name !== s.fullName && s.fullName ? (
+                          <span className="text-muted-foreground/60 font-normal ml-1.5">-- {s.fullName}</span>
+                        ) : null}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
 
@@ -1742,15 +2055,18 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                     <SelectTrigger className="h-10 sm:h-11 bg-background border-primary/50 text-foreground font-semibold shadow-xs text-xs sm:text-sm">
                       <SelectValue placeholder={isOeIISelected ? "Choose your O.E-II Subject (15 Courses)" : "Choose your O.E-I Subject"} />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-border text-foreground max-h-64">
-                      {availableOeSubjects.map(oe => (
-                        <SelectItem key={oe.id} value={oe.name} className="hover:bg-muted font-medium">
-                          <span className="font-semibold text-foreground">{oe.name}</span>
-                          {oe.fullName && oe.fullName !== oe.name && (
-                            <span className="text-muted-foreground ml-2">— {oe.fullName}</span>
-                          )}
-                        </SelectItem>
-                      ))}
+                    <SelectContent className="bg-card border-border text-foreground max-h-64 z-[9999]">
+                      {availableOeSubjects.map(oe => {
+                        const parsed = parseSubjectNameAndCode(oe.name, oe.fullName);
+                        return (
+                          <SelectItem key={oe.id} value={oe.name} className="hover:bg-muted font-medium">
+                            <span className="font-semibold text-foreground">{parsed.name || oe.name}</span>
+                            {parsed.code && (
+                              <span className="text-muted-foreground/70 font-normal ml-1.5">-- {parsed.code}</span>
+                            )}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
@@ -1968,7 +2284,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               titlePlaceholder={`e.g., ${branch ? branch + ' ' : ''}${semester} — Study Tips & Subject Guide`}
             />
           ) : isPlaylistMode ? (
-            <div className="space-y-4">
+            <div className="space-y-4 pb-24 md:pb-4">
               <div className="space-y-1.5">
                 <Label className="text-xs sm:text-sm font-bold text-foreground">Select Video / Playlist Category *</Label>
                 <div className="grid grid-cols-2 gap-2.5">
