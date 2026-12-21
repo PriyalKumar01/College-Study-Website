@@ -24,7 +24,7 @@ const AppLayout = () => {
     return location.pathname.startsWith(path);
   };
   return (
-    <div className="min-h-screen bg-background flex flex-col relative">
+    <div className="min-h-screen bg-background flex flex-col relative overflow-x-hidden">
       {showWaveBackground && <PageWaveBackground />}
       <div className="flex bg-transparent h-screen overflow-hidden w-full relative z-10">
         {/* ── Main Content (Full Width Without Sidebar) ── */}
