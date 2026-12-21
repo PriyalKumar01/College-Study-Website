@@ -3,6 +3,7 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ProfileCompletionModal } from "./ProfileCompletionModal";
+import { PageWaveBackground } from "./PageWaveBackground";
 import { LayoutDashboard, BookOpen, Briefcase, Calendar } from "lucide-react";
 const AppLayout = () => {
   const { user, approvalStatus, isProfileComplete } = useAuth();
@@ -12,6 +13,7 @@ const AppLayout = () => {
   const isPending = !!user && approvalStatus === 'pending';
   const canAccessFullExperience = !user || isProfileComplete;
   const isQuizExam = location.pathname.includes('/gate-study/quiz') && new URLSearchParams(location.search).get('mode') === 'exam';
+  const showWaveBackground = location.pathname.replace(/\/+$/, '') !== '' && location.pathname !== '/';
   const isActiveTab = (path: string) => {
     if (path === '/notes') {
       return location.pathname.startsWith('/notes') || location.pathname.includes('-notes') || location.pathname.startsWith('/bsms') || location.pathname.startsWith('/first-semester') || location.pathname.startsWith('/second-semester') || location.pathname.startsWith('/third-semester') || location.pathname.startsWith('/fourth-semester') || location.pathname.startsWith('/fifth-semester') || location.pathname.startsWith('/sixth-semester') || location.pathname.startsWith('/seventh-semester') || location.pathname.startsWith('/eighth-semester');
@@ -22,10 +24,11 @@ const AppLayout = () => {
     return location.pathname.startsWith(path);
   };
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <div className="flex bg-background h-screen overflow-hidden w-full">
+    <div className="min-h-screen bg-background flex flex-col relative">
+      {showWaveBackground && <PageWaveBackground />}
+      <div className="flex bg-transparent h-screen overflow-hidden w-full relative z-10">
         {/* ── Main Content (Full Width Without Sidebar) ── */}
-        <main className={`flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth w-full flex flex-col ${isApproved ? 'pb-36 md:pb-0' : 'pb-24 md:pb-0'}`}>
+        <main className={`flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth w-full flex flex-col ${showWaveBackground ? 'wave-shell-main' : ''} ${isApproved ? 'pb-36 md:pb-0' : 'pb-24 md:pb-0'}`}>
           {/* Top Notice for Pending Review Users on Public Pages */}
           {isPending && (
             <div className="bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200">
