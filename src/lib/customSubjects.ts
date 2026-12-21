@@ -14,13 +14,44 @@ const RENAMED_SUBJECTS_STORAGE_KEY = 'studyhub_renamed_subjects_v1';
 const DELETED_SUBJECTS_STORAGE_KEY = 'studyhub_deleted_subjects_v1';
 const DELETED_STATIC_ITEMS_STORAGE_KEY = 'studyhub_deleted_static_items_v1';
 
-export function parseSubjectNameAndCode(raw: string): { name: string; code: string } {
+export function parseSubjectNameAndCode(
+  raw: string,
+  fallbackFullName?: string
+): { name: string; code: string } {
   const trimmed = (raw || '').trim();
   if (!trimmed) return { name: '', code: '' };
-  const match = trimmed.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
-  if (match && match[1].trim()) {
-    return { name: match[1].trim(), code: match[2].trim() };
+
+  // Format 1: "Subject Name -- CODE"
+  const dashSplit = trimmed.match(/^(.*?)\s*--\s*([^|]+?)\s*$/);
+  if (dashSplit && dashSplit[1].trim() && dashSplit[2].trim()) {
+    return { name: dashSplit[1].trim(), code: dashSplit[2].trim() };
   }
+
+  // Format 2: "Subject Name (CODE)" where parens look like a code/tag
+  const parenMatch = trimmed.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+  if (parenMatch && parenMatch[1].trim()) {
+    const inside = parenMatch[2].trim();
+    const looksLikeCode = /^[A-Za-z0-9][A-Za-z0-9\s/-]{1,18}$/.test(inside) && (/\d/.test(inside) || /^[A-Z]{2,6}$/.test(inside) || /^(PE|OE)-?[IVX1-4]+$/i.test(inside));
+    if (looksLikeCode) {
+      return { name: parenMatch[1].trim(), code: inside };
+    }
+  }
+
+  // Format 3: Try extracting explicit course code from fallbackFullName
+  if (fallbackFullName && fallbackFullName.trim() !== trimmed) {
+    const fbParen = fallbackFullName.trim().match(/\(([^()]+)\)\s*$/);
+    if (fbParen) {
+      const inside = fbParen[1].trim();
+      if (/\d/.test(inside) || /^(PE|OE)-?[IVX1-4]+$/i.test(inside)) {
+        return { name: trimmed, code: inside };
+      }
+    }
+    const fbCode = fallbackFullName.match(/\b([A-Z]{2,5}[-\s]?\d{3}[A-Z]?)\b/);
+    if (fbCode) {
+      return { name: trimmed, code: fbCode[1].replace(/\s+/g, ' ').trim() };
+    }
+  }
+
   return { name: trimmed, code: '' };
 }
 
@@ -29,10 +60,304 @@ export function formatSubjectWithCode(name: string, code?: string): string {
   const cleanCode = (code || '').trim();
   if (!cleanName) return '';
   if (!cleanCode) return cleanName;
-  if (cleanName.toLowerCase().endsWith(`(${cleanCode.toLowerCase()})`)) {
-    return cleanName;
+  const parsed = parseSubjectNameAndCode(cleanName);
+  const base = parsed.name || cleanName;
+  if (base.toLowerCase().endsWith(`(${cleanCode.toLowerCase()})`)) {
+    return base;
   }
-  return `${cleanName} (${cleanCode})`;
+  return `${base} (${cleanCode})`;
+}
+
+export function getSubjectBaseName(raw: string): string {
+  return parseSubjectNameAndCode(raw).name.trim().toLowerCase();
+}
+
+export function isSubjectCrossCategoryMismatch(subjectName: string, category?: string): boolean {
+  const cat = (category || '').toLowerCase().trim();
+  const raw = (subjectName || '').trim();
+  if (!raw || !cat) return false;
+  if (cat === 'btech') {
+    if (/\bBBA\s*\d{3}\b/i.test(raw) || /\(BBA\s*\d+/i.test(raw)) return true;
+    if (/\bMBA\s*\d{3}\b/i.test(raw) || /\(MBA\s*\d+/i.test(raw)) return true;
+    if (/\bBP\s*\d{3}T\b/i.test(raw)) return true;
+  }
+  if (cat === 'bsms') {
+    if (/\bBBA\s*\d{3}\b/i.test(raw) || /\bMBA\s*\d{3}\b/i.test(raw)) return true;
+  }
+  if (cat === 'bba') {
+    if (/\bMBA\s*\d{3}\b/i.test(raw)) return true;
+  }
+  return false;
+}
+
+export interface SharedCommonSubjectDef {
+  id: string;
+  canonicalName: string;
+  defaultCode?: string;
+  aliases: string[];
+  branches: string[];
+  dbSemesters: string[];
+  curatedNotes: Array<{ title: string; url: string; recommended?: boolean }>;
+  curatedPlaylists: {
+    detailed: Array<{ title: string; url: string; recommended?: boolean }>;
+    oneshot: Array<{ title: string; url: string; recommended?: boolean }>;
+  };
+}
+
+export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
+  {
+    id: 'entrepreneurship',
+    canonicalName: 'Entrepreneurship',
+    defaultCode: '',
+    aliases: [
+      'entrepreneurship',
+      'entrepreneur',
+      'entrepreneurship notes',
+      'entrepreneurship development',
+      'entrepreneurship and startup',
+    ],
+    branches: ['BSMS', 'BE', 'CHE', 'FT', 'LFT', 'PT', 'PL', 'OT', 'CSE', 'IT', 'CSE-AIML'],
+    dbSemesters: [
+      'BSMS-5th Semester',
+      'BE-5th Semester',
+      'CHE-5th Semester',
+      'FT-5th Semester',
+      'LFT-5th Semester',
+      'PT-5th Semester',
+      'PL-5th Semester',
+      'OT-5th Semester',
+      'CSE-6th Semester',
+      'IT-6th Semester',
+      'CSE-AIML-6th Semester',
+    ],
+    curatedNotes: [
+      { title: 'Entrepreneurship Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk', recommended: true },
+      { title: 'Full Entrepreneurship Notes (BEST)', url: 'https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing', recommended: true },
+      { title: 'Entrepreneurship Extra GPT Notes', url: 'https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk' },
+      { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Financing Decision -Capital Structure', url: 'https://youtu.be/xO20sAjwbq4?si=EmbYJhfQGf8OBd16', recommended: true },
+        { title: 'Investment Decision -Capital Budget', url: 'https://youtu.be/KAITRH_Ohss?si=l9ggbusQWH0rbxOL', recommended: true },
+        { title: 'EBIT/EPS Numerical -Capital Structure', url: 'https://youtu.be/jG0pd7bFMbM?si=dT3qHXuoukRM9cfY', recommended: true },
+        { title: 'ARR Numerical -Capital Structure', url: 'https://youtu.be/duAS8l4GcgM?si=gWTqjks_LLGCsBmF', recommended: true },
+        { title: 'IRR Numerical -Capital Structure', url: 'https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9', recommended: true },
+        { title: 'NPV Numerical -Capital Structure', url: 'https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1', recommended: true },
+        { title: 'Working Capital Management -Concepts', url: 'https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg', recommended: true },
+        { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2', recommended: true },
+      ],
+      oneshot: [],
+    },
+  },
+  {
+    id: 'mto',
+    canonicalName: 'Mass Transfer Operations',
+    defaultCode: 'MTO',
+    aliases: [
+      'mass transfer operations',
+      'mass transfer operation',
+      'mass transfer',
+      'mto',
+    ],
+    branches: ['BE', 'FT', 'OT', 'PT', 'PL', 'LFT', 'BT'],
+    dbSemesters: [
+      'BE-5th Semester',
+      'FT-5th Semester',
+      'OT-5th Semester',
+      'PT-5th Semester',
+      'PL-5th Semester',
+      'LFT-5th Semester',
+      'BT-5th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+  {
+    id: 'cre',
+    canonicalName: 'Chemical Reaction Engineering',
+    defaultCode: 'NCT',
+    aliases: [
+      'chemical reaction engineering',
+      'chemical reaction engg',
+      'cre',
+      'nct',
+    ],
+    branches: ['BE', 'FT', 'PL', 'LFT', 'OT', 'PT', 'CHE'],
+    dbSemesters: [
+      'BE-5th Semester',
+      'FT-5th Semester',
+      'PL-5th Semester',
+      'LFT-5th Semester',
+      'OT-5th Semester',
+      'PT-5th Semester',
+      'CHE-5th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+];
+
+export function findSharedCommonSubject(
+  subjectNameOrId: string
+): SharedCommonSubjectDef | undefined {
+  if (!subjectNameOrId) return undefined;
+  const base = getSubjectBaseName(subjectNameOrId);
+  const rawLower = subjectNameOrId.trim().toLowerCase();
+  return SHARED_COMMON_SUBJECTS.find(
+    (def) =>
+      def.id === rawLower ||
+      def.aliases.includes(base) ||
+      def.aliases.includes(rawLower) ||
+      matchesSubject(subjectNameOrId, def.canonicalName, def.id)
+  );
+}
+
+export function getSharedPeerDbSemestersForTags(
+  semesterTags: string[]
+): { peerSemesters: string[]; sharedDefs: SharedCommonSubjectDef[] } {
+  const tagSet = new Set(semesterTags.map((t) => (t || '').trim()));
+  const peerSet = new Set<string>();
+  const matchedDefs: SharedCommonSubjectDef[] = [];
+
+  for (const def of SHARED_COMMON_SUBJECTS) {
+    const intersects = def.dbSemesters.some((s) => tagSet.has(s));
+    if (intersects) {
+      matchedDefs.push(def);
+      def.dbSemesters.forEach((s) => {
+        if (!tagSet.has(s)) peerSet.add(s);
+      });
+    }
+  }
+  return { peerSemesters: Array.from(peerSet), sharedDefs: matchedDefs };
+}
+
+export function isRowMatchingSharedDefs(
+  row: { subject?: string | null; semester?: string | null; material_type?: string | null },
+  sharedDefs: SharedCommonSubjectDef[]
+): boolean {
+  if (!row || !row.subject || !row.semester) return false;
+  if (
+    row.material_type === 'subject_deleted' ||
+    row.material_type === 'subject_placeholder' ||
+    row.material_type === 'static_syllabus_deleted' ||
+    row.material_type === 'static_note_deleted' ||
+    row.material_type === 'syllabus' ||
+    row.material_type === 'instructions'
+  ) {
+    return false;
+  }
+  return sharedDefs.some((def) => {
+    if (!def.dbSemesters.includes(row.semester || '')) return false;
+    return (
+      def.aliases.includes(getSubjectBaseName(row.subject || '')) ||
+      matchesSubject(row.subject, def.canonicalName, def.id)
+    );
+  });
+}
+
+export interface SimilarSubjectMatch {
+  subject: string;
+  baseName: string;
+  code: string;
+  semesters: string[];
+  notesCount: number;
+  source: 'database' | 'catalog';
+}
+
+export async function findSimilarSubjectsAcrossCatalog(
+  name: string,
+  code: string,
+  catalogEntries?: Array<{ semester: string; name: string; fullName?: string }>
+): Promise<SimilarSubjectMatch[]> {
+  const cleanName = (name || '').trim();
+  const cleanCode = (code || '').trim();
+  const baseQuery = getSubjectBaseName(cleanName);
+  if (cleanName.length < 3 && cleanCode.length < 2) return [];
+
+  const grouped = new Map<string, SimilarSubjectMatch>();
+
+  const register = (
+    rawSubject: string,
+    sem: string,
+    isNoteFile: boolean,
+    source: 'database' | 'catalog',
+    desc?: string
+  ) => {
+    const trimmed = (rawSubject || '').trim();
+    if (!trimmed) return;
+    if (isReservedSubjectName(trimmed)) return;
+    const parsed = parseSubjectNameAndCode(trimmed, desc);
+    const key = parsed.name.toLowerCase();
+
+    const codeMatch =
+      cleanCode.length >= 2 &&
+      parsed.code.length >= 2 &&
+      parsed.code.replace(/[^a-z0-9]/gi, '').toLowerCase() ===
+        cleanCode.replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+    const nameMatch =
+      baseQuery.length >= 3 &&
+      (key === baseQuery ||
+        key.includes(baseQuery) ||
+        baseQuery.includes(key) ||
+        matchesSubject(trimmed, cleanName));
+
+    if (!codeMatch && !nameMatch) return;
+
+    const existing = grouped.get(key);
+    if (existing) {
+      if (sem && !existing.semesters.includes(sem)) existing.semesters.push(sem);
+      if (isNoteFile) existing.notesCount += 1;
+      if (!existing.code && parsed.code) existing.code = parsed.code;
+      if (source === 'database') existing.source = 'database';
+    } else {
+      grouped.set(key, {
+        subject: trimmed,
+        baseName: parsed.name,
+        code: parsed.code,
+        semesters: sem ? [sem] : [],
+        notesCount: isNoteFile ? 1 : 0,
+        source,
+      });
+    }
+  };
+
+  // 1. Check static catalog entries
+  if (Array.isArray(catalogEntries)) {
+    catalogEntries.forEach((entry) => {
+      register(entry.name, entry.semester, false, 'catalog', entry.fullName);
+    });
+  }
+
+  // 2. Check live Supabase notes table
+  try {
+    const { data } = await supabase
+      .from('notes')
+      .select('subject, semester, material_type, description, file_url')
+      .eq('status', 'approved')
+      .neq('material_type', 'subject_deleted')
+      .neq('material_type', 'static_syllabus_deleted')
+      .neq('material_type', 'static_note_deleted')
+      .neq('material_type', 'syllabus')
+      .neq('material_type', 'instructions')
+      .limit(1000);
+
+    if (Array.isArray(data)) {
+      data.forEach((row: any) => {
+        const isFile =
+          row.material_type !== 'subject_placeholder' &&
+          row.material_type !== 'playlist' &&
+          row.file_url &&
+          row.file_url !== '#';
+        register(row.subject, row.semester, !!isFile, 'database', row.description);
+      });
+    }
+  } catch (err) {
+    console.warn('Could not search existing subjects in Supabase:', err);
+  }
+
+  return Array.from(grouped.values()).sort((a, b) => b.notesCount - a.notesCount);
 }
 
 export function getDeletedStaticItems(): string[] {
@@ -211,12 +536,14 @@ export function isSubjectDeleted(
 ): boolean {
   if (!subjectName) return false;
   const nameLower = subjectName.trim().toLowerCase();
+  const baseLower = getSubjectBaseName(subjectName);
 
   // Check remote Supabase subject_deleted tombstones first
   if (Array.isArray(remoteDeletedRows) && remoteDeletedRows.length > 0) {
     const matchedRemote = remoteDeletedRows.some(row => {
       const rowSub = (row?.subject || '').trim().toLowerCase();
-      return rowSub === nameLower;
+      const rowBase = getSubjectBaseName(row?.subject || '');
+      return rowSub === nameLower || (baseLower && rowBase === baseLower && rowSub === baseLower) || (rowSub === nameLower);
     });
     if (matchedRemote) return true;
   }
@@ -224,16 +551,19 @@ export function isSubjectDeleted(
   const deleted = getDeletedSubjects();
   if (deleted.length === 0) return false;
 
-  if (deleted.includes(nameLower)) return true;
+  if (deleted.includes(nameLower) || (baseLower && deleted.includes(baseLower))) return true;
 
   if (category || semester || branch) {
     const branchesToCheck = branch ? expandBranchVariants(branch) : ['all'];
-    for (const b of branchesToCheck) {
-      const contextualKey = `${category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase();
-      if (deleted.includes(contextualKey)) return true;
+    const namesToCheck = baseLower && baseLower !== nameLower ? [nameLower, baseLower] : [nameLower];
+    for (const nm of namesToCheck) {
+      for (const b of branchesToCheck) {
+        const contextualKey = `${category || 'all'}_${b}_${semester || 'all'}_${nm}`.toLowerCase();
+        if (deleted.includes(contextualKey)) return true;
+      }
+      const fallbackKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nm}`.toLowerCase();
+      if (deleted.includes(fallbackKey)) return true;
     }
-    const fallbackKey = `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase();
-    if (deleted.includes(fallbackKey)) return true;
   }
   return false;
 }
@@ -300,6 +630,20 @@ export async function deleteSubject(
         delQuery = delQuery.in('semester', semTags);
       }
       await delQuery;
+
+      // Also clean up any placeholder matching base name (without code suffix) in the same semester
+      const baseName = getSubjectBaseName(trimmed);
+      if (baseName && baseName !== nameLower) {
+        let baseDelQuery = supabase
+          .from('notes')
+          .delete()
+          .ilike('subject', baseName)
+          .eq('material_type', 'subject_placeholder');
+        if (semTags.length > 0) {
+          baseDelQuery = baseDelQuery.in('semester', semTags);
+        }
+        await baseDelQuery;
+      }
 
       let currentUser = user;
       if (!currentUser) {
@@ -388,90 +732,126 @@ export async function saveCustomSubject(
   semester: string | undefined,
   branch: string | undefined,
   subject: SubjectInfo,
-  user?: any
+  user?: any,
+  options?: {
+    targetBranches?: string[];
+    includeBsms?: boolean;
+    commonCode?: string;
+  }
 ): Promise<void> {
   try {
     const trimmedName = subject.name.trim();
     if (!trimmedName) return;
 
-    // 0. If this subject was previously deleted, un-delete it
-    if (typeof window !== 'undefined') {
-      const nameLower = trimmedName.toLowerCase();
-      const branchesToClear = branch ? expandBranchVariants(branch) : ['all'];
-      const keysToClear = new Set<string>([
-        nameLower,
-        `${category || 'all'}_${branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase(),
-        ...branchesToClear.map(b => `${category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase()),
-      ]);
-      const deleted = getDeletedSubjects().filter(d => !keysToClear.has(d));
-      localStorage.setItem(DELETED_SUBJECTS_STORAGE_KEY, JSON.stringify(deleted));
-    }
+    const branchList =
+      options?.targetBranches && options.targetBranches.length > 0
+        ? Array.from(new Set(options.targetBranches.map((b) => b.trim()).filter(Boolean)))
+        : branch
+          ? [branch]
+          : [undefined];
 
-    // 1. Save to local storage for immediate offline / quick access
-    if (typeof window !== 'undefined') {
-      const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
-      const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
-      const key = `${category}_${branch || 'ALL'}_${semester || 'ALL'}`;
-      if (!parsed[key]) parsed[key] = [];
-      if (!parsed[key].some(s => s.name.toLowerCase() === trimmedName.toLowerCase())) {
-        parsed[key].push({ ...subject, name: trimmedName });
-        localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(parsed));
+    const targets: Array<{ category: string; branch?: string; dbSemester: string }> = [];
+    branchList.forEach((b) => {
+      const dbSem = getDbSemester(category, semester, b);
+      if (dbSem && !targets.some((t) => t.dbSemester === dbSem)) {
+        targets.push({ category, branch: b, dbSemester: dbSem });
+      }
+    });
+    if (options?.includeBsms && semester) {
+      const bsmsDbSem = getDbSemester('bsms', semester);
+      if (bsmsDbSem && !targets.some((t) => t.dbSemester === bsmsDbSem)) {
+        targets.push({ category: 'bsms', branch: undefined, dbSemester: bsmsDbSem });
       }
     }
 
-    // 2. Persist to Supabase notes table as an approved placeholder
-    // This makes the subject visible to all devices, admins, and students immediately!
+    const nameLower = trimmedName.toLowerCase();
+    const baseLower = getSubjectBaseName(trimmedName);
+
+    // 0. If this subject was previously deleted in any target branch, un-delete it
+    if (typeof window !== 'undefined') {
+      const keysToClear = new Set<string>([nameLower]);
+      if (baseLower) keysToClear.add(baseLower);
+      targets.forEach((t) => {
+        const branchesToClear = t.branch ? expandBranchVariants(t.branch) : ['all'];
+        keysToClear.add(`${t.category || 'all'}_${t.branch || 'all'}_${semester || 'all'}_${nameLower}`.toLowerCase());
+        branchesToClear.forEach((b) => {
+          keysToClear.add(`${t.category || 'all'}_${b}_${semester || 'all'}_${nameLower}`.toLowerCase());
+          if (baseLower) {
+            keysToClear.add(`${t.category || 'all'}_${b}_${semester || 'all'}_${baseLower}`.toLowerCase());
+          }
+        });
+      });
+      const deleted = getDeletedSubjects().filter((d) => !keysToClear.has(d));
+      localStorage.setItem(DELETED_SUBJECTS_STORAGE_KEY, JSON.stringify(deleted));
+    }
+
+    // 1. Save to local storage for immediate offline / quick access across all target branches
+    if (typeof window !== 'undefined') {
+      const raw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
+      const parsed: Record<string, SubjectInfo[]> = raw ? JSON.parse(raw) : {};
+      targets.forEach((t) => {
+        const key = `${t.category}_${t.branch || 'ALL'}_${semester || 'ALL'}`;
+        if (!parsed[key]) parsed[key] = [];
+        if (!parsed[key].some((s) => s.name.toLowerCase() === nameLower)) {
+          parsed[key].push({ ...subject, name: trimmedName });
+        }
+      });
+      localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(parsed));
+    }
+
+    // 2. Persist to Supabase notes table as approved placeholders across all target branches
     let currentUser = user;
     if (!currentUser) {
       const { data: authData } = await supabase.auth.getUser();
       currentUser = authData?.user ?? null;
     }
 
-    const dbSemester = getDbSemester(category, semester, branch);
+    const commonTag = options?.commonCode ? ` [COMMON:${options.commonCode}]` : '';
+    const descVal = `${subject.fullName || trimmedName}${commonTag}`.trim();
 
     if (currentUser) {
-      // Remove any previous subject_deleted tombstone for this subject & semester context
-      try {
-        const branchesToSync = branch ? expandBranchVariants(branch) : [branch];
-        const semTags = branchesToSync
-          .map(b => getDbSemester(category, semester, b))
-          .filter(Boolean);
-        let clearDelQuery = supabase
+      for (const t of targets) {
+        try {
+          const branchesToSync = t.branch ? expandBranchVariants(t.branch) : [t.branch];
+          const semTags = branchesToSync
+            .map((b) => getDbSemester(t.category, semester, b))
+            .filter(Boolean);
+          let clearDelQuery = supabase
+            .from('notes')
+            .delete()
+            .eq('material_type', 'subject_deleted')
+            .ilike('subject', trimmedName);
+          if (semTags.length > 0) {
+            clearDelQuery = clearDelQuery.in('semester', semTags);
+          }
+          await clearDelQuery;
+        } catch {}
+
+        const { data: existing } = await supabase
           .from('notes')
-          .delete()
-          .eq('material_type', 'subject_deleted')
-          .ilike('subject', trimmedName);
-        if (semTags.length > 0) {
-          clearDelQuery = clearDelQuery.in('semester', semTags);
+          .select('id')
+          .eq('semester', t.dbSemester)
+          .eq('material_type', 'subject_placeholder')
+          .ilike('subject', trimmedName)
+          .limit(1);
+
+        if (!existing || existing.length === 0) {
+          await supabase.from('notes').insert({
+            title: `[SUBJECT] ${trimmedName}`,
+            subject: trimmedName,
+            semester: t.dbSemester,
+            material_type: 'subject_placeholder',
+            file_url: '#',
+            file_name: 'subject.meta',
+            description: descVal,
+            status: 'approved',
+            approved: true,
+            approved_at: new Date().toISOString(),
+            uploaded_by: currentUser.id,
+            user_email: currentUser.email || 'admin@studyhub.com',
+            user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
+          });
         }
-        await clearDelQuery;
-      } catch {}
-
-      // Avoid duplicate placeholders for same subject & semester
-      const { data: existing } = await supabase
-        .from('notes')
-        .select('id')
-        .eq('semester', dbSemester)
-        .eq('material_type', 'subject_placeholder')
-        .ilike('subject', trimmedName)
-        .limit(1);
-
-      if (!existing || existing.length === 0) {
-        await supabase.from('notes').insert({
-          title: `[SUBJECT] ${trimmedName}`,
-          subject: trimmedName,
-          semester: dbSemester,
-          material_type: 'subject_placeholder',
-          file_url: '#',
-          file_name: 'subject.meta',
-          description: subject.fullName || trimmedName,
-          status: 'approved',
-          approved: true,
-          approved_at: new Date().toISOString(),
-          uploaded_by: currentUser.id,
-          user_email: currentUser.email || 'admin@studyhub.com',
-          user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
-        });
       }
     }
 
@@ -539,6 +919,7 @@ export function extractDynamicSubjects(
     if (!original) return;
     const resolvedName = renamedMap[original] || original;
     if (isReservedSubjectName(resolvedName)) return;
+    if (context?.category && isSubjectCrossCategoryMismatch(resolvedName, context.category)) return;
     if (
       isSubjectDeleted(resolvedName, context?.category, context?.semester, context?.branch, remoteDeleted) ||
       isSubjectDeleted(original, context?.category, context?.semester, context?.branch, remoteDeleted)
@@ -593,13 +974,11 @@ export function extractDynamicSubjects(
   return Array.from(customMap.values());
 }
 
-export function attachDynamicPlaylists<T extends { id: string; name: string; playlists?: any }>(
+export function attachDynamicPlaylists<T extends { id: string; name: string; playlists?: any; notes?: any[] }>(
   subjects: T[],
   dynamicPlaylists?: any[]
 ): T[] {
-  if (!Array.isArray(dynamicPlaylists) || dynamicPlaylists.length === 0) {
-    return subjects;
-  }
+  const safePlaylists = Array.isArray(dynamicPlaylists) ? dynamicPlaylists : [];
 
   return subjects.map((sub) => {
     const existingPl = sub.playlists || { detailed: [], oneshot: [] };
@@ -613,7 +992,31 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
         .filter(Boolean)
     );
 
-    const matched = dynamicPlaylists.filter((pl) =>
+    // Inject curated notes & playlists for shared common subjects (e.g. Entrepreneurship across BSMS/BE/CHE/FT/LFT/PT/PL/OT)
+    let nextNotes = sub.notes;
+    const sharedDef = findSharedCommonSubject(sub.name) || findSharedCommonSubject(sub.id);
+    if (sharedDef) {
+      const existingNotesArr = Array.isArray(sub.notes) ? sub.notes : [];
+      const existingNoteUrls = new Set(existingNotesArr.map((n: any) => (n?.url || '').trim()).filter(Boolean));
+      const extraCurated = sharedDef.curatedNotes.filter((cn) => !existingNoteUrls.has(cn.url.trim()));
+      if (extraCurated.length > 0) {
+        nextNotes = [...existingNotesArr, ...extraCurated];
+      }
+      sharedDef.curatedPlaylists.detailed.forEach((p) => {
+        if (!existingUrls.has(p.url.trim())) {
+          existingUrls.add(p.url.trim());
+          detailed.push(p);
+        }
+      });
+      sharedDef.curatedPlaylists.oneshot.forEach((p) => {
+        if (!existingUrls.has(p.url.trim())) {
+          existingUrls.add(p.url.trim());
+          oneshot.push(p);
+        }
+      });
+    }
+
+    const matched = safePlaylists.filter((pl) =>
       matchesSubject(pl.subject || '', sub.name, sub.id)
     );
 
@@ -643,10 +1046,14 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
       }
     });
 
-    return {
+    const out: any = {
       ...sub,
       playlists: workshop !== undefined ? { detailed, oneshot, workshop } : { detailed, oneshot },
     };
+    if (nextNotes !== undefined) {
+      out.notes = nextNotes;
+    }
+    return out as T;
   });
 }
 
@@ -721,7 +1128,29 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       return renamed ? { ...sub, name: renamed } : sub;
     });
 
-  const combined = [...activeStatic, ...(dynamicSubs as unknown as T[])];
+  // Also inject curated notes & playlists for shared common subjects (e.g. Entrepreneurship across BSMS/BE/CHE/FT/LFT/PT/PL/OT)
+  const combined = [...activeStatic, ...(dynamicSubs as unknown as T[])].map((sub) => {
+    const sharedDef = findSharedCommonSubject(sub.name) || findSharedCommonSubject(sub.id);
+    if (!sharedDef) return sub;
+    const existingNotes = Array.isArray(sub.notes) ? sub.notes : [];
+    const existingUrls = new Set(existingNotes.map((n: any) => (n?.url || '').trim()).filter(Boolean));
+    const extraCurated = sharedDef.curatedNotes.filter((cn) => !existingUrls.has(cn.url.trim()));
+    const existingPl = (sub as any).playlists || { detailed: [], oneshot: [] };
+    const plDetailed = [...(existingPl.detailed || [])];
+    const plOneshot = [...(existingPl.oneshot || [])];
+    const plUrls = new Set([...plDetailed, ...plOneshot].map((p: any) => (p?.url || '').trim()).filter(Boolean));
+    sharedDef.curatedPlaylists.detailed.forEach((p) => {
+      if (!plUrls.has(p.url.trim())) plDetailed.push(p);
+    });
+    sharedDef.curatedPlaylists.oneshot.forEach((p) => {
+      if (!plUrls.has(p.url.trim())) plOneshot.push(p);
+    });
+    return {
+      ...sub,
+      notes: extraCurated.length > 0 ? [...existingNotes, ...extraCurated] : existingNotes,
+      playlists: { ...existingPl, detailed: plDetailed, oneshot: plOneshot },
+    };
+  });
   const safeNotes = communityNotes || [];
 
   const defaultMapNote = (cn: any) => ({
