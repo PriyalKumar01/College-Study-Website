@@ -765,7 +765,7 @@ const Dashboard = () => {
                 <img
                   src="/images/study/image.png"
                   alt="Student reading"
-                  className="w-[125%] sm:w-[110%] lg:w-[145%] max-w-[400px] object-contain object-bottom drop-shadow-2xl transition-transform duration-500 hover:scale-[1.03] origin-bottom scale-[1.15]"
+                  className="w-full sm:w-[110%] lg:w-[130%] max-w-[400px] object-contain object-bottom drop-shadow-2xl transition-transform duration-500 hover:scale-[1.03] origin-bottom sm:scale-[1.1]"
                 />
               </div>
             </Card>
