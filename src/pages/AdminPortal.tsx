@@ -53,7 +53,7 @@ const AdminPortal = () => {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <Navbar />
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 pb-28 md:py-8 md:pb-10 flex-1 w-full overflow-x-hidden">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -76,18 +76,18 @@ const AdminPortal = () => {
         </motion.div>
 
         <Tabs defaultValue="upload" className="space-y-4 sm:space-y-6">
-          <TabsList className="grid w-full grid-cols-3 bg-muted/80 p-1 rounded-lg border border-border shadow-sm h-auto">
-            <TabsTrigger value="upload" className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 text-xs sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
-              <Upload className="h-4 w-4 shrink-0" />
-              <span className="truncate">Upload Material</span>
+          <TabsList className="grid w-full grid-cols-3 bg-muted/80 p-1 rounded-lg border border-border shadow-sm h-auto min-h-[44px]">
+            <TabsTrigger value="upload" className="flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm min-w-0">
+              <Upload className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Upload</span>
             </TabsTrigger>
-            <TabsTrigger value="scholarship" className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 text-xs sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
-              <GraduationCap className="h-4 w-4 shrink-0" />
-              <span className="truncate">Add Scholarship</span>
+            <TabsTrigger value="scholarship" className="flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm min-w-0">
+              <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Scholarship</span>
             </TabsTrigger>
-            <TabsTrigger value="submissions" className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 text-xs sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
-              <FileText className="h-4 w-4 shrink-0" />
-              <span className="truncate">My Submissions</span>
+            <TabsTrigger value="submissions" className="flex items-center justify-center gap-1 sm:gap-2 py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold rounded-md transition-all data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm min-w-0">
+              <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Submissions</span>
             </TabsTrigger>
           </TabsList>
 
