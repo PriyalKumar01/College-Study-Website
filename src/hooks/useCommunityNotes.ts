@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from '@/lib/cacheUtils';
+import { getSharedPeerDbSemestersForTags, isRowMatchingSharedDefs } from '@/lib/customSubjects';
 
 function partitionApprovedRows(rows: any[] | null | undefined) {
   const safeRows = Array.isArray(rows) ? rows : [];
@@ -88,7 +89,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     ? [...semester].sort().join('|')
     : (semester || 'all');
 
-  const cacheKey = `notes_v3_${category}_${semesterKey}`;
+  const cacheKey = `notes_v4_${category}_${semesterKey}`;
 
   // Keep a stable ref to semester query filter to prevent callback invalidation
   const semesterRef = useRef(semester);
@@ -146,9 +147,49 @@ export function useCommunityNotes(category: string, semester?: string | string[]
         .order('title', { ascending: true })
         .limit(1000);
 
-      if (!error && notes && isMountedRef.current) {
-        setCachedData(cacheKey, notes);
-        setRawRows(notes);
+      let mergedRows: any[] = Array.isArray(notes) ? [...notes] : [];
+
+      // Merge approved community notes & playlists for shared common subjects (e.g. Entrepreneurship, MTO, CRE)
+      const queriedTags = activeSemester
+        ? (Array.isArray(activeSemester) ? activeSemester : [activeSemester])
+        : [category];
+      const { peerSemesters, sharedDefs } = getSharedPeerDbSemestersForTags(queriedTags);
+      if (!error && peerSemesters.length > 0 && sharedDefs.length > 0) {
+        try {
+          const { data: peerNotes } = await supabase
+            .from('notes')
+            .select('id, title, subject, semester, material_type, file_url, file_name, uploaded_at, user_name, uploaded_by, description, year, status, approved')
+            .eq('status', 'approved')
+            .in('semester', peerSemesters)
+            .neq('material_type', 'subject_placeholder')
+            .neq('material_type', 'subject_deleted')
+            .neq('material_type', 'syllabus')
+            .neq('material_type', 'instructions')
+            .limit(1000);
+
+          if (Array.isArray(peerNotes) && peerNotes.length > 0) {
+            const seenIds = new Set(mergedRows.map((r) => r.id));
+            const seenUrls = new Set(
+              mergedRows.map((r) => (r.file_url || '').trim()).filter((u) => u && u !== '#')
+            );
+            peerNotes.forEach((pn) => {
+              if (!isRowMatchingSharedDefs(pn, sharedDefs)) return;
+              const url = (pn.file_url || '').trim();
+              if (seenIds.has(pn.id)) return;
+              if (url && url !== '#' && seenUrls.has(url)) return;
+              seenIds.add(pn.id);
+              if (url && url !== '#') seenUrls.add(url);
+              mergedRows.push(pn);
+            });
+          }
+        } catch (peerErr) {
+          console.warn('Could not merge shared common subject notes:', peerErr);
+        }
+      }
+
+      if (!error && isMountedRef.current) {
+        setCachedData(cacheKey, mergedRows);
+        setRawRows(mergedRows);
       }
     } catch (e) {
       console.error("Failed to fetch community notes", e);
