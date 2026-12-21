@@ -34,7 +34,7 @@ const BPharmaNotes = () => {
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
 
   // Fetch real-time community & admin uploaded materials for B.Pharma
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('bpharma', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('bpharma', [
     activeSem,
     `BPHARMA-${activeSem}`,
     'bpharma'
@@ -104,7 +104,7 @@ const BPharmaNotes = () => {
       <Navbar />
 
       {/* Hero Header */}
-      <div className="bg-gradient-to-b from-emerald-950 via-slate-900 to-background text-white pt-16 pb-12 px-4 sm:px-8 border-b border-border/40">
+      <div className="bg-gradient-to-b from-emerald-950 via-slate-900 to-background text-white pt-14 pb-6 px-4 sm:px-8 border-b border-border/40">
         <div className="max-w-6xl mx-auto">
           <Button
             onClick={() => navigate('/notes')}
