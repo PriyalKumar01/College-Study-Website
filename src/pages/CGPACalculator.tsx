@@ -14,6 +14,9 @@ import {
   BookOpen,
   FileSpreadsheet,
   Loader2,
+  History,
+  Clock,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,9 +119,59 @@ function inferCurrentSemFromYear(yearVal?: string | null): number | null {
   return null;
 }
 
+interface SavedCalculationEntry {
+  id: string;
+  savedAt: string; // ISO string
+  courseId: string;
+  courseLabel: string;
+  customCourse: string;
+  branch: string;
+  duration: string;
+  scoreSystem: string;
+  currentSemester: number;
+  studentName: string;
+  previousSemesters: PreviousSemester[];
+  currentSubjects: SubjectRow[];
+  currentSGPA: number;
+  overallCGPA: number;
+  currentYGPA: number | null;
+  totalCreditsCounted: number;
+}
+
+const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+
+function getStorageKeys(userId?: string | null) {
+  const scope = userId || 'guest';
+  return {
+    historyKey: `csh_cgpa_history_v1_${scope}`,
+    draftKey: `csh_cgpa_draft_v1_${scope}`,
+  };
+}
+
+function loadPrunedHistory(storageKey: string): SavedCalculationEntry[] {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - NINETY_DAYS_MS;
+    const fresh = parsed.filter((item: SavedCalculationEntry) => {
+      const ts = new Date(item?.savedAt || 0).getTime();
+      return !isNaN(ts) && ts >= cutoff;
+    });
+    if (fresh.length !== parsed.length) {
+      localStorage.setItem(storageKey, JSON.stringify(fresh));
+    }
+    return fresh;
+  } catch {
+    return [];
+  }
+}
+
 const CGPACalculator = () => {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { historyKey, draftKey } = useMemo(() => getStorageKeys(user?.id), [user?.id]);
 
   // Horizontal Configuration State
   const [selectedCourse, setSelectedCourse] = useState<string>('BTech');
@@ -143,6 +196,175 @@ const CGPACalculator = () => {
   const [currentYGPA, setCurrentYGPA] = useState<number | null>(null);
   const [totalCreditsCounted, setTotalCreditsCounted] = useState<number>(0);
 
+  // Client-side 90-day private calculation history (never sent to server)
+  const [recentHistory, setRecentHistory] = useState<SavedCalculationEntry[]>([]);
+  const [draftHydrated, setDraftHydrated] = useState<boolean>(false);
+
+  // Hydrate history & active draft whenever user account changes (persists across refresh & logout/login)
+  useEffect(() => {
+    setRecentHistory(loadPrunedHistory(historyKey));
+    try {
+      const rawDraft = localStorage.getItem(draftKey);
+      if (rawDraft) {
+        const d = JSON.parse(rawDraft);
+        if (d && typeof d === 'object') {
+          if (d.selectedCourse) setSelectedCourse(d.selectedCourse);
+          if (typeof d.customCourse === 'string') setCustomCourse(d.customCourse);
+          if (typeof d.selectedBranch === 'string') setSelectedBranch(d.selectedBranch);
+          if (d.duration) setDuration(d.duration);
+          if (d.scoreSystem) setScoreSystem(d.scoreSystem);
+          if (d.currentSemester >= 1) setCurrentSemester(d.currentSemester);
+          if (typeof d.studentName === 'string') setStudentName(d.studentName);
+          if (typeof d.hasProceeded === 'boolean') setHasProceeded(d.hasProceeded);
+          if (Array.isArray(d.previousSemesters)) setPreviousSemesters(d.previousSemesters);
+          if (Array.isArray(d.currentSubjects)) setCurrentSubjects(d.currentSubjects);
+          if (typeof d.showResults === 'boolean') setShowResults(d.showResults);
+          if (typeof d.currentSGPA === 'number') setCurrentSGPA(d.currentSGPA);
+          if (typeof d.overallCGPA === 'number') setOverallCGPA(d.overallCGPA);
+          if (d.currentYGPA !== undefined) setCurrentYGPA(d.currentYGPA);
+          if (typeof d.totalCreditsCounted === 'number') setTotalCreditsCounted(d.totalCreditsCounted);
+          if (d.selectedCourse) setProfileAutoLoaded(true);
+        }
+      }
+    } catch {
+      // Ignore corrupt local draft
+    } finally {
+      setDraftHydrated(true);
+    }
+  }, [historyKey, draftKey]);
+
+  // Persist active draft locally so refreshing never wipes filled entries
+  useEffect(() => {
+    if (!draftHydrated) return;
+    try {
+      const payload = {
+        selectedCourse,
+        customCourse,
+        selectedBranch,
+        duration,
+        scoreSystem,
+        currentSemester,
+        studentName,
+        hasProceeded,
+        previousSemesters,
+        currentSubjects,
+        showResults,
+        currentSGPA,
+        overallCGPA,
+        currentYGPA,
+        totalCreditsCounted,
+        updatedAt: Date.now(),
+      };
+      localStorage.setItem(draftKey, JSON.stringify(payload));
+    } catch {
+      // Storage quota fallback ignored
+    }
+  }, [
+    draftHydrated,
+    draftKey,
+    selectedCourse,
+    customCourse,
+    selectedBranch,
+    duration,
+    scoreSystem,
+    currentSemester,
+    studentName,
+    hasProceeded,
+    previousSemesters,
+    currentSubjects,
+    showResults,
+    currentSGPA,
+    overallCGPA,
+    currentYGPA,
+    totalCreditsCounted,
+  ]);
+
+  const saveToHistory = (sgpaVal: number, cgpaVal: number, ygpaVal: number | null, totalCr: number) => {
+    try {
+      const courseDisplay =
+        selectedCourse === 'Other' ? customCourse.trim() || 'Other Program' : courseMeta.label;
+      const entry: SavedCalculationEntry = {
+        id: `calc-${Date.now()}`,
+        savedAt: new Date().toISOString(),
+        courseId: selectedCourse,
+        courseLabel: courseDisplay,
+        customCourse,
+        branch: selectedBranch,
+        duration,
+        scoreSystem,
+        currentSemester,
+        studentName,
+        previousSemesters,
+        currentSubjects,
+        currentSGPA: sgpaVal,
+        overallCGPA: cgpaVal,
+        currentYGPA: ygpaVal,
+        totalCreditsCounted: totalCr,
+      };
+      const existing = loadPrunedHistory(historyKey).filter(
+        (h) =>
+          !(
+            h.courseId === entry.courseId &&
+            h.branch === entry.branch &&
+            h.currentSemester === entry.currentSemester &&
+            h.scoreSystem === entry.scoreSystem
+          )
+      );
+      const updated = [entry, ...existing].slice(0, 20);
+      localStorage.setItem(historyKey, JSON.stringify(updated));
+      setRecentHistory(updated);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const restoreHistoryEntry = (entry: SavedCalculationEntry) => {
+    setSelectedCourse(entry.courseId);
+    setCustomCourse(entry.customCourse || '');
+    setSelectedBranch(entry.branch || '');
+    setDuration(entry.duration || '4 Years');
+    setScoreSystem(entry.scoreSystem || 'GPA (0-10)');
+    setCurrentSemester(entry.currentSemester || 1);
+    setStudentName(entry.studentName || '');
+    setPreviousSemesters(entry.previousSemesters || []);
+    setCurrentSubjects(entry.currentSubjects || []);
+    setCurrentSGPA(entry.currentSGPA || 0);
+    setOverallCGPA(entry.overallCGPA || 0);
+    setCurrentYGPA(entry.currentYGPA ?? null);
+    setTotalCreditsCounted(entry.totalCreditsCounted || 0);
+    setHasProceeded(true);
+    setShowResults(true);
+    toast({
+      title: 'Saved Calculation Restored',
+      description: `${entry.courseLabel}${entry.branch ? ` (${entry.branch})` : ''} — Sem ${entry.currentSemester}`,
+    });
+    setTimeout(() => {
+      const el = document.getElementById('cgpa-entry-workspace');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  const deleteHistoryEntry = (id: string) => {
+    const updated = recentHistory.filter((h) => h.id !== id);
+    setRecentHistory(updated);
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(updated));
+    } catch {}
+  };
+
+  const clearAllHistory = () => {
+    if (!window.confirm('Clear all saved CGPA calculation history stored on this device?')) return;
+    setRecentHistory([]);
+    try {
+      localStorage.removeItem(historyKey);
+      localStorage.removeItem(draftKey);
+    } catch {}
+    toast({
+      title: 'History Cleared',
+      description: 'All locally saved calculations have been removed from this device.',
+    });
+  };
+
   const courseMeta = useMemo(
     () => COURSES.find((c) => c.id === selectedCourse) || COURSES[0],
     [selectedCourse]
@@ -150,9 +372,9 @@ const CGPACalculator = () => {
   const isPercentageSystem = scoreSystem.includes('Percentage');
   const totalSemesters = useMemo(() => (parseInt(duration, 10) || 4) * 2, [duration]);
 
-  // Auto-fill initial details from user's profile (fully editable afterwards)
+  // Auto-fill initial details from user's profile (only if no draft exists)
   useEffect(() => {
-    if (!user || profileAutoLoaded) return;
+    if (!user || !draftHydrated || profileAutoLoaded) return;
     let cancelled = false;
     const loadProfileDefaults = async () => {
       try {
@@ -213,7 +435,7 @@ const CGPACalculator = () => {
     return () => {
       cancelled = true;
     };
-  }, [user, profileAutoLoaded]);
+  }, [user, draftHydrated, profileAutoLoaded]);
 
   // Adjust current semester when duration shrinks
   useEffect(() => {
@@ -394,11 +616,14 @@ const CGPACalculator = () => {
 
       const currPct = (obtained / maxMarks) * 100;
       const overall = (prevPctSum + currPct) / (prevCount + 1);
-      setCurrentSGPA(parseFloat(currPct.toFixed(2)));
-      setOverallCGPA(parseFloat(overall.toFixed(2)));
+      const roundedPct = parseFloat(currPct.toFixed(2));
+      const roundedOverall = parseFloat(overall.toFixed(2));
+      setCurrentSGPA(roundedPct);
+      setOverallCGPA(roundedOverall);
       setCurrentYGPA(null);
       setTotalCreditsCounted(0);
       setShowResults(true);
+      saveToHistory(roundedPct, roundedOverall, null, 0);
       toast({
         title: 'Evaluation Complete',
         description: `Current Sem: ${currPct.toFixed(2)}% • Overall: ${overall.toFixed(2)}%`,
@@ -466,11 +691,15 @@ const CGPACalculator = () => {
       }
     }
 
-    setCurrentSGPA(parseFloat(currSgpaVal.toFixed(3)));
-    setOverallCGPA(parseFloat(overallVal.toFixed(3)));
-    setCurrentYGPA(ygpaVal !== null ? parseFloat(ygpaVal.toFixed(3)) : null);
+    const roundedCurr = parseFloat(currSgpaVal.toFixed(3));
+    const roundedOverall = parseFloat(overallVal.toFixed(3));
+    const roundedYgpa = ygpaVal !== null ? parseFloat(ygpaVal.toFixed(3)) : null;
+    setCurrentSGPA(roundedCurr);
+    setOverallCGPA(roundedOverall);
+    setCurrentYGPA(roundedYgpa);
     setTotalCreditsCounted(totalCr);
     setShowResults(true);
+    saveToHistory(roundedCurr, roundedOverall, roundedYgpa, totalCr);
 
     toast({
       title: 'Evaluation Complete',
@@ -486,6 +715,7 @@ const CGPACalculator = () => {
       await generateCgpaReportPdf({
         studentName: studentName.trim() || undefined,
         courseName: courseDisplay,
+        courseId: selectedCourse,
         branch: selectedBranch || undefined,
         duration,
         currentSemester,
@@ -514,7 +744,7 @@ const CGPACalculator = () => {
         division: getDivisionLabel(overallCGPA, isPercentageSystem),
         percentageEquivalent: isPercentageSystem ? overallCGPA : overallCGPA * 10,
         totalCredits: totalCreditsCounted,
-        logoUrl: '/college-study-hub-logo.png',
+        logoUrl: '/lovable-uploads/f3b6ce00-a0ff-4b44-bbdb-ab5640339741.png',
       });
       toast({
         title: 'PDF Report Downloaded',
@@ -532,59 +762,7 @@ const CGPACalculator = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Multi-wave Layered Professional Background */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {/* Top subtle grid tint */}
-        <div
-          className="absolute inset-0 opacity-[0.04] dark:opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #0f2744 1px, transparent 1px), linear-gradient(to bottom, #0f2744 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
-        {/* Upper wave layers */}
-        <svg
-          className="absolute top-0 left-0 w-full h-[340px] sm:h-[380px]"
-          viewBox="0 0 1440 320"
-          preserveAspectRatio="none"
-        >
-          <path
-            fill="currentColor"
-            className="text-[#0F2744]/[0.08] dark:text-blue-500/[0.12]"
-            d="M0,128L60,144C120,160,240,192,360,197.3C480,203,600,181,720,154.7C840,128,960,96,1080,106.7C1200,117,1320,171,1380,197.3L1440,224L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"
-          />
-          <path
-            fill="currentColor"
-            className="text-[#2563EB]/[0.10] dark:text-indigo-500/[0.14]"
-            d="M0,64L48,96C96,128,192,192,288,186.7C384,181,480,107,576,90.7C672,75,768,117,864,149.3C960,181,1056,203,1152,186.7C1248,171,1344,117,1392,90.7L1440,64L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
-          />
-          <path
-            fill="currentColor"
-            className="text-[#0284C7]/[0.07] dark:text-sky-400/[0.08]"
-            d="M0,192L80,170.7C160,149,320,107,480,112C640,117,800,171,960,181.3C1120,192,1280,160,1360,144L1440,128L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"
-          />
-        </svg>
-        {/* Lower wave layers */}
-        <svg
-          className="absolute bottom-0 left-0 w-full h-[220px]"
-          viewBox="0 0 1440 220"
-          preserveAspectRatio="none"
-        >
-          <path
-            fill="currentColor"
-            className="text-[#0F2744]/[0.06] dark:text-indigo-600/[0.10]"
-            d="M0,96L80,112C160,128,320,160,480,154.7C640,149,800,107,960,96C1120,85,1280,107,1360,117.3L1440,128L1440,220L0,220Z"
-          />
-          <path
-            fill="currentColor"
-            className="text-[#2563EB]/[0.06] dark:text-sky-500/[0.08]"
-            d="M0,160L60,144C120,128,240,96,360,106.7C480,117,600,171,720,176C840,181,960,139,1080,122.7C1200,107,1320,117,1380,122.7L1440,128L1440,220L0,220Z"
-          />
-        </svg>
-      </div>
-
+    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-transparent text-slate-900 dark:text-slate-100">
       <Navbar />
 
       <div className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-20 flex-1 w-full">
@@ -783,6 +961,73 @@ const CGPACalculator = () => {
             </div>
           )}
         </div>
+
+        {/* Recent Calculations History (100% Client-Side, 90-Day Retention) */}
+        {recentHistory.length > 0 && (
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 shadow-sm mb-5">
+            <div className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-300 dark:border-slate-700 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0F2744] dark:text-slate-100">
+                <History className="h-3.5 w-3.5 text-[#2563EB]" />
+                <span>Recent Calculations ({recentHistory.length})</span>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold normal-case tracking-normal text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5">
+                  <ShieldCheck className="h-3 w-3" /> Private • Stored on this device (90 days)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={clearAllHistory}
+                className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Trash2 className="h-3 w-3" /> Clear History
+              </button>
+            </div>
+
+            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {recentHistory.map((item) => {
+                const isPct = (item.scoreSystem || '').includes('Percentage');
+                return (
+                  <div
+                    key={item.id}
+                    className="group border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/70 hover:border-[#2563EB] transition-colors flex items-stretch"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => restoreHistoryEntry(item)}
+                      className="flex-1 text-left p-2.5 cursor-pointer min-w-0"
+                      title="Click to restore all saved details"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-[11px] font-extrabold text-[#0F2744] dark:text-white truncate">
+                          {item.courseLabel}{item.branch ? ` • ${item.branch}` : ''} — Sem {item.currentSemester}
+                        </span>
+                        <span className="text-xs font-black font-mono text-[#2563EB] dark:text-sky-400 shrink-0">
+                          {isPct ? `${item.overallCGPA.toFixed(2)}%` : item.overallCGPA.toFixed(3)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <Clock className="h-3 w-3 shrink-0" />
+                          {new Date(item.savedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        </span>
+                        <span className="font-semibold text-[#0F2744] dark:text-sky-300 group-hover:underline shrink-0">
+                          Restore →
+                        </span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteHistoryEntry(item.id)}
+                      className="px-2 border-l border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer shrink-0"
+                      title="Remove from history"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Animated Pre-Proceed Empty State with Illustration */}
         <AnimatePresence mode="wait">
