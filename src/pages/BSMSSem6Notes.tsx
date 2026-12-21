@@ -1,3 +1,4 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** BS-MS 6th Semester scientific curriculum notes */
 // Syllabus: sixth semester science curriculum subject modules
 // BS-MS 6th semester notes
@@ -34,7 +35,7 @@ const BSMSSem6Notes = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -129,8 +130,8 @@ const BSMSSem6Notes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-6th Semester', '6th Semester']);
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'bsms', semester: '6th Semester' });
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-6th Semester', '6th Semester']);
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'bsms', semester: '6th Semester' , deletedSubjects: remoteDeletedSubjects });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
   const subjects = attachDynamicPlaylists(
@@ -143,7 +144,7 @@ const BSMSSem6Notes = () => {
       ...sub.notes,
       ...(communityNotes || [])
         .filter((cn) => {
-          if (cn.subject === sub.name || cn.subject === sub.id) return true;
+          if (matchesSubject(cn.subject, sub.name, sub.id)) return true;
           if (sub.id === 'pyqs' && (cn.material_type === 'pyqs' || (cn.subject && cn.subject.toLowerCase().includes('pyq')))) return true;
           if (sub.id === 'assignments' && (cn.material_type === 'assignments' || (cn.subject && cn.subject.toLowerCase().includes('assignment')))) return true;
           return false;
@@ -298,7 +299,7 @@ const BSMSSem6Notes = () => {
                     )}
                     <div className="flex items-center justify-between">
                       <Badge variant="secondary">{subject.notes.length} Files</Badge>
-                      <Button variant="outline" size="sm" className="cursor-pointer transition-all duration-200 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground" onClick={() => setSelectedSubject(subject.id)}>View Notes</Button>
+                      <Button variant="outline" size="sm" className="cursor-pointer transition-all duration-200 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground" onClick={() => setSelectedSubject(subject.id)}>{subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}</Button>
                     </div>
                   </div>
                 </CardContent>
