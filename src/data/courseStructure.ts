@@ -404,11 +404,12 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Economics & Management', fullName: 'Economics & Management' },
   ],
   'CHE-5th Semester': [
-    { name: 'Chemical Reaction Engineering', fullName: 'Chemical Reaction Engineering' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
     { name: 'Process Dynamics & Control', fullName: 'Process Dynamics & Control' },
     { name: 'Polymer Technology', fullName: 'Polymer Technology' },
     { name: 'Environmental Engineering', fullName: 'Environmental Engineering' },
     { name: 'Transport Phenomena', fullName: 'Transport Phenomena' },
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
   ],
   'CHE-6th Semester': [
     { name: 'Plant Design & Economics', fullName: 'Plant Design & Economics' },
@@ -435,6 +436,9 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Economics & Management', fullName: 'Economics & Management' },
   ],
   'BE-5th Semester': [
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
     { name: 'Medical Imaging', fullName: 'Medical Imaging Techniques' },
     { name: 'Biomechanics', fullName: 'Biomechanics' },
     { name: 'Hospital Engineering', fullName: 'Hospital Engineering' },
@@ -461,6 +465,9 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Economics & Management', fullName: 'Economics & Management' },
   ],
   'LFT-5th Semester': [
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
     { name: 'Leather Finishing', fullName: 'Leather Finishing' },
     { name: 'Quality Control', fullName: 'Quality Control in Leather' },
     { name: 'Leather Goods', fullName: 'Leather Goods Manufacturing' },
@@ -496,8 +503,8 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Technology of Formulation and Manufacture of Coatings', fullName: 'Technology of Formulation and Manufacture of Coatings' },
     { name: 'Technology of Synthetic Resins and Polymers', fullName: 'Technology of Synthetic Resins and Polymers' },
     { name: 'Technology of Paint and Coating Additives', fullName: 'Technology of Paint and Coating Additives' },
-    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations' },
-    { name: 'Chemical Reaction Engineering', fullName: 'Chemical Reaction Engineering' },
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
     { name: 'Technology of Synthetic Resins and Polymers Lab', fullName: 'Technology of Synthetic Resins and Polymers Lab' },
     { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
   ],
@@ -534,8 +541,8 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Processing of Polymers -II', fullName: 'Processing of Polymers -II' },
     { name: 'Plastic Mould Design and Dies', fullName: 'Plastic Mould Design and Dies' },
     { name: 'Polymer Rheology and Testing', fullName: 'Polymer Rheology and Testing' },
-    { name: 'Mass Transfer Operation', fullName: 'Mass Transfer Operation' },
-    { name: 'Chemical Reaction Engineering', fullName: 'Chemical Reaction Engineering' },
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
     { name: 'Polymer Testing Lab', fullName: 'Polymer Testing Lab' },
     { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
   ],
@@ -568,6 +575,7 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Molecular Biology', fullName: 'Molecular Biology' },
   ],
   'BT-5th Semester': [
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
     { name: 'Bioprocess Engineering', fullName: 'Bioprocess Engineering' },
     { name: 'Bio-Instrumentation', fullName: 'Bio-Instrumentation' },
     { name: 'Genetic Engineering', fullName: 'Genetic Engineering' },
@@ -597,6 +605,9 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Economics & Management', fullName: 'Economics & Management' },
   ],
   'FT-5th Semester': [
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
     { name: 'Food Packaging', fullName: 'Food Packaging' },
     { name: 'Fruit & Vegetable Tech', fullName: 'Fruit & Vegetable Technology' },
     { name: 'Quality Assurance', fullName: 'Food Quality Assurance' },
@@ -624,6 +635,9 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'Economics & Management', fullName: 'Economics & Management' },
   ],
   'OT-5th Semester': [
+    { name: 'Mass Transfer Operations', fullName: 'Mass Transfer Operations (MTO)' },
+    { name: 'Chemical Reaction Engineering (NCT)', fullName: 'Chemical Reaction Engineering (NCT)' },
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
     { name: 'Cosmetic Technology', fullName: 'Cosmetic Technology' },
     { name: 'Quality Control', fullName: 'Quality Control in Oil' },
     { name: 'Process Engineering', fullName: 'Process Engineering' },
@@ -828,6 +842,7 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
     { name: 'R for Data Science', fullName: 'R Programming for Data Science' },
   ],
   'BSMS-5th Semester': [
+    { name: 'Entrepreneurship', fullName: 'Entrepreneurship' },
     { name: 'Principles of Data Science', fullName: 'Principles of Data Science' },
     { name: 'Machine Learning', fullName: 'Machine Learning (Algorithms & Supervised Learning)' },
     { name: 'Modern Algebra', fullName: 'Modern Algebra (Groups, Rings & Fields)' },
@@ -1086,6 +1101,18 @@ export function getSubjectsOnly(
     return Array.from(uniqueMap.values());
   }
   return combined;
+}
+
+/** Export flat catalog entries for cross-branch duplicate subject detection */
+export function getAllCatalogSubjectEntries(): Array<{ semester: string; name: string; fullName: string }> {
+  const entries: Array<{ semester: string; name: string; fullName: string }> = [];
+  Object.entries(SUBJECTS).forEach(([semKey, list]) => {
+    list.forEach((item) => {
+      if (item.type === 'pyqs' || item.type === 'assignments') return;
+      entries.push({ semester: semKey, name: item.name, fullName: item.fullName });
+    });
+  });
+  return entries;
 }
 
 /** Get semesters for a given category and year */
