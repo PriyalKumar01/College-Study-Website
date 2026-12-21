@@ -1,3 +1,5 @@
+import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
+import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** BS-MS 3rd Semester scientific curriculum notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // Syllabus: third semester science curriculum subject modules
@@ -28,7 +30,7 @@ const BSMSSem3Notes = () => {
   const { isOwner } = useAuth();
   const { toast } = useToast();
 
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'detailed' | 'oneshot' | 'workshop'>('detailed');
   const [selectedSubjectForPlaylist, setSelectedSubjectForPlaylist] = useState<string>('');
@@ -225,8 +227,8 @@ const BSMSSem3Notes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-3rd Semester', '3rd Semester']);
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'bsms', semester: '3rd Semester' });
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['BSMS-3rd Semester', '3rd Semester']);
+  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'bsms', semester: '3rd Semester' , deletedSubjects: remoteDeletedSubjects });
   const allSubjectsWithDynamic: any[] = [...staticSubjects, ...dynamicCustomSubjects];
 
   const subjects = attachDynamicPlaylists(
@@ -239,7 +241,7 @@ const BSMSSem3Notes = () => {
       ...sub.notes,
       ...(communityNotes || [])
         .filter((cn) => {
-          if (cn.subject === sub.name || cn.subject === sub.id) return true;
+          if (matchesSubject(cn.subject, sub.name, sub.id)) return true;
           if (sub.id === 'pyqs' && (cn.material_type === 'pyqs' || (cn.subject && cn.subject.toLowerCase().includes('pyq')))) return true;
           if (sub.id === 'assignments' && (cn.material_type === 'assignments' || (cn.subject && cn.subject.toLowerCase().includes('assignment')))) return true;
           return false;
@@ -385,7 +387,7 @@ const BSMSSem3Notes = () => {
       <Navbar />
 
       {/* Hero Banner */}
-      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-16 pb-12 px-4 sm:px-8">
+      <div className="bg-foreground dark:bg-card text-background dark:text-foreground pt-14 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <button
             onClick={() => navigate('/bsms-notes')}
@@ -396,11 +398,11 @@ const BSMSSem3Notes = () => {
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.2em] uppercase opacity-50 mb-3">BS-MS Science Notes</p>
-          <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-3">
+          <h1 className="text-2xl sm:text-3xl font-serif leading-tight mb-1.5">
             3rd Semester<br />
             <span className="opacity-60">BS-MS Science Notes 🔬</span>
           </h1>
-          <p className="text-sm opacity-50 mb-8">BS-MS 3rd Semester — Comprehensive study materials and resources</p>
+          <p className="text-xs sm:text-sm opacity-60 mb-3">BS-MS 3rd Semester — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">BS-MS</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
@@ -421,9 +423,9 @@ const BSMSSem3Notes = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10 flex-1 w-full mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
         {/* Instructions */}
-        <div className="border-l-4 border-primary pl-6 py-4 bg-primary/5 dark:bg-primary/10 rounded-r-xl">
+        <CollapsibleInstructionsBox title="📚 BS-MS 3rd Semester Instruction:">
           <h3 className="text-base font-bold text-foreground mb-3">📚 BS-MS 3rd Semester Instruction:</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong>✨ For BS-MS students:</strong> From 2nd year onwards, your curriculum diverges from B.Tech with specially curated resources for your syllabus.</p>
@@ -436,7 +438,7 @@ const BSMSSem3Notes = () => {
             <p className="text-red-600 dark:text-red-400">⚠️ <strong>Important:</strong> Always maintain good presentation in exams — use 2 pens, underline important keywords, keep proper spacing after answers, and write sufficiently explained answers for better scoring. Cover every topic from the syllabus using playlists, notes, PYQs, YouTube, Google AI Mode, or any resource possible. Once every topic is understood properly, exams automatically become much easier.</p>
             <p>✨ Best Wishes — <strong>Priyal Kumar</strong></p>
           </div>
-        </div>
+        </CollapsibleInstructionsBox>
 
         <BranchSyllabusCard
           title={syllabus.title}
@@ -484,7 +486,7 @@ const BSMSSem3Notes = () => {
                       onClick={() => setSelectedSubject(subject.id)}
                       className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-foreground/20 group-hover:bg-foreground group-hover:text-background group-hover:border-foreground hover:bg-foreground hover:text-background transition-all duration-200 cursor-pointer"
                     >
-                      View Notes
+                      {subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq') ? 'View PYQs' : 'View Notes'}
                     </button>
                   </div>
                 </div>
