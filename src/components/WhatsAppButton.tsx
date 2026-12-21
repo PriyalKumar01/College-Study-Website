@@ -1,12 +1,20 @@
 // Support: floating green Phone Call Contact Us button opening the structured callback request modal
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import ContactUsModal from './ContactUsModal';
 
+const HIDDEN_ROUTES = ['/admin', '/admin-portal', '/owner', '/owner-dashboard'];
+
 const WhatsAppButton = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const [isHovered, setIsHovered] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+
+  if (HIDDEN_ROUTES.some((r) => location.pathname === r || location.pathname.startsWith(`${r}/`))) {
+    return null;
+  }
 
   return (
     <>
