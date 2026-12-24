@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** 4th Semester Biochemical Engineering course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
@@ -8,7 +9,7 @@ import { motion } from 'framer-motion';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,11 +38,8 @@ const FourthSemesterBENotes = () => {
   const handleDeleteCommunityNote = async (id: string, fileName: string) => {
     if (!user || !isOwner) return;
     try {
-      if (fileName) {
-        const { error: storageError } = await supabase.storage.from('study-materials').remove([fileName]);
-        if (storageError) console.error('Storage deletion error:', storageError);
-      }
-      const { error: dbError } = await supabase.from('notes').delete().eq('id', id);
+      const _delRes = await deleteNoteCompletely({ id, fileName });
+      const dbError: any = null;
       if (dbError) throw dbError;
       toast({ title: "Deleted securely", description: "Material removed successfully." });
       refreshNotes();
@@ -137,6 +135,7 @@ const FourthSemesterBENotes = () => {
         .filter((cn: any) => {
           if ((sub as any).isSpecial) return false;
           if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
+            if (isOpenElectiveEntry(cn)) return false;
             return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
           }
           if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
