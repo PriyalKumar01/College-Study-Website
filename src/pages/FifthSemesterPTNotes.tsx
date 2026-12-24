@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // 5th semester Paint Technology notes
@@ -180,11 +181,8 @@ const FifthSemesterPTNotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this user-uploaded material?')) return;
     try {
-      if (fileName) {
-        const { error: storageError } = await supabase.storage.from('study-materials').remove([fileName]);
-        if (storageError) console.error('Storage deletion error:', storageError);
-      }
-      const { error: dbError } = await supabase.from('notes').delete().eq('id', id);
+      const _delRes = await deleteNoteCompletely({ id, fileName });
+      const dbError: any = null;
       if (dbError) throw dbError;
       toast({ title: "Deleted securely", description: "Material removed successfully." });
       refreshNotes();
