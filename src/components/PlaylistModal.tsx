@@ -7,6 +7,7 @@ import { Play, ListVideo, AlertCircle, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
@@ -176,13 +177,8 @@ export const PlaylistModal = ({
     if (!isOwner || !item.id) return;
     if (!window.confirm(`Remove "${item.title}" from playlists?`)) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', item.id);
-      if (error) throw error;
+      await deleteNoteCompletely({ id: item.id });
       setDeletedIds((prev) => [...prev, item.id!]);
-      clearCachePrefix('notes');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('studyhub_notes_updated'));
-      }
       toast({ title: 'Removed', description: 'Playlist removed successfully.' });
       onRefresh?.();
     } catch (err: any) {
