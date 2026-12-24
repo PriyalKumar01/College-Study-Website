@@ -4,6 +4,60 @@ import { supabase } from '@/integrations/supabase/client';
 
 const STORAGE_KEY_RECOMMENDED = 'studyhub_recommended_items';
 const STORAGE_KEY_UNRECOMMENDED = 'studyhub_unrecommended_items';
+const STORAGE_KEY_LAST_SYNC = 'studyhub_recommendations_last_sync';
+const RECOMMENDATIONS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hour TTL — Best stars change rarely; drastically cuts Supabase logs & egress
+
+// Module-level deduplication so 30+ <RecommendationBadge /> cards on a page make at most 1 request per 30 min
+let inflightSyncPromise: Promise<{ rec: Set<string>; unrec: Set<string> } | null> | null = null;
+
+function fetchRecommendationsOnce(): Promise<{ rec: Set<string>; unrec: Set<string> } | null> {
+  try {
+    const lastSync = Number(localStorage.getItem(STORAGE_KEY_LAST_SYNC) || 0);
+    if (lastSync > 0 && Date.now() - lastSync < RECOMMENDATIONS_CACHE_TTL_MS) {
+      return Promise.resolve(null);
+    }
+  } catch {}
+
+  if (inflightSyncPromise) return inflightSyncPromise;
+
+  inflightSyncPromise = (async () => {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('recommended_notes')
+        .select('item_key, is_recommended');
+
+      if (error || !Array.isArray(data)) return null;
+
+      const recSet = new Set<string>();
+      const unrecSet = new Set<string>();
+
+      data.forEach((row: any) => {
+        if (row.is_recommended) {
+          recSet.add(row.item_key);
+        } else {
+          unrecSet.add(row.item_key);
+        }
+      });
+
+      const mergedRec = new Set([...loadLocalSet(STORAGE_KEY_RECOMMENDED), ...recSet]);
+      const mergedUnrec = new Set([...loadLocalSet(STORAGE_KEY_UNRECOMMENDED), ...unrecSet]);
+
+      saveLocalSet(STORAGE_KEY_RECOMMENDED, mergedRec);
+      saveLocalSet(STORAGE_KEY_UNRECOMMENDED, mergedUnrec);
+      try {
+        localStorage.setItem(STORAGE_KEY_LAST_SYNC, String(Date.now()));
+      } catch {}
+
+      return { rec: mergedRec, unrec: mergedUnrec };
+    } catch {
+      return null;
+    } finally {
+      inflightSyncPromise = null;
+    }
+  })();
+
+  return inflightSyncPromise;
+}
 
 export function getNoteKey(note?: { id?: string; url?: string; title?: string } | null): string {
   if (!note) return '';
@@ -37,43 +91,16 @@ export function useRecommendations() {
   const [recommendedKeys, setRecommendedKeys] = useState<Set<string>>(() => loadLocalSet(STORAGE_KEY_RECOMMENDED));
   const [unrecommendedKeys, setUnrecommendedKeys] = useState<Set<string>>(() => loadLocalSet(STORAGE_KEY_UNRECOMMENDED));
 
-  // Sync from Supabase on mount (graceful fallback if table doesn't exist yet)
+  // Sync from Supabase ONCE per 30 minutes across ALL mounted RecommendationBadge cards
   useEffect(() => {
     let isMounted = true;
 
-    const fetchRemoteRecommendations = async () => {
-      try {
-        const { data, error } = await (supabase as any)
-          .from('recommended_notes')
-          .select('item_key, is_recommended');
-
-        if (!error && Array.isArray(data) && isMounted) {
-          const recSet = new Set<string>();
-          const unrecSet = new Set<string>();
-
-          data.forEach((row: any) => {
-            if (row.is_recommended) {
-              recSet.add(row.item_key);
-            } else {
-              unrecSet.add(row.item_key);
-            }
-          });
-
-          // Merge with local storage
-          const mergedRec = new Set([...loadLocalSet(STORAGE_KEY_RECOMMENDED), ...recSet]);
-          const mergedUnrec = new Set([...loadLocalSet(STORAGE_KEY_UNRECOMMENDED), ...unrecSet]);
-
-          setRecommendedKeys(mergedRec);
-          setUnrecommendedKeys(mergedUnrec);
-          saveLocalSet(STORAGE_KEY_RECOMMENDED, mergedRec);
-          saveLocalSet(STORAGE_KEY_UNRECOMMENDED, mergedUnrec);
-        }
-      } catch {
-        // Table not created yet or offline, continue with localStorage seamlessly
+    fetchRecommendationsOnce().then((res) => {
+      if (res && isMounted) {
+        setRecommendedKeys(res.rec);
+        setUnrecommendedKeys(res.unrec);
       }
-    };
-
-    fetchRemoteRecommendations();
+    });
 
     const handleUpdate = () => {
       setRecommendedKeys(loadLocalSet(STORAGE_KEY_RECOMMENDED));
