@@ -6,6 +6,8 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
+import { deleteFileFromR2 } from '@/lib/r2Sync';
 import { uploadFileWithProgress } from '@/lib/storageUpload';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { clearCachePrefix } from '@/lib/cacheUtils';
@@ -106,16 +108,16 @@ export const BranchSyllabusCard = ({
       const safeSem = dbSemester.replace(/[^a-zA-Z0-9_-]/g, '_');
       const filePath = `${category}/syllabus/${safeSem}/${Date.now()}-${rand}.pdf`;
 
-      const { filePath: uploadedPath } = await uploadFileWithProgress({
+      const { filePath: uploadedPath, publicUrl: uploadedPublicUrl, storage: uploadedStorage } = await uploadFileWithProgress({
         bucket: 'study-materials',
         filePath,
         file,
         onProgress: (pct) => setUploadProgress(pct),
       });
 
-      const { data: urlData } = supabase.storage
+      const resolvedFileUrl = uploadedPublicUrl || supabase.storage
         .from('study-materials')
-        .getPublicUrl(uploadedPath);
+        .getPublicUrl(uploadedPath).data.publicUrl;
 
       setUploadProgress(98);
       const finalTitle = (uploadTitle || title).trim() || title;
@@ -127,7 +129,7 @@ export const BranchSyllabusCard = ({
         material_type: 'syllabus',
         year: year || null,
         description: subjectName ? `Official Syllabus for ${subjectName} (${dbSemester})` : `Official Syllabus for ${dbSemester}`,
-        file_url: urlData.publicUrl,
+        file_url: resolvedFileUrl,
         file_name: file.name,
         uploaded_by: user.id,
         user_email: user.email || 'admin@studyhub.com',
@@ -139,7 +141,11 @@ export const BranchSyllabusCard = ({
       });
 
       if (insertErr) {
-        await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
+        if (uploadedStorage === 'r2') {
+          await deleteFileFromR2(resolvedFileUrl).catch(() => {});
+        } else {
+          await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
+        }
         throw insertErr;
       }
 
@@ -170,14 +176,14 @@ export const BranchSyllabusCard = ({
 
   const handleDeleteSyllabus = async (id: string) => {
     if (!isOwner) return;
-    if (!window.confirm('Delete this uploaded syllabus?')) return;
+    if (!window.confirm('Delete this uploaded syllabus from storage & database?')) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', id);
-      if (error) throw error;
-      clearCachePrefix('notes');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('studyhub_notes_updated'));
-      }
+      const target = uploadedSyllabi.find((s: any) => s.id === id);
+      await deleteNoteCompletely({
+        id,
+        fileUrl: target?.file_url,
+        fileName: target?.file_name,
+      });
       toast({ title: 'Deleted', description: 'Syllabus removed successfully.' });
       onRefresh?.();
     } catch (err: any) {
