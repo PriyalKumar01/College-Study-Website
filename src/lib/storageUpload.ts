@@ -1,4 +1,5 @@
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client';
+import { uploadFileDirectlyToR2 } from '@/lib/r2Sync';
 
 export interface UploadProgressOptions {
   bucket?: string;
@@ -80,7 +81,22 @@ export async function uploadFileWithProgress({
   file,
   onProgress,
   maxRetries = 3,
-}: UploadProgressOptions): Promise<{ filePath: string }> {
+}: UploadProgressOptions): Promise<{ filePath: string; publicUrl?: string; storage?: 'r2' | 'supabase' }> {
+  // Primary path for study-materials: Upload directly to Cloudflare R2 so no Supabase Storage is used
+  // and no manual "Cloudflare Sync" click is needed! Pending notes remain hidden until Owner approves.
+  if (bucket === 'study-materials') {
+    try {
+      const r2Result = await uploadFileDirectlyToR2({ filePath, file, onProgress });
+      return {
+        filePath: r2Result.key,
+        publicUrl: r2Result.publicUrl,
+        storage: 'r2',
+      };
+    } catch (r2Err) {
+      console.warn('[uploadFileWithProgress] Direct R2 upload unavailable, falling back to Supabase Storage:', r2Err);
+    }
+  }
+
   let accessToken = SUPABASE_PUBLISHABLE_KEY;
   try {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -96,7 +112,8 @@ export async function uploadFileWithProgress({
     attempt++;
     try {
       await uploadOnceViaXHR(bucket, currentPath, file, accessToken, onProgress);
-      return { filePath: currentPath };
+      const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(currentPath);
+      return { filePath: currentPath, publicUrl: urlData?.publicUrl, storage: 'supabase' };
     } catch (err: any) {
       if (
         (err?.message?.includes('already exists') || err?.statusCode === '409') &&
