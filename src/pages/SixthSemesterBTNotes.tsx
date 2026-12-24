@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 6th semester Biotechnology notes
 import { useState } from 'react';
@@ -138,8 +139,8 @@ const SixthSemesterBTNotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this material?')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id, fileName });
+      const error: any = null; const dbError: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
