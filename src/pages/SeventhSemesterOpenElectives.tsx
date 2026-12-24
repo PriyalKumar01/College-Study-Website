@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // 7th semester open electives notes
 import { useState } from 'react';
@@ -308,13 +309,16 @@ const SeventhSemesterOpenElectives = () => {
     }
   });
 
-  const handleDeleteCommunityNote = async (id: string, fileName?: string) => {
+  const handleDeleteCommunityNote = async (id: string, fileName?: string, fileUrl?: string) => {
     if (!user || !isOwner) return;
-    if (!window.confirm('Delete this material?')) return;
+    if (!window.confirm('Delete this material from Cloudflare R2, database & all sections? (Contributor count will NOT decrease.)')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
-      if (error) throw error;
+      const target = communityNotes?.find((n: any) => n.id === id);
+      await deleteNoteCompletely({
+        id,
+        fileUrl: fileUrl || target?.file_url,
+        fileName: fileName || target?.file_name,
+      });
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
     } catch (error: any) {
