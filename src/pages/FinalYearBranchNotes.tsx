@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** Final Year (7th & 8th Semester) specialized engineering branch view */
 import { useState, useMemo } from 'react';
@@ -225,7 +226,7 @@ const FinalYearBranchNotes = () => {
     // Associate notes with each subject
     const withNotes = list.map(sub => {
       if (sub.id === 'pyqs') {
-        const pyqNotes = relevantNotes.filter(n => n.material_type === 'pyqs' || (n.subject && n.subject.toLowerCase().includes('pyq')));
+        const pyqNotes = relevantNotes.filter(n => !isOpenElectiveEntry(n) && (n.material_type === 'pyqs' || (n.subject && n.subject.toLowerCase().includes('pyq'))));
         return { ...sub, notes: pyqNotes };
       }
       if (sub.id === 'assignments') {
@@ -341,8 +342,8 @@ const FinalYearBranchNotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this material?')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id, fileName });
+      const error: any = null; const dbError: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
