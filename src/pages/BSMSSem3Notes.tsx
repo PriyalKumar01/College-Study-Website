@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** BS-MS 3rd Semester scientific curriculum notes */
@@ -263,7 +264,8 @@ const BSMSSem3Notes = () => {
   const handleDeleteCommunityNote = async (id: string) => {
     if (!window.confirm('Delete this user-uploaded material?')) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id });
+      const error: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
