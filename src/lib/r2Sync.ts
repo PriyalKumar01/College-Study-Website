@@ -5,7 +5,7 @@
  * to eliminate browser CORS failures, with direct S3 fallback if needed.
  */
 
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface R2SyncProgress {
@@ -346,4 +346,203 @@ export async function syncRecentNotesToCloudflareR2(
   }
 
   return result;
+}
+
+/**
+ * Checks whether a URL belongs to Cloudflare R2 storage.
+ */
+export function isCloudflareR2Url(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const lower = url.toLowerCase();
+  const creds = getR2Credentials();
+  const publicHost = (() => {
+    try {
+      return new URL(creds.publicUrl).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  })();
+  return (
+    (publicHost && lower.includes(publicHost)) ||
+    lower.includes('.r2.dev') ||
+    lower.includes('.r2.cloudflarestorage.com') ||
+    lower.includes('pub-a7a8e9cce7e14983a69b9c28a6487e28')
+  );
+}
+
+/**
+ * Extracts the R2 object key from a public or S3 endpoint R2 URL.
+ */
+export function extractR2ObjectKey(fileUrl?: string | null): string | null {
+  if (!fileUrl || !isCloudflareR2Url(fileUrl)) return null;
+  try {
+    const parsed = new URL(fileUrl);
+    const creds = getR2Credentials();
+    let key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    if (key.startsWith(`${creds.bucketName}/`)) {
+      key = key.slice(creds.bucketName.length + 1);
+    }
+    return key && !key.includes('..') ? key : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deletes an object from Cloudflare R2 via the server-side Netlify Function,
+ * with a direct S3 fallback when running outside Netlify functions.
+ */
+export async function deleteFileFromR2(fileUrl?: string | null): Promise<{ deleted: boolean; key?: string; error?: string }> {
+  const key = extractR2ObjectKey(fileUrl);
+  if (!key) {
+    return { deleted: false, error: 'Not a valid Cloudflare R2 URL' };
+  }
+
+  const endpoints = ['/.netlify/functions/sync-r2', '/api/sync-r2'];
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', fileUrl, key }),
+      });
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        continue;
+      }
+      const data = await resp.json();
+      if (resp.ok && data?.success) {
+        return { deleted: true, key: data.key || key };
+      }
+      return { deleted: false, key, error: data?.error || `Server delete failed (${resp.status})` };
+    } catch {
+      // Try next endpoint / fallback
+    }
+  }
+
+  // Fallback: direct S3 DeleteObjectCommand
+  try {
+    const creds = getR2Credentials();
+    const s3 = getS3Client();
+    await s3.send(
+      new DeleteObjectCommand({
+        Bucket: creds.bucketName,
+        Key: key,
+      })
+    );
+    return { deleted: true, key };
+  } catch (err: any) {
+    console.error('[deleteFileFromR2] Failed:', err);
+    return { deleted: false, key, error: err?.message || 'R2 deletion failed' };
+  }
+}
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Directly uploads a PDF/file to Cloudflare R2 (zero Supabase Storage usage & no manual sync needed).
+ * 1. Requests a presigned PUT URL from /.netlify/functions/sync-r2 and uploads straight to R2 with progress.
+ * 2. If browser PUT is blocked (e.g. R2 CORS not configured yet) and file <= 4.5 MB, falls back to
+ *    server-side base64 upload via the same function (zero CORS issues).
+ * Throws if neither route is available so caller can gracefully fall back to Supabase Storage.
+ */
+export async function uploadFileDirectlyToR2({
+  filePath,
+  file,
+  onProgress,
+}: {
+  filePath: string;
+  file: File;
+  onProgress?: (percent: number) => void;
+}): Promise<{ publicUrl: string; key: string }> {
+  const cleanPath = filePath.replace(/^\/+/, '');
+  const key = cleanPath.startsWith('study-materials/') ? cleanPath : `study-materials/${cleanPath}`;
+  const contentType = file.type || 'application/pdf';
+  const endpoints = ['/.netlify/functions/sync-r2', '/api/sync-r2'];
+
+  let activeEndpoint: string | null = null;
+  let presignData: { uploadUrl: string; publicUrl: string; key: string } | null = null;
+
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'presign', key, contentType }),
+      });
+      const respType = resp.headers.get('content-type') || '';
+      if (!respType.includes('application/json')) continue;
+      const data = await resp.json();
+      if (resp.ok && data?.success && data?.uploadUrl && data?.publicUrl) {
+        activeEndpoint = endpoint;
+        presignData = data;
+        break;
+      }
+    } catch {
+      // try next endpoint
+    }
+  }
+
+  if (!presignData || !activeEndpoint) {
+    throw new Error('R2 presign endpoint unavailable');
+  }
+
+  // Attempt 1: Direct browser PUT to R2 presigned URL (supports large PDFs, live progress)
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', presignData!.uploadUrl, true);
+      xhr.setRequestHeader('Content-Type', contentType);
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && event.total > 0) {
+          const pct = Math.min(95, Math.max(2, Math.round((event.loaded / event.total) * 95)));
+          onProgress?.(pct);
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          onProgress?.(95);
+          resolve();
+        } else {
+          reject(new Error(`R2 direct PUT failed (${xhr.status})`));
+        }
+      };
+      xhr.onerror = () => reject(new Error('R2 direct PUT blocked by CORS or network error'));
+      xhr.ontimeout = () => reject(new Error('R2 direct PUT timed out'));
+      xhr.send(file);
+    });
+
+    return { publicUrl: presignData.publicUrl, key: presignData.key };
+  } catch (directErr) {
+    // Attempt 2: Zero-CORS server-side base64 upload for PDFs <= 4.5 MB (Netlify body limit safe)
+    const MAX_SERVER_UPLOAD_BYTES = 4.5 * 1024 * 1024;
+    if (file.size <= MAX_SERVER_UPLOAD_BYTES) {
+      onProgress?.(35);
+      const buffer = await file.arrayBuffer();
+      const fileBase64 = arrayBufferToBase64(buffer);
+      onProgress?.(65);
+      const resp = await fetch(activeEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'upload', key, contentType, fileBase64 }),
+      });
+      const respType = resp.headers.get('content-type') || '';
+      if (respType.includes('application/json')) {
+        const data = await resp.json();
+        if (resp.ok && data?.success && data?.publicUrl) {
+          onProgress?.(95);
+          return { publicUrl: data.publicUrl, key: data.key || key };
+        }
+      }
+    }
+    throw directErr;
+  }
 }
