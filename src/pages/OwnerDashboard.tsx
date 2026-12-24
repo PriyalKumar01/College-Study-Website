@@ -38,11 +38,12 @@ import { fetchAllReportedIssues, markIssueAsFixed, deleteReportedIssue, Reported
 import { fetchAllContactRequests, markContactRequestResolved, deleteContactRequest, ContactRequest } from '@/lib/contactRequestsService';
 import CloudflareSyncModal from '@/components/admin/CloudflareSyncModal';
 import { getPendingR2SyncNotes } from '@/lib/r2Sync';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 
 import { BRANCH_SHORT_CODES, normalizeBranchShortCode } from '@/utils/branchNormalizer';
 
 // ── Complete list of branches for Contributor management (15 B.Tech branches + core) ─────────
-const ALL_BRANCHES = BRANCH_SHORT_CODES;
+const ALL_BRANCHES = [...BRANCH_SHORT_CODES].sort((a, b) => a.label.localeCompare(b.label));
 
 // ── Batch options from 2021 to 2040 (displayed as 2028, 2029, 2030 in dropdown) ──────────────
 const BATCH_OPTIONS = Array.from({ length: 2040 - 2021 + 1 }, (_, i) => {
@@ -356,8 +357,8 @@ function AdminRoleCard({ role, rank, currentUserEmail, onRemove, onRefresh }: Ad
                 className="sm:col-span-2 text-sm px-3 py-1.5 rounded-lg border border-border bg-background text-foreground outline-none focus:border-primary transition-colors"
               />
               <Select value={editBranch} onValueChange={setEditBranch}>
-                <SelectTrigger className="text-xs h-9 bg-background">
-                  <SelectValue placeholder="Branch (e.g. ME, CSE)" />
+                <SelectTrigger className="text-xs h-9 bg-background text-foreground">
+                  <SelectValue placeholder="Select Branch" />
                 </SelectTrigger>
                 <SelectContent>
                   {ALL_BRANCHES.map(b => (
@@ -519,7 +520,7 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
 
   // Optimistic display states so UI updates immediately without waiting
   const [displayName, setDisplayName] = useState(contributor.name);
-  const [displayBranch, setDisplayBranch] = useState(contributor.branch);
+  const [displayBranch, setDisplayBranch] = useState(normalizeBranchShortCode(contributor.branch));
   const [displayBatch, setDisplayBatch] = useState(contributor.batch?.replace(/^'+/, '') || '28');
   const [displayCoins, setDisplayCoins] = useState(contributor.coins || 0);
   const [displayLinkedin, setDisplayLinkedin] = useState(contributor.linkedin_url || '');
@@ -527,7 +528,7 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
 
   // Form edit states
   const [editName, setEditName] = useState(contributor.name);
-  const [editBranch, setEditBranch] = useState(contributor.branch);
+  const [editBranch, setEditBranch] = useState(normalizeBranchShortCode(contributor.branch));
   const [editBatch, setEditBatch] = useState(contributor.batch?.replace(/^'+/, '') || '28');
   const [editCoins, setEditCoins] = useState(String(Math.max(0, contributor.coins || 0)));
   const [editLinkedin, setEditLinkedin] = useState(contributor.linkedin_url || '');
@@ -535,15 +536,16 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
 
   // Keep in sync whenever parent re-fetches or passes a fresh contributor
   useEffect(() => {
+    const normBranch = normalizeBranchShortCode(contributor.branch);
     setDisplayName(contributor.name);
-    setDisplayBranch(contributor.branch);
+    setDisplayBranch(normBranch);
     setDisplayBatch(contributor.batch?.replace(/^'+/, '') || '28');
     setDisplayCoins(contributor.coins || 0);
     setDisplayLinkedin(contributor.linkedin_url || '');
     setDisplayImage(contributor.image_url || '');
 
     setEditName(contributor.name);
-    setEditBranch(contributor.branch);
+    setEditBranch(normBranch);
     setEditBatch(contributor.batch?.replace(/^'+/, '') || '28');
     setEditCoins(String(Math.max(0, contributor.coins || 0)));
     setEditLinkedin(contributor.linkedin_url || '');
@@ -632,8 +634,8 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
             />
             {/* Branch dropdown */}
             <Select value={editBranch} onValueChange={setEditBranch}>
-              <SelectTrigger className="text-xs h-9">
-                <SelectValue placeholder="Branch" />
+              <SelectTrigger className="text-xs h-9 bg-background text-foreground">
+                <SelectValue placeholder="Select Branch" />
               </SelectTrigger>
               <SelectContent>
                 {ALL_BRANCHES.map(b => (
@@ -641,6 +643,9 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
                     {b.label}
                   </SelectItem>
                 ))}
+                {editBranch && !ALL_BRANCHES.some(b => b.code === editBranch) && (
+                  <SelectItem value={editBranch} className="text-xs">{editBranch}</SelectItem>
+                )}
               </SelectContent>
             </Select>
 
@@ -697,7 +702,7 @@ function ContributorCard({ contributor, rank, onRefresh }: ContributorCardProps)
               onClick={() => {
                 setEditing(false);
                 setEditName(contributor.name);
-                setEditBranch(contributor.branch);
+                setEditBranch(normalizeBranchShortCode(contributor.branch));
                 setEditBatch(contributor.batch?.replace(/^'+/, '') || '28');
                 setEditCoins(String(Math.max(0, contributor.coins || 0)));
                 setEditLinkedin(contributor.linkedin_url || '');
@@ -1460,27 +1465,31 @@ const OwnerDashboard = () => {
         map.set(info.key, { ...info, count: 1 });
       }
     });
-    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.display.localeCompare(b.display));
+    return Array.from(map.values()).sort((a, b) =>
+      a.display.localeCompare(b.display, undefined, { sensitivity: 'base' })
+    );
   }, [allMaterials, adminRoles]);
 
   const filteredMaterials = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return allMaterials.filter((m) => {
-      const matchesStatus = materialFilter === 'all' || m.status === materialFilter;
-      const mType = (m.material_type || 'notes').toLowerCase();
-      const matchesType = materialTypeFilter === 'all' || mType === materialTypeFilter;
-      const uploader = getMaterialUploaderInfo(m);
-      const matchesUploader = materialUploaderFilter === 'all' || uploader.key === materialUploaderFilter;
-      const matchesSearch =
-        !q ||
-        (m.title || '').toLowerCase().includes(q) ||
-        (m.subject || '').toLowerCase().includes(q) ||
-        (m.semester || '').toLowerCase().includes(q) ||
-        (m.user_email || '').toLowerCase().includes(q) ||
-        (m.user_name || '').toLowerCase().includes(q) ||
-        uploader.display.toLowerCase().includes(q);
-      return matchesStatus && matchesType && matchesUploader && matchesSearch;
-    });
+    return allMaterials
+      .filter((m) => {
+        const matchesStatus = materialFilter === 'all' || m.status === materialFilter;
+        const mType = (m.material_type || 'notes').toLowerCase();
+        const matchesType = materialTypeFilter === 'all' || mType === materialTypeFilter;
+        const uploader = getMaterialUploaderInfo(m);
+        const matchesUploader = materialUploaderFilter === 'all' || uploader.key === materialUploaderFilter;
+        const matchesSearch =
+          !q ||
+          (m.title || '').toLowerCase().includes(q) ||
+          (m.subject || '').toLowerCase().includes(q) ||
+          (m.semester || '').toLowerCase().includes(q) ||
+          (m.user_email || '').toLowerCase().includes(q) ||
+          (m.user_name || '').toLowerCase().includes(q) ||
+          uploader.display.toLowerCase().includes(q);
+        return matchesStatus && matchesType && matchesUploader && matchesSearch;
+      })
+      .sort((a, b) => new Date(b.uploaded_at || 0).getTime() - new Date(a.uploaded_at || 0).getTime());
   }, [allMaterials, materialFilter, materialTypeFilter, materialUploaderFilter, searchQuery, adminRoles]);
 
   useEffect(() => {
@@ -1666,6 +1675,9 @@ const OwnerDashboard = () => {
       toast({ title: '🔔 Notification sent!', description: 'All users will see it in the notification bell.' });
       setNotifTitle('');
       setNotifBody('');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('studyhub_notifications_updated'));
+      }
       fetchNotifications();
     } catch (err: any) {
       toast({ title: 'Failed to send', description: err.message, variant: 'destructive' });
@@ -1676,6 +1688,9 @@ const OwnerDashboard = () => {
 
   const handleDeleteNotification = async (id: string) => {
     await (supabase as any).from('notifications').delete().eq('id', id);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('studyhub_notifications_updated'));
+    }
     fetchNotifications();
   };
 
@@ -2782,15 +2797,22 @@ const OwnerDashboard = () => {
   };
 
   const handleDeleteMaterial = async (noteId: string) => {
-    if (!confirm('Are you sure you want to permanently delete this material?')) return;
+    if (!confirm('Are you sure you want to permanently delete this material from Cloudflare R2, Supabase, and all sections? (Contributor count will NOT decrease.)')) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', noteId);
-      if (error) throw error;
-      clearCachePrefix('notes');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('studyhub_notes_updated'));
-      }
-      toast({ title: 'Deleted', description: 'Material removed successfully.' });
+      const target = allMaterials.find(m => m.id === noteId) || pendingMaterials.find(m => m.id === noteId);
+      const res = await deleteNoteCompletely({
+        id: noteId,
+        fileUrl: target?.file_url,
+        fileName: target?.file_name,
+      });
+      toast({
+        title: 'Deleted',
+        description: res.deletedFromR2
+          ? 'Material deleted from Cloudflare R2, database & all dashboards. Contributor count unchanged.'
+          : 'Material removed from database & all dashboards. Contributor count unchanged.',
+      });
+      setAllMaterials(prev => prev.filter(m => m.id !== noteId));
+      setPendingMaterials(prev => prev.filter(m => m.id !== noteId));
       fetchAllMaterials();
       fetchPendingMaterials();
     } catch (err: any) {
@@ -4294,8 +4316,8 @@ const OwnerDashboard = () => {
                     value={newContrib.branch}
                     onValueChange={(val) => setNewContrib(prev => ({ ...prev, branch: val }))}
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Branch *" />
+                    <SelectTrigger className="bg-background text-foreground">
+                      <SelectValue placeholder="Select Branch *" />
                     </SelectTrigger>
                     <SelectContent>
                       {ALL_BRANCHES.map(b => (
@@ -4550,14 +4572,14 @@ const OwnerDashboard = () => {
                   aria-label="Filter by material category"
                 >
                   <option value="all">All Categories</option>
-                  <option value="notes">Notes</option>
-                  <option value="pyqs">PYQs</option>
                   <option value="assignments">Assignments</option>
-                  <option value="syllabus">Syllabus</option>
-                  <option value="instructions">Instructions</option>
-                  <option value="playlist">Playlists</option>
                   <option value="book">Books</option>
+                  <option value="instructions">Instructions</option>
+                  <option value="notes">Notes</option>
+                  <option value="playlist">Playlists</option>
                   <option value="practical_file">Practical Files</option>
+                  <option value="pyqs">PYQs</option>
+                  <option value="syllabus">Syllabus</option>
                 </select>
 
                 {/* Uploaded By filter ("Name (email)") */}
