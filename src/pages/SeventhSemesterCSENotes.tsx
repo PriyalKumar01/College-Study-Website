@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 // Syllabus: computer science seventh semester core curriculum
@@ -198,11 +199,11 @@ const SeventhSemesterCSENotes = () => {
           cnDescNorm.includes('openelective')
         );
       }
+      // Guard: Open Elective (OE-I, OE-II, OE-III) PYQs & notes must ONLY appear in their own OE section
+      if (isOpenElectiveEntry(cn)) return false;
+
       if (sub.id === 'pyqs') return cn.material_type === 'pyqs' || cnSubNorm.includes('pyq') || cnSubNorm.includes('previousyear');
       if (sub.id === 'assignments') return cn.material_type === 'assignments' || cnSubNorm.includes('assignment');
-
-      // Guard: Open Elective entries must never leak into regular core/PE subjects
-      if (isOpenElectiveEntry(cn)) return false;
 
       if (sub.id === 'seminar') return cnSubNorm.includes('seminar');
       if (sub.id === 'industrial_training') return cnSubNorm.includes('industrialtraining');
@@ -252,8 +253,8 @@ const SeventhSemesterCSENotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this material?')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id, fileName });
+      const error: any = null; const dbError: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
