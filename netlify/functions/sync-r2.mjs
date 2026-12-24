@@ -1,4 +1,5 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 function getR2Config() {
   const endpoint =
@@ -162,6 +163,121 @@ export async function syncSingleFileToR2(fileUrl) {
   };
 }
 
+export async function deleteSingleFileFromR2({ fileUrl, key: rawKey }) {
+  const config = getR2Config();
+  let key = typeof rawKey === 'string' ? rawKey.trim().replace(/^\/+/, '') : '';
+
+  if (!key && fileUrl && typeof fileUrl === 'string') {
+    let parsed;
+    try {
+      parsed = new URL(fileUrl);
+    } catch {
+      throw new Error('Invalid fileUrl for deletion');
+    }
+
+    const publicHost = new URL(config.publicUrl).hostname;
+    const endpointHost = new URL(config.endpoint).hostname;
+    const isAllowedHost =
+      parsed.hostname === publicHost ||
+      parsed.hostname === endpointHost ||
+      parsed.hostname.endsWith('.r2.dev') ||
+      parsed.hostname.endsWith('.r2.cloudflarestorage.com');
+
+    if (!isAllowedHost) {
+      throw new Error(`Unsupported R2 host for deletion: ${parsed.hostname}`);
+    }
+
+    key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    // Strip bucket prefix if URL came from r2.cloudflarestorage.com/<bucket>/<key>
+    if (key.startsWith(`${config.bucketName}/`)) {
+      key = key.slice(config.bucketName.length + 1);
+    }
+  }
+
+  if (!key || key.includes('..')) {
+    throw new Error('Missing or invalid R2 object key');
+  }
+
+  const s3 = getS3(config);
+  await s3.send(
+    new DeleteObjectCommand({
+      Bucket: config.bucketName,
+      Key: key,
+    })
+  );
+
+  return {
+    success: true,
+    deleted: true,
+    key,
+  };
+}
+
+export async function createR2PresignedUpload({ key: rawKey, contentType = 'application/pdf' }) {
+  const config = getR2Config();
+  const cleanKey = String(rawKey || '').trim().replace(/^\/+/, '');
+  if (!cleanKey || cleanKey.includes('..')) {
+    throw new Error('Invalid R2 upload key');
+  }
+  const key = cleanKey.startsWith('study-materials/') ? cleanKey : `study-materials/${cleanKey}`;
+  const encodedKey = key.split('/').map((part) => encodeURIComponent(part)).join('/');
+  const publicUrl = `${config.publicUrl}/${encodedKey}`;
+  const s3 = getS3(config);
+
+  const uploadUrl = await getSignedUrl(
+    s3,
+    new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: key,
+      ContentType: contentType || 'application/pdf',
+      CacheControl: 'public, max-age=31536000, immutable',
+    }),
+    { expiresIn: 900 }
+  );
+
+  return {
+    success: true,
+    uploadUrl,
+    publicUrl,
+    key,
+  };
+}
+
+export async function uploadBase64ToR2({ key: rawKey, contentType = 'application/pdf', fileBase64 }) {
+  const config = getR2Config();
+  const cleanKey = String(rawKey || '').trim().replace(/^\/+/, '');
+  if (!cleanKey || cleanKey.includes('..')) {
+    throw new Error('Invalid R2 upload key');
+  }
+  if (!fileBase64 || typeof fileBase64 !== 'string') {
+    throw new Error('Missing fileBase64 payload');
+  }
+  const key = cleanKey.startsWith('study-materials/') ? cleanKey : `study-materials/${cleanKey}`;
+  const buffer = Buffer.from(fileBase64, 'base64');
+  if (buffer.length === 0) {
+    throw new Error('Empty upload buffer');
+  }
+
+  const s3 = getS3(config);
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: config.bucketName,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType || 'application/pdf',
+      CacheControl: 'public, max-age=31536000, immutable',
+    })
+  );
+
+  const encodedKey = key.split('/').map((part) => encodeURIComponent(part)).join('/');
+  return {
+    success: true,
+    publicUrl: `${config.publicUrl}/${encodedKey}`,
+    key,
+    bytes: buffer.length,
+  };
+}
+
 export const handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers: CORS_HEADERS, body: '' };
@@ -173,13 +289,29 @@ export const handler = async (event) => {
 
   try {
     const body = JSON.parse(event.body || '{}');
+    if (body.action === 'delete') {
+      const result = await deleteSingleFileFromR2({ fileUrl: body.fileUrl, key: body.key });
+      return jsonResponse(200, result);
+    }
+    if (body.action === 'presign') {
+      const result = await createR2PresignedUpload({ key: body.key, contentType: body.contentType });
+      return jsonResponse(200, result);
+    }
+    if (body.action === 'upload') {
+      const result = await uploadBase64ToR2({
+        key: body.key,
+        contentType: body.contentType,
+        fileBase64: body.fileBase64,
+      });
+      return jsonResponse(200, result);
+    }
     const result = await syncSingleFileToR2(body.fileUrl);
     return jsonResponse(200, result);
   } catch (err) {
     console.error('sync-r2 error:', err);
     return jsonResponse(500, {
       success: false,
-      error: err?.message || 'Internal server error during R2 sync',
+      error: err?.message || 'Internal server error during R2 operation',
     });
   }
 };
