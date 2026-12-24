@@ -15,13 +15,17 @@ interface Notification {
   is_active: boolean;
 }
 
+const NOTIF_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours — notifications are rare; drastically cuts Supabase logs & egress
+const NOTIF_CACHE_KEY = 'cached_notifications_v2';
+const NOTIF_TIME_KEY = 'cached_notifications_v2_time';
+
 export default function NotificationBell() {
   const { user, isOwner } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>(() => {
     try {
-      const cached = sessionStorage.getItem('cached_notifications');
-      const time = sessionStorage.getItem('cached_notifications_time');
-      if (cached && time && Date.now() - Number(time) < 5 * 60 * 1000) {
+      const cached = localStorage.getItem(NOTIF_CACHE_KEY);
+      const time = localStorage.getItem(NOTIF_TIME_KEY);
+      if (cached && time && Date.now() - Number(time) < NOTIF_CACHE_TTL_MS) {
         return JSON.parse(cached);
       }
     } catch {
@@ -42,15 +46,17 @@ export default function NotificationBell() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const fetchNotifications = async () => {
-    try {
-      const cached = sessionStorage.getItem('cached_notifications');
-      const time = sessionStorage.getItem('cached_notifications_time');
-      if (cached && time && Date.now() - Number(time) < 5 * 60 * 1000) {
-        return;
+  const fetchNotifications = async (force = false) => {
+    if (!force) {
+      try {
+        const cached = localStorage.getItem(NOTIF_CACHE_KEY);
+        const time = localStorage.getItem(NOTIF_TIME_KEY);
+        if (cached && time && Date.now() - Number(time) < NOTIF_CACHE_TTL_MS) {
+          return;
+        }
+      } catch {
+        // Ignore cache access error
       }
-    } catch {
-      // Ignore cache access error
     }
 
     const { data } = await (supabase as any)
@@ -62,28 +68,50 @@ export default function NotificationBell() {
     if (data) {
       setNotifications(data as Notification[]);
       try {
-        sessionStorage.setItem('cached_notifications', JSON.stringify(data));
-        sessionStorage.setItem('cached_notifications_time', String(Date.now()));
+        localStorage.setItem(NOTIF_CACHE_KEY, JSON.stringify(data));
+        localStorage.setItem(NOTIF_TIME_KEY, String(Date.now()));
       } catch {
         // Ignore cache storage error
       }
     }
   };
 
-  // Fetch notifications on mount
-  useEffect(() => { fetchNotifications(); }, []);
+  // Fetch notifications on mount (only if 24h cache expired) & listen for owner updates
+  useEffect(() => {
+    fetchNotifications();
+    const handleNotifUpdate = () => fetchNotifications(true);
+    window.addEventListener('studyhub_notifications_updated', handleNotifUpdate);
+    return () => window.removeEventListener('studyhub_notifications_updated', handleNotifUpdate);
+  }, []);
 
-  // Fetch read IDs for logged-in users
+  // Fetch read IDs for logged-in users (cached 24h per user in localStorage to minimize Supabase API logs)
   useEffect(() => {
     if (!user) return;
-    const fetch = async () => {
+    const cacheKey = `cached_notif_reads_v2_${user.id}`;
+    const timeKey = `${cacheKey}_time`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      const time = localStorage.getItem(timeKey);
+      if (cached && time && Date.now() - Number(time) < NOTIF_CACHE_TTL_MS) {
+        setReadIds(new Set(JSON.parse(cached)));
+        return;
+      }
+    } catch {}
+    const fetchReads = async () => {
       const { data } = await (supabase as any)
         .from('user_notification_reads')
         .select('notification_id')
         .eq('user_id', user.id);
-      if (data) setReadIds(new Set((data as any[]).map(r => r.notification_id)));
+      if (data) {
+        const ids = (data as any[]).map(r => r.notification_id);
+        setReadIds(new Set(ids));
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(ids));
+          localStorage.setItem(timeKey, String(Date.now()));
+        } catch {}
+      }
     };
-    fetch();
+    fetchReads();
   }, [user]);
 
   const unreadCount = notifications.filter(n => !readIds.has(n.id)).length;
@@ -97,6 +125,10 @@ export default function NotificationBell() {
     setReadIds(prev => {
       const next = new Set(prev);
       unread.forEach(n => next.add(n.id));
+      try {
+        localStorage.setItem(`cached_notif_reads_v2_${user.id}`, JSON.stringify(Array.from(next)));
+        localStorage.setItem(`cached_notif_reads_v2_${user.id}_time`, String(Date.now()));
+      } catch {}
       return next;
     });
   };
@@ -110,7 +142,14 @@ export default function NotificationBell() {
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     await (supabase as any).from('notifications').delete().eq('id', id);
-    setNotifications(prev => prev.filter(n => n.id !== id));
+    setNotifications(prev => {
+      const next = prev.filter(n => n.id !== id);
+      try {
+        localStorage.setItem(NOTIF_CACHE_KEY, JSON.stringify(next));
+        localStorage.setItem(NOTIF_TIME_KEY, String(Date.now()));
+      } catch {}
+      return next;
+    });
   };
 
   const timeAgo = (iso: string) => {
