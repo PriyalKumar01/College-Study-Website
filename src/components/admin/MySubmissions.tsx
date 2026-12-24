@@ -66,6 +66,9 @@ const MySubmissions = ({ refreshTrigger }: MySubmissionsProps) => {
 
   useEffect(() => {
     fetchSubmissions();
+    const handleNotesUpdate = () => fetchSubmissions();
+    window.addEventListener('studyhub_notes_updated', handleNotesUpdate);
+    return () => window.removeEventListener('studyhub_notes_updated', handleNotesUpdate);
   }, [user, refreshTrigger]);
 
   if (loading) {
