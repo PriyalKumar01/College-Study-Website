@@ -872,16 +872,28 @@ const ALL_OE_COURSE_NAMES = new Set(
 );
 const ALL_OE_CODES = OPEN_ELECTIVE_II_SUBJECTS.map((oe) => oe.id.toLowerCase());
 
-export function isOpenElectiveEntry(row: { subject?: string | null; description?: string | null }): boolean {
+export function isOpenElectiveEntry(row: { subject?: string | null; description?: string | null; title?: string | null }): boolean {
   const sub = (row?.subject || '').trim().toLowerCase();
   const desc = (row?.description || '').trim().toLowerCase();
-  if (desc.includes('open elective:') || desc.includes('(oe-i)') || desc.includes('(oe-ii)')) {
+  const title = (row?.title || '').trim().toLowerCase();
+  const combined = `${sub} ${desc} ${title}`;
+
+  if (
+    desc.includes('open elective:') ||
+    desc.includes('(oe-i)') ||
+    desc.includes('(oe-ii)') ||
+    desc.includes('(oe-iii)') ||
+    /\bopen\s+elective(?:\s*[-\s]?(?:i|ii|iii|1|2|3))?\b/i.test(combined) ||
+    /\boe\s*[-\s]?(?:iii|ii|i|3|2|1)\b/i.test(sub) ||
+    /\boe\s*[-\s]?(?:iii|ii|i|3|2|1)\b/i.test(desc)
+  ) {
     return true;
   }
   if (sub && ALL_OE_COURSE_NAMES.has(sub)) {
     return true;
   }
-  if (ALL_OE_CODES.some(code => sub.includes(code) || desc.includes(code))) {
+  // Check OE subject names in title only if explicitly marked with an OE course code or exact name
+  if (ALL_OE_CODES.some(code => sub.includes(code) || desc.includes(code) || title.includes(code))) {
     return true;
   }
   return false;
@@ -1189,6 +1201,8 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
         return options.customMatcher(cn, sub);
       }
       if (isPyqCard) {
+        // Open Elective (OE-I, OE-II, OE-III) PYQs must ONLY appear in their dedicated OE section
+        if (isOpenElectiveEntry(cn)) return false;
         return (
           cn.material_type === 'pyqs' ||
           (cn.subject && (cn.subject.toLowerCase().includes('pyq') || cn.subject.toLowerCase().includes('previous year')))
