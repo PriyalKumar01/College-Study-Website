@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 /** HBTU BBA 3-year semester course materials and syllabus viewer */
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -425,7 +426,8 @@ const BBANotes = () => {
       if (fileName) {
         await supabase.storage.from('study-materials').remove([fileName]);
       }
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id });
+      const error: any = null;
       if (error) throw error;
 
       toast({ title: 'Material Deleted', description: 'The study material has been removed.' });
