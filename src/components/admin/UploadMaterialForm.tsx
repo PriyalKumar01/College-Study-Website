@@ -18,6 +18,7 @@ import {
   Sparkles, ChevronRight, ChevronDown, ChevronUp, Plus, Pencil, Trash2, Star, RotateCcw, ListChecks, Play, Link2, Clock
 } from 'lucide-react';
 import { uploadFileWithProgress } from '@/lib/storageUpload';
+import { deleteFileFromR2 } from '@/lib/r2Sync';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
   getSubjects, getSemesters, getAllCatalogSubjectEntries, SubjectInfo,
@@ -50,6 +51,8 @@ import { syncContributorCount } from '@/lib/contributorSync';
 import { MilestoneCelebrationModal } from '@/components/MilestoneCelebrationModal';
 import { isLeagueMilestone, getLeagueUpgradeInfo } from '@/lib/contributorBadgeUtils';
 import { useRecommendations } from '@/hooks/useRecommendations';
+import { getShortSubjectTitle } from '@/utils/firstYearTitleUtils';
+import { parseAdminDetails } from '@/lib/contributorSync';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="h-5 w-5" />,
@@ -88,6 +91,11 @@ interface UploadQueueItem {
     finalTitle: string;
     finalDescription: string | null;
     markAsBest: boolean;
+    uploaderOverride?: {
+      name: string;
+      email: string;
+      uploadedBy?: string | null;
+    } | null;
   };
 }
 
@@ -132,6 +140,50 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [uploadQueue, setUploadQueue] = useState<UploadQueueItem[]>([]);
   const [queueCollapsed, setQueueCollapsed] = useState(false);
   const processingJobRef = useRef<string | null>(null);
+
+  // Owner-only "Uploaded by" admin attribution selector (alphabetically sorted)
+  const [adminUploaders, setAdminUploaders] = useState<Array<{ key: string; name: string; email: string; display: string }>>([]);
+  const [selectedUploaderEmail, setSelectedUploaderEmail] = useState<string>('__self__');
+
+  useEffect(() => {
+    if (!isOwner) return;
+    let cancelled = false;
+    const loadAdmins = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('admin_roles')
+          .select('user_email, user_name, role')
+          .neq('role', 'removed');
+        if (error || cancelled || !data) return;
+
+        const map = new Map<string, { key: string; name: string; email: string; display: string }>();
+        data.forEach((row: any) => {
+          const email = (row.user_email || '').trim().toLowerCase();
+          if (!email) return;
+          const parsed = parseAdminDetails(row.user_name);
+          const cleanName = (parsed.name || row.user_name || email.split('@')[0]).trim();
+          map.set(email, {
+            key: email,
+            name: cleanName,
+            email,
+            display: `${cleanName} (${email})`,
+          });
+        });
+
+        const sorted = Array.from(map.values()).sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||
+          a.email.localeCompare(b.email, undefined, { sensitivity: 'base' })
+        );
+        if (!cancelled) setAdminUploaders(sorted);
+      } catch (err) {
+        console.warn('[UploadMaterialForm] Could not load admin_roles for uploader dropdown:', err);
+      }
+    };
+    loadAdmins();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner]);
 
   // Instructions builder state
   const [instrTitle, setInstrTitle] = useState('');
@@ -232,14 +284,15 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const isPyqMode =
     materialType === 'pyqs' || subject === 'Previous Year Questions' || subject === 'Previous Year Questions (PYQs)';
 
-  // Auto-build title for PYQs with Subject + Exam Type + Academic Year
+  // Auto-build title for PYQs with Short Subject + Exam Type + Academic Year
   const autoPyqTitle = useMemo(() => {
     if (!isPyqMode) return title;
     if (pyqExamType === 'Other') return pyqCustomTitle;
     const yearPart = pyqAcademicYear ? `(${pyqAcademicYear})` : '';
     const examPart = pyqExamType || "PYQ's";
-    const displaySubject = isOeSelected && oeSubject ? oeSubject : subject;
-    if (displaySubject && displaySubject !== 'Previous Year Questions' && displaySubject !== 'Previous Year Questions (PYQs)') {
+    const rawDisplaySubject = isOeSelected && oeSubject ? oeSubject : subject;
+    const displaySubject = getShortSubjectTitle(rawDisplaySubject);
+    if (displaySubject && rawDisplaySubject !== 'Previous Year Questions' && rawDisplaySubject !== 'Previous Year Questions (PYQs)') {
       return `${displaySubject} ${examPart} ${yearPart}`.trim();
     }
     return `${examPart} ${yearPart}`.trim();
@@ -872,7 +925,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       const rand = Math.random().toString(36).slice(2, 10);
       const filePath = `${safeCat}/${safeBranch}/${safeSem}/${Date.now()}-${rand}.${fileExt}`;
 
-      const { filePath: uploadedPath } = await uploadFileWithProgress({
+      const { filePath: uploadedPath, publicUrl: uploadedPublicUrl, storage: uploadedStorage } = await uploadFileWithProgress({
         bucket: 'study-materials',
         filePath,
         file: payload.file,
@@ -883,9 +936,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
       updateQueueItem(job.id, { status: 'saving', progress: 97 });
 
-      const { data: urlData } = supabase.storage
-        .from('study-materials')
-        .getPublicUrl(uploadedPath);
+      const resolvedFileUrl =
+        uploadedPublicUrl ||
+        supabase.storage.from('study-materials').getPublicUrl(uploadedPath).data.publicUrl;
 
       let previousCount = 0;
       let alreadyInContributorList = false;
@@ -929,6 +982,35 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               ? payload.oeSubject
               : (payload.subject || payload.category);
 
+      // Resolve target uploader identity (Owner can attribute uploads to another admin)
+      const selfName = currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin';
+      const selfEmail = currentUser?.email || 'admin@studyhub.com';
+      const selfId = currentUser?.id || 'admin';
+      let finalUploadedBy = selfId;
+      let finalUserEmail = selfEmail;
+      let finalUserName = selfName;
+
+      if (isOwner && payload.uploaderOverride?.email) {
+        finalUserEmail = payload.uploaderOverride.email;
+        finalUserName = payload.uploaderOverride.name || payload.uploaderOverride.email.split('@')[0];
+        if (payload.uploaderOverride.uploadedBy) {
+          finalUploadedBy = payload.uploaderOverride.uploadedBy;
+        } else {
+          try {
+            const { data: matchedProfile } = await (supabase as any)
+              .from('profiles')
+              .select('id')
+              .ilike('email', finalUserEmail)
+              .maybeSingle();
+            if (matchedProfile?.id) {
+              finalUploadedBy = matchedProfile.id;
+            }
+          } catch {
+            // fallback keeps owner id while user_email matches admin's MySubmissions query
+          }
+        }
+      }
+
       const { data: insertedNote, error: insertError } = await supabase
         .from('notes')
         .insert({
@@ -938,11 +1020,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           material_type: payload.finalMaterialType,
           year: payload.year || null,
           description: payload.finalDescription,
-          file_url: urlData.publicUrl,
+          file_url: resolvedFileUrl,
           file_name: payload.file.name,
-          uploaded_by: currentUser?.id || 'admin',
-          user_email: currentUser?.email || 'admin@studyhub.com',
-          user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+          uploaded_by: finalUploadedBy,
+          user_email: finalUserEmail,
+          user_name: finalUserName,
           status: isOwner ? 'approved' : 'pending',
           approved: isOwner ? true : false,
           approved_at: isOwner ? new Date().toISOString() : null,
@@ -952,12 +1034,16 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         .maybeSingle();
 
       if (insertError) {
-        await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
+        if (uploadedStorage === 'r2') {
+          await deleteFileFromR2(resolvedFileUrl).catch(() => {});
+        } else {
+          await supabase.storage.from('study-materials').remove([uploadedPath]).catch(() => {});
+        }
         throw insertError;
       }
 
       if (isOwner && payload.markAsBest) {
-        const recNote = { id: insertedNote?.id, url: urlData.publicUrl, title: payload.finalTitle };
+        const recNote = { id: insertedNote?.id, url: resolvedFileUrl, title: payload.finalTitle };
         if (!isRecommended(recNote)) {
           await toggleRecommendation(recNote);
         }
@@ -1040,6 +1126,33 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         const dbSemester = getDbSemester(category, semester, isFirstYear ? 'ALL' : branch);
 
+        // Resolve owner-selected uploader attribution if any
+        const selfName = currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin';
+        const selfEmail = currentUser?.email || 'admin@studyhub.com';
+        let finalUploadedBy = currentUser?.id || 'admin';
+        let finalUserEmail = selfEmail;
+        let finalUserName = selfName;
+        const chosenAdmin =
+          isOwner && selectedUploaderEmail !== '__self__'
+            ? adminUploaders.find(a => a.email === selectedUploaderEmail)
+            : null;
+        if (chosenAdmin) {
+          finalUserEmail = chosenAdmin.email;
+          finalUserName = chosenAdmin.name;
+          try {
+            const { data: matchedProfile } = await (supabase as any)
+              .from('profiles')
+              .select('id')
+              .ilike('email', chosenAdmin.email)
+              .maybeSingle();
+            if (matchedProfile?.id) {
+              finalUploadedBy = matchedProfile.id;
+            }
+          } catch {
+            // fallback keeps owner id while user_email matches admin's MySubmissions query
+          }
+        }
+
         if (isInstructionsMode) {
           const finalInstrTitle = instrTitle.trim();
           const serializedInstr = serializeInstructionsPayload(instrIntro, instrPoints);
@@ -1053,9 +1166,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             description: serializedInstr,
             file_url: 'instruction://point-wise',
             file_name: 'instructions.json',
-            uploaded_by: currentUser?.id || 'admin',
-            user_email: currentUser?.email || 'admin@studyhub.com',
-            user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+            uploaded_by: finalUploadedBy,
+            user_email: finalUserEmail,
+            user_name: finalUserName,
             status: isOwner ? 'approved' : 'pending',
             approved: isOwner ? true : false,
             approved_at: isOwner ? new Date().toISOString() : null,
@@ -1108,9 +1221,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               description: playlistDesc || null,
               file_url: cleanUrl,
               file_name: playlistType === 'oneshot' ? 'playlist_oneshot' : 'playlist_detailed',
-              uploaded_by: currentUser?.id || 'admin',
-              user_email: currentUser?.email || 'admin@studyhub.com',
-              user_name: currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin',
+              uploaded_by: finalUploadedBy,
+              user_email: finalUserEmail,
+              user_name: finalUserName,
               status: isOwner ? 'approved' : 'pending',
               approved: isOwner ? true : false,
               approved_at: isOwner ? new Date().toISOString() : null,
@@ -1165,6 +1278,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
       : oeDescription;
 
+    const chosenAdmin =
+      isOwner && selectedUploaderEmail !== '__self__'
+        ? adminUploaders.find(a => a.email === selectedUploaderEmail)
+        : null;
+
     const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const newJob: UploadQueueItem = {
       id: jobId,
@@ -1189,6 +1307,9 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         finalTitle,
         finalDescription,
         markAsBest,
+        uploaderOverride: chosenAdmin
+          ? { name: chosenAdmin.name, email: chosenAdmin.email }
+          : null,
       },
     };
 
@@ -2433,7 +2554,13 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 id="upload-title"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                placeholder={isOeSelected && oeSubject ? `e.g., ${oeSubject} Unit-1 Complete Notes` : "e.g., Unit-1 Complete Notes, Assignment 2024"}
+                placeholder={
+                  isOeSelected && oeSubject
+                    ? `e.g., ${oeSubject} Unit-1 Complete Notes`
+                    : isFirstYear && subject
+                      ? `e.g., ${getShortSubjectTitle(subject)} Unit-1 Complete Notes`
+                      : "e.g., Unit-1 Complete Notes, Assignment 2024"
+                }
                 className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md"
               />
             </div>
@@ -2531,6 +2658,34 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
             </div>
           )}
             </>
+          )}
+
+          {isOwner && (
+            <div className="space-y-1.5">
+              <Label htmlFor="owner-uploaded-by" className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+                Uploaded by <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">Owner Only</span>
+              </Label>
+              <Select value={selectedUploaderEmail} onValueChange={setSelectedUploaderEmail}>
+                <SelectTrigger id="owner-uploaded-by" className="h-9 sm:h-10 bg-background border-border text-foreground text-xs sm:text-sm rounded-md">
+                  <SelectValue placeholder="Select uploader..." />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-border text-foreground rounded-md max-h-64">
+                  <SelectItem value="__self__" className="text-xs sm:text-sm">
+                    {user?.user_metadata?.first_name || user?.email?.split('@')[0] || 'Priyal'} ({user?.email || 'owner'}) — Myself
+                  </SelectItem>
+                  {adminUploaders
+                    .filter(a => a.email !== (user?.email || '').toLowerCase())
+                    .map(admin => (
+                      <SelectItem key={admin.key} value={admin.email} className="text-xs sm:text-sm">
+                        {admin.display}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-muted-foreground">
+                Selected admin&apos;s name will appear on the website and this upload will show in their <strong>My Submissions</strong>.
+              </p>
+            </div>
           )}
 
           {/* Submit Button */}
