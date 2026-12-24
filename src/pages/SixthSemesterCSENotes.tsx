@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** 6th Semester Computer Science and Engineering course notes */
 // Syllabus: computer science sixth semester core curriculum
@@ -8,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Eye } from 'lucide-react';
@@ -270,6 +271,7 @@ const SixthSemesterCSENotes = () => {
         .filter((cn) => {
           if ((sub as any).isSpecial) return false;
           if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
+            if (isOpenElectiveEntry(cn)) return false;
             return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
           }
           if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
@@ -298,8 +300,8 @@ const SixthSemesterCSENotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this material?')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id, fileName });
+      const error: any = null; const dbError: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
