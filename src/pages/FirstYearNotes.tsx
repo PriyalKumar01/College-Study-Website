@@ -56,6 +56,8 @@ import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
+import { formatDisplayNoteTitle } from '@/utils/firstYearTitleUtils';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
@@ -1095,17 +1097,17 @@ const FirstYearNotes = () => {
     return sub?.playlists || { detailed: [], oneshot: [], workshop: [] };
   };
 
-  const handleDeleteCommunityNote = async (id: string, fileName?: string) => {
+  const handleDeleteCommunityNote = async (id: string, fileName?: string, fileUrl?: string) => {
     if (!user || !isOwner) return;
-    if (!window.confirm('Delete this user-uploaded material?')) return;
+    if (!window.confirm('Delete this material from Cloudflare R2, database & all sections? (Contributor count will NOT decrease.)')) return;
     try {
-      if (fileName) {
-        const { error: storageError } = await supabase.storage.from('study-materials').remove([fileName]);
-        if (storageError) console.error('Storage deletion error:', storageError);
-      }
-      const { error: dbError } = await supabase.from('notes').delete().eq('id', id);
-      if (dbError) throw dbError;
-      toast({ title: "Deleted securely", description: "Material removed successfully." });
+      const res = await deleteNoteCompletely({ id, fileUrl, fileName });
+      toast({
+        title: "Deleted securely",
+        description: res.deletedFromR2
+          ? "Material removed from Cloudflare R2 & database."
+          : "Material removed successfully.",
+      });
       refreshNotes();
     } catch (error: any) {
       toast({ title: "Deletion failed", description: error.message, variant: 'destructive' });
@@ -1192,40 +1194,43 @@ const FirstYearNotes = () => {
                   transition={{ delay: index * 0.02, duration: 0.25 }}
                 >
                   <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col justify-between gap-3 h-full relative">
-                    <RecommendationBadge note={note} />
-                    {note.isCommunity && isOwner && (
-                      <button
-                        className={`absolute top-3 ${note.recommended ? 'left-3' : 'right-3'} text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-md transition-colors z-10`}
-                        onClick={() => handleDeleteCommunityNote(note.id!, note.fileName)}
-                        title="Delete material"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
                     <div className="flex-1 flex flex-col">
-                      <div className={`flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] ${note.isCommunity && isOwner && note.recommended ? 'pl-8 pr-20' : 'pr-20'}`}>
-                        <PdfCardBadge />
-                        {note.isCommunity && (
-                          <span className="text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 whitespace-nowrap">
-                            Community
-                          </span>
-                        )}
-                        {note.materialType && (
-                          <span className="text-[10px] font-bold tracking-wide uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap">
-                            {note.materialType === 'pyqs'
-                              ? 'PYQ'
-                              : note.materialType === 'assignments'
-                                ? 'Assignment'
-                                : note.materialType === 'book'
-                                  ? 'Book'
-                                  : note.materialType === 'practical_file'
-                                    ? 'Lab File'
-                                    : 'Notes'}
-                          </span>
-                        )}
+                      <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
+                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                          {note.isCommunity && isOwner && (
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
+                              onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
+                              title="Delete material"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          <PdfCardBadge />
+                          {note.isCommunity && (
+                            <span className="text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 whitespace-nowrap">
+                              Community
+                            </span>
+                          )}
+                          {note.materialType && (
+                            <span className="text-[10px] font-bold tracking-wide uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap">
+                              {note.materialType === 'pyqs'
+                                ? 'PYQ'
+                                : note.materialType === 'assignments'
+                                  ? 'Assignment'
+                                  : note.materialType === 'book'
+                                    ? 'Book'
+                                    : note.materialType === 'practical_file'
+                                      ? 'Lab File'
+                                      : 'Notes'}
+                            </span>
+                          )}
+                        </div>
+                        <RecommendationBadge note={note} isOwner={isOwner} inline />
                       </div>
                       <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                        {note.title}
+                        {formatDisplayNoteTitle(note.title)}
                       </h3>
                     </div>
 
@@ -1602,17 +1607,29 @@ const FirstYearNotes = () => {
                   transition={{ delay: index * 0.02, duration: 0.25 }}
                 >
                   <div className="border border-border bg-card hover:border-amber-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
-                    <RecommendationBadge note={note} />
                     <div className="flex-1 flex flex-col">
-                      <div className="flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] pr-20">
-                        <PdfCardBadge />
-                        <span className="text-[10px] font-bold tracking-wide uppercase bg-muted text-muted-foreground px-1.5 py-0.5 rounded whitespace-nowrap">
-                          Assignment
-                        </span>
+                      <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
+                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                          {note.isCommunity && isOwner && (
+                            <button
+                              type="button"
+                              className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
+                              onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
+                              title="Delete material"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          <PdfCardBadge />
+                          <span className="text-[10px] font-bold tracking-wide uppercase bg-muted text-muted-foreground px-1.5 py-0.5 rounded whitespace-nowrap">
+                            Assignment
+                          </span>
+                        </div>
+                        <RecommendationBadge note={note} isOwner={isOwner} inline />
                       </div>
 
                       <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                        {note.title}
+                        {formatDisplayNoteTitle(note.title)}
                       </h3>
                     </div>
 
@@ -1720,18 +1737,29 @@ const FirstYearNotes = () => {
                                 transition={{ delay: idx * 0.02, duration: 0.2 }}
                               >
                                 <div className="border border-border bg-card hover:border-indigo-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
-                                  <RecommendationBadge note={note} />
-                                  
                                   <div className="flex-1 flex flex-col">
-                                    <div className="flex items-center gap-1.5 flex-wrap mb-2.5 min-h-[24px] pr-20">
-                                      <PdfCardBadge />
-                                      <span className="text-[10px] font-bold tracking-wide uppercase bg-red-500/10 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 whitespace-nowrap">
-                                        PYQ Paper
-                                      </span>
+                                    <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
+                                      <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                                        {note.isCommunity && isOwner && (
+                                          <button
+                                            type="button"
+                                            className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
+                                            onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
+                                            title="Delete material"
+                                          >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                          </button>
+                                        )}
+                                        <PdfCardBadge />
+                                        <span className="text-[10px] font-bold tracking-wide uppercase bg-red-500/10 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 whitespace-nowrap">
+                                          PYQ Paper
+                                        </span>
+                                      </div>
+                                      <RecommendationBadge note={note} isOwner={isOwner} inline />
                                     </div>
 
                                     <h4 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                                      {note.title}
+                                      {formatDisplayNoteTitle(note.title)}
                                     </h4>
                                   </div>
 
