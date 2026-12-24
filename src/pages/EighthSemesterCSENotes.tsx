@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 // Syllabus: computer science eighth semester core curriculum
 // 8th semester CSE branch notes
@@ -171,8 +172,8 @@ const EighthSemesterCSENotes = () => {
     if (!user || !isOwner) return;
     if (!window.confirm('Delete this material?')) return;
     try {
-      if (fileName) await supabase.storage.from('study-materials').remove([fileName]);
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id, fileName });
+      const error: any = null; const dbError: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
