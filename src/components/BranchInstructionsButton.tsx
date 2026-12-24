@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Sparkles, Plus, Trash2, BookOpen, Loader2, ListChecks, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { supabase } from '@/integrations/supabase/client';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import {
@@ -123,12 +124,7 @@ export const BranchInstructionsButton = ({
     if (!isOwner) return;
     if (!window.confirm('Delete these instructions?')) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', id);
-      if (error) throw error;
-      clearCachePrefix('notes');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('studyhub_notes_updated'));
-      }
+      await deleteNoteCompletely({ id });
       toast({ title: 'Deleted', description: 'Instructions removed successfully.' });
       onRefresh?.();
     } catch (err: any) {
