@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 3rd Semester Civil Engineering course notes */
@@ -12,7 +13,7 @@ import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
-import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Trash2, ExternalLink, Eye,
@@ -182,7 +183,8 @@ interface Note {
           .filter((cn) => {
             if ((sub as any).isSpecial) return false;
             if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
-              return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
+              if (isOpenElectiveEntry(cn)) return false;
+            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
             }
             if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
               return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
@@ -212,7 +214,8 @@ interface Note {
   const handleDeleteCommunityNote = async (id: string) => {
     if (!window.confirm('Delete this user-uploaded material?')) return;
     try {
-      const { error } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id });
+      const error: any = null;
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Material removed successfully.' });
       refreshNotes();
