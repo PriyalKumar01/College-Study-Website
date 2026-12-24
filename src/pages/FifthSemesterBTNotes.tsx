@@ -1,3 +1,4 @@
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 /** 5th Semester Biotechnology course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
@@ -162,7 +163,8 @@ const FifthSemesterBTNotes = () => {
       if (fileName) {
         await supabase.storage.from('study-materials').remove([fileName]);
       }
-      const { error: dbError } = await supabase.from('notes').delete().eq('id', id);
+      await deleteNoteCompletely({ id });
+      const dbError: any = null;
       if (dbError) throw dbError;
       toast({ title: "Deleted securely", description: "Material removed successfully." });
       refreshNotes();
