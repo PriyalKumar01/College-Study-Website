@@ -21,6 +21,8 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
+import { formatDisplayNoteTitle } from '@/utils/firstYearTitleUtils';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { mergeSubjectsWithDynamic, attachDynamicPlaylists } from '@/lib/customSubjects';
@@ -258,17 +260,17 @@ const FirstSemesterNotes = () => {
     }
   });
 
-  const handleDeleteCommunityNote = async (id: string, fileName: string) => {
+  const handleDeleteCommunityNote = async (id: string, fileName?: string, fileUrl?: string) => {
     if (!user || !isOwner) return;
-    if (!window.confirm('Delete this user-uploaded material?')) return;
+    if (!window.confirm('Delete this material from Cloudflare R2, database & all sections? (Contributor count will NOT decrease.)')) return;
     try {
-      if (fileName) {
-        const { error: storageError } = await supabase.storage.from('study-materials').remove([fileName]);
-        if (storageError) console.error('Storage deletion error:', storageError);
-      }
-      const { error: dbError } = await supabase.from('notes').delete().eq('id', id);
-      if (dbError) throw dbError;
-      toast({ title: "Deleted securely", description: "Material removed successfully." });
+      const res = await deleteNoteCompletely({ id, fileUrl, fileName });
+      toast({
+        title: "Deleted securely",
+        description: res.deletedFromR2
+          ? "Material removed from Cloudflare R2 & database."
+          : "Material removed successfully.",
+      });
       refreshNotes();
     } catch (error: any) {
       toast({ title: "Deletion failed", description: error.message, variant: 'destructive' });
@@ -315,23 +317,26 @@ const FirstSemesterNotes = () => {
                   transition={{ delay: index * 0.05, duration: 0.3 }}
                 >
                   <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                    <RecommendationBadge note={note} isOwner={isOwner} />
-                    {note.isCommunity && isOwner && (
-                      <button
-                        className="absolute top-3 left-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
-                        onClick={() => handleDeleteCommunityNote(note.id, note.fileName || '')}
-                        title="Delete material"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                    <div className="flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28">
-                      <PdfCardBadge />
-                      {note.isCommunity && (
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
-                      )}
+                    <div className="flex items-start justify-between gap-2 mb-3 min-h-[26px]">
+                      <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                        {note.isCommunity && isOwner && (
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
+                            onClick={() => handleDeleteCommunityNote(note.id, note.fileName || '', note.url)}
+                            title="Delete material"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <PdfCardBadge />
+                        {note.isCommunity && (
+                          <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
+                        )}
+                      </div>
+                      <RecommendationBadge note={note} isOwner={isOwner} inline />
                     </div>
-                    <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-4">{note.title}</h3>
+                    <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-4" title={note.title}>{formatDisplayNoteTitle(note.title)}</h3>
                     {note.userName && (
                       <p className="text-[10px] text-muted-foreground mb-3">Uploaded by: {note.userName}</p>
                     )}
