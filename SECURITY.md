@@ -36,7 +36,7 @@ We strongly recommend always using the latest deployed version:
 If you discover a security vulnerability, please report it responsibly.
 
 ### 📩 How to Report
-- Email: **[your-email-here]**
+- Email: **collegestudy.support@gmail.com**
 - Or contact via official platform profile
 
 Please include:
