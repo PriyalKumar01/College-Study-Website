@@ -12,8 +12,8 @@ import Navbar from '@/components/Navbar';
 import { LockedSection, PremiumPlan } from '@/components/LockedSection';
 import { PremiumModal } from '@/components/PremiumModal';
 import { getCachedData, setCachedData, DEFAULT_CACHE_TTL_MS } from '@/lib/cacheUtils';
-import STATIC_COMPANIES_FULL from '@/data/static_companies.json';
-import STATIC_HR_FULL from '@/data/static_hr.json';
+// SECURITY: Paid company & HR data MUST be served strictly from RLS-protected Supabase tables,
+// never bundled statically into the public client JS bundle.
 
 interface CompanyEntry {
   id?: string;
@@ -245,9 +245,9 @@ export default function PremiumDirectory() {
   // Tab state
   const activeTab = (searchParams.get('tab') || 'companies') as 'companies' | 'hr';
 
-  // Data state
-  const [companies, setCompanies] = useState<CompanyEntry[]>(STATIC_COMPANIES_FULL as CompanyEntry[]);
-  const [hrContacts, setHrContacts] = useState<HRContact[]>(STATIC_HR_FULL as HRContact[]);
+  // Data state (loaded strictly from RLS-protected Supabase tables for entitled users)
+  const [companies, setCompanies] = useState<CompanyEntry[]>([]);
+  const [hrContacts, setHrContacts] = useState<HRContact[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Search & Filter state
@@ -311,10 +311,10 @@ export default function PremiumDirectory() {
         setCompanies(data as CompanyEntry[]);
         setCachedData('premium_companies', data);
       } else {
-        setCompanies(STATIC_COMPANIES_FULL as CompanyEntry[]);
+        setCompanies([]);
       }
     } catch {
-      setCompanies(STATIC_COMPANIES_FULL as CompanyEntry[]);
+      setCompanies([]);
     }
   };
 
@@ -339,11 +339,11 @@ export default function PremiumDirectory() {
         setHrContacts(data as HRContact[]);
         setCachedData('premium_hr_contacts', data);
       } else {
-        setHrContacts(STATIC_HR_FULL as HRContact[]);
+        setHrContacts([]);
       }
     } catch (err) {
       console.error("Failed to load HR contacts:", err);
-      setHrContacts(STATIC_HR_FULL as HRContact[]);
+      setHrContacts([]);
     } finally {
       setLoading(false);
     }
