@@ -1,5 +1,5 @@
 // Admin: student email campaign builder and recipient filtering interface
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,15 +114,7 @@ Check them out now to stay ahead in your academics and career!`);
 
   const [fromAddress, setFromAddress] = useState('College Study <collegestudy.support@gmail.com>');
   const [sendAsBcc, setSendAsBcc] = useState(false);
-  const [brevoApiKey, setBrevoApiKey] = useState(() => localStorage.getItem('mass_email_brevo_key') || '');
-
-  const handleSaveBrevoKey = (key: string) => {
-    setBrevoApiKey(key);
-    localStorage.setItem('mass_email_brevo_key', key.trim());
-    if (key.trim()) {
-      toast({ title: 'API Key Saved', description: 'Brevo API key saved locally for direct email delivery.' });
-    }
-  };
+  // API keys are managed strictly server-side in Supabase Edge Function secrets.
 
   const [selectedPreset, setSelectedPreset] = useState<string>('none');
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -146,6 +138,21 @@ Check them out now to stay ahead in your academics and career!`);
   const [campaignPage, setCampaignPage] = useState(1);
   const [failedCount, setFailedCount] = useState(0);
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
+
+  // Refs to avoid stale closures inside async batch timers
+  const isSendingRef = useRef(false);
+  const isPausedRef = useRef(false);
+  const sentCountRef = useRef(0);
+  const failedCountRef = useRef(0);
+  const batchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (batchTimerRef.current) {
+        clearTimeout(batchTimerRef.current);
+      }
+    };
+  }, []);
 
   const PRESETS = {
     none: { name: 'Select Preset (Empty)' },
@@ -592,6 +599,15 @@ Click below to check out the details, themes, and registration links.`,
       return;
     }
 
+    if (batchTimerRef.current) {
+      clearTimeout(batchTimerRef.current);
+      batchTimerRef.current = null;
+    }
+
+    isSendingRef.current = true;
+    isPausedRef.current = false;
+    sentCountRef.current = 0;
+    failedCountRef.current = 0;
     setIsSending(true);
     setIsPaused(false);
     setSendLogs([]);
@@ -633,6 +649,7 @@ Click below to check out the details, themes, and registration links.`,
       // Start batch sender loop
       triggerNextBatch(queue, 0, newCampaignId);
     } catch (err: any) {
+      isSendingRef.current = false;
       setIsSending(false);
       toast({ title: 'Failed to start campaign', description: err.message, variant: 'destructive' });
     }
@@ -643,19 +660,40 @@ Click below to check out the details, themes, and registration links.`,
     startIndex: number, 
     campaignId: string
   ) => {
+    if (!isSendingRef.current || isPausedRef.current) return;
+
     if (startIndex >= queue.length) {
       // Completed sending
+      isSendingRef.current = false;
+      isPausedRef.current = false;
       setIsSending(false);
-      
+      setIsPaused(false);
+      setQueueIndex(queue.length);
+
+      const finalSent = sentCountRef.current;
+      const finalFailed = failedCountRef.current;
+      const finalStatus = finalSent > 0 ? 'completed' : 'failed';
+
       await supabase
         .from('email_campaigns')
         .update({
-          status: 'completed',
+          status: finalStatus,
+          sent_count: finalSent,
+          failed_count: finalFailed,
           completed_at: new Date().toISOString()
         })
         .eq('id', campaignId);
 
-      toast({ title: 'Campaign Completed! 🎉', description: `Successfully dispatched emails.` });
+      setSendLogs(prev => [
+        ...prev,
+        `[Success] Campaign finished! Total sent: ${finalSent}, failed: ${finalFailed}.`
+      ]);
+
+      toast({
+        title: finalSent > 0 ? 'Campaign Completed! 🎉' : 'Campaign Finished with Failures',
+        description: `Successfully sent ${finalSent} email${finalSent === 1 ? '' : 's'}${finalFailed > 0 ? `, ${finalFailed} failed` : ''}.`,
+        variant: finalSent > 0 ? 'default' : 'destructive',
+      });
       fetchCampaigns();
       return;
     }
@@ -681,7 +719,6 @@ Click below to check out the details, themes, and registration links.`,
           { text: btn2Text, url: btn2Url },
           { text: btn3Text, url: btn3Url }
         ].filter(b => b.text.trim() !== '' && b.url.trim() !== ''),
-        brevoApiKey: brevoApiKey.trim() || undefined,
         onLog: (msg) => setSendLogs(prev => [...prev, msg])
       });
 
@@ -724,25 +761,34 @@ Click below to check out the details, themes, and registration links.`,
         await supabase.from('email_logs').insert(batchLogs);
       }
 
-      // Update counters
-      setSentCount(prev => {
-        const next = prev + localSent;
-        supabase.from('email_campaigns').update({ sent_count: next }).eq('id', campaignId).then(() => {});
-        return next;
-      });
+      // Update counters using refs so DB and completion toast are always accurate
+      const nextSent = sentCountRef.current + localSent;
+      const nextFailed = failedCountRef.current + localFailed;
+      sentCountRef.current = nextSent;
+      failedCountRef.current = nextFailed;
+      setSentCount(nextSent);
+      setFailedCount(nextFailed);
 
-      setFailedCount(prev => {
-        const next = prev + localFailed;
-        supabase.from('email_campaigns').update({ failed_count: next }).eq('id', campaignId).then(() => {});
-        return next;
-      });
+      await supabase
+        .from('email_campaigns')
+        .update({ sent_count: nextSent, failed_count: nextFailed })
+        .eq('id', campaignId);
 
+      const nextIndex = Math.min(startIndex + currentBatch.length, queue.length);
+      setQueueIndex(nextIndex);
       setSendLogs(prev => [...prev, `[Success] Dispatched batch: ${localSent} sent, ${localFailed} failed.`]);
 
-      // Set timeout for next batch delay
-      setTimeout(() => {
-        if (!isPaused && isSending) {
-          triggerNextBatch(queue, startIndex + batchSize, campaignId);
+      // Complete immediately if this was the last batch (no unnecessary wait)
+      if (nextIndex >= queue.length) {
+        await triggerNextBatch(queue, nextIndex, campaignId);
+        return;
+      }
+
+      // Schedule next batch respecting pause/abort state via refs
+      batchTimerRef.current = setTimeout(() => {
+        batchTimerRef.current = null;
+        if (isSendingRef.current && !isPausedRef.current) {
+          triggerNextBatch(queue, nextIndex, campaignId);
         }
       }, sendDelay * 1000);
 
@@ -750,17 +796,28 @@ Click below to check out the details, themes, and registration links.`,
       console.error('Batch send error:', err);
       const errMsg = err.message || 'Unknown error';
       setSendLogs(prev => [...prev, `[ERROR] Batch failed: ${errMsg}`]);
-      setFailedCount(prev => prev + currentBatch.length);
+      const nextFailed = failedCountRef.current + currentBatch.length;
+      failedCountRef.current = nextFailed;
+      setFailedCount(nextFailed);
 
       // Increment failures in DB campaign
       await supabase.from('email_campaigns').update({ 
-        failed_count: failedCount + currentBatch.length 
+        failed_count: nextFailed 
       }).eq('id', campaignId);
 
+      const nextIndex = Math.min(startIndex + currentBatch.length, queue.length);
+      setQueueIndex(nextIndex);
+
+      if (nextIndex >= queue.length) {
+        await triggerNextBatch(queue, nextIndex, campaignId);
+        return;
+      }
+
       // Continue to next batch despite failure
-      setTimeout(() => {
-        if (!isPaused && isSending) {
-          triggerNextBatch(queue, startIndex + batchSize, campaignId);
+      batchTimerRef.current = setTimeout(() => {
+        batchTimerRef.current = null;
+        if (isSendingRef.current && !isPausedRef.current) {
+          triggerNextBatch(queue, nextIndex, campaignId);
         }
       }, sendDelay * 1000);
     }
@@ -769,14 +826,21 @@ Click below to check out the details, themes, and registration links.`,
   const handlePauseResume = async () => {
     if (!campaignProgressId) return;
 
-    if (isPaused) {
+    if (isPausedRef.current) {
       // Resume
+      isPausedRef.current = false;
+      isSendingRef.current = true;
       setIsPaused(false);
       setSendLogs(prev => [...prev, `[Queue] Resuming campaign queue...`]);
       await supabase.from('email_campaigns').update({ status: 'sending' }).eq('id', campaignProgressId);
-      triggerNextBatch(sendQueue, queueIndex + batchSize, campaignProgressId);
+      triggerNextBatch(sendQueue, queueIndex, campaignProgressId);
     } else {
       // Pause
+      isPausedRef.current = true;
+      if (batchTimerRef.current) {
+        clearTimeout(batchTimerRef.current);
+        batchTimerRef.current = null;
+      }
       setIsPaused(true);
       setSendLogs(prev => [...prev, `[Queue] Campaign paused by administrator.`]);
       await supabase.from('email_campaigns').update({ status: 'paused' }).eq('id', campaignProgressId);
@@ -1067,49 +1131,13 @@ Click below to check out the details, themes, and registration links.`,
                   <Key className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-xs font-bold text-foreground">Email Engine Status</span>
                 </div>
-                {import.meta.env.VITE_BREVO_API_KEY || brevoApiKey ? (
-                  <Badge variant="outline" className="text-[10px] text-emerald-600 bg-emerald-500/10 border-emerald-500/30 flex items-center gap-1 font-semibold">
-                    <CheckCircle2 className="h-3 w-3" /> Ready & Connected to Brevo
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="text-[10px] text-amber-600 bg-amber-500/10 border-amber-500/30 font-semibold">
-                    Manual Key Option
-                  </Badge>
-                )}
+                <Badge variant="outline" className="text-[10px] text-emerald-600 bg-emerald-500/10 border-emerald-500/30 flex items-center gap-1 font-semibold">
+                  <CheckCircle2 className="h-3 w-3" /> Server-Side Email Engine
+                </Badge>
               </div>
-
-              {import.meta.env.VITE_BREVO_API_KEY ? (
-                <p className="text-[11px] text-muted-foreground">
-                  ✓ Your Brevo email engine is configured and active via environment variables. You do <strong>not</strong> need to fill anything in this step.
-                </p>
-              ) : (
-                <div className="space-y-2 pt-1">
-                  <div className="flex gap-2">
-                    <Input 
-                      id="brevo-api-key"
-                      type="password"
-                      value={brevoApiKey} 
-                      onChange={e => handleSaveBrevoKey(e.target.value)} 
-                      placeholder="Optional: Paste Brevo key (xkeysib-...) or Resend key (re_...)" 
-                      className="text-xs font-mono h-9 flex-1"
-                    />
-                    {brevoApiKey && (
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        className="h-9 text-xs"
-                        onClick={() => handleSaveBrevoKey('')}
-                      >
-                        Clear
-                      </Button>
-                    )}
-                  </div>
-                  <p className="text-[10px] text-muted-foreground">
-                    Optional manual override. Once saved, it will dispatch directly from your browser.
-                  </p>
-                </div>
-              )}
+              <p className="text-[11px] text-muted-foreground">
+                Email provider keys (Brevo / Resend) are managed strictly in <strong>Supabase Edge Function Secrets</strong> — never stored in the browser or <code>localStorage</code>.
+              </p>
             </div>
 
             {/* Optional Header Banner */}
@@ -1502,10 +1530,19 @@ Click below to check out the details, themes, and registration links.`,
                     {isPaused ? 'Resume Queue' : 'Pause Queue'}
                   </Button>
                   <Button 
-                    onClick={() => {
+                    onClick={async () => {
+                      isSendingRef.current = false;
+                      isPausedRef.current = false;
+                      if (batchTimerRef.current) {
+                        clearTimeout(batchTimerRef.current);
+                        batchTimerRef.current = null;
+                      }
                       setIsSending(false);
                       setIsPaused(false);
                       setSendLogs(prev => [...prev, `[Queue] Campaign sending aborted by user.`]);
+                      if (campaignProgressId) {
+                        await supabase.from('email_campaigns').update({ status: 'paused' }).eq('id', campaignProgressId);
+                      }
                     }} 
                     variant="destructive" 
                     className="h-11 font-bold rounded-xl"
@@ -1542,7 +1579,7 @@ Click below to check out the details, themes, and registration links.`,
                     sendLogs.map((log, i) => (
                       <div key={i} className={
                         log.includes('[ERROR]') ? 'text-red-400' :
-                        log.includes('[WARNING]') ? 'text-yellow-400' :
+                        log.includes('[WARN]') ? 'text-yellow-400' :
                         log.includes('[Success]') ? 'text-emerald-400' :
                         'text-slate-300'
                       }>
