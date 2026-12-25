@@ -730,27 +730,27 @@ export default function PremiumContent() {
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/60 border border-border">
                 <span className="text-base">🏢</span>
                 <span className="font-semibold text-foreground flex-1">90+ Company Career Portals</span>
-                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Auto: HBTU@1843</span>
+                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Waiver Eligible</span>
               </div>
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/60 border border-border">
                 <span className="text-base">📧</span>
                 <span className="font-semibold text-foreground flex-1">1800+ HR Email Directory</span>
-                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Auto: HBTU@1843</span>
+                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Waiver Eligible</span>
               </div>
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/60 border border-border">
                 <span className="text-base">📄</span>
                 <span className="font-semibold text-foreground flex-1">ATS Friendly Resume Guide</span>
-                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Auto: HBTU@143</span>
+                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Waiver Eligible</span>
               </div>
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/60 border border-border">
                 <span className="text-base">🗺️</span>
                 <span className="font-semibold text-foreground flex-1">Placement Roadmap & Tool Guide</span>
-                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Auto: PLACE@75</span>
+                <span className="text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">Waiver Eligible</span>
               </div>
             </div>
 
             <p className="text-[11px] text-muted-foreground text-center">
-              Coupon codes are automatically filled for your account. Simply click any package below to claim your lifetime access.
+              Click any package below and apply your verified HBTU student waiver code to unlock lifetime access.
             </p>
 
             <button
