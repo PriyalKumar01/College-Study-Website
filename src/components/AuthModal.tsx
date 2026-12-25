@@ -16,7 +16,6 @@ import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { BRANCH_OPTIONS, YEAR_OPTIONS } from './ProfileCompletionModal';
 import { validateEmail, isDisposableDomain, isDirectlyAllowedDomain } from '@/utils/emailValidation';
 import { isHbtuEmail, getHbtuSuggestedPassingYear, isNumericOrRollNumber } from '@/utils/userMetadataHelper';
-import { sendCampaignBatch } from '@/lib/emailService';
 
 // hCaptcha Site Key provided by user
 const HCAPTCHA_SITE_KEY = "8a4805ba-2f46-4c8a-980a-54b8d5240d88";
@@ -229,29 +228,10 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
   const emailError = getEmailError(email, touched.email || false);
   const isEmailValid = email.trim() !== '' && !emailError;
 
-  const sendSilentAssistanceEmail = async (userEmail: string, name: string) => {
-    try {
-      console.log('Sending silent OTP rate-limit assistance email to:', userEmail);
-      await sendCampaignBatch({
-        recipients: [{ email: userEmail.trim().toLowerCase(), name: name || 'Student' }],
-        subject: 'Sign-up assistance for College Study website! 🚀',
-        bodyText: `We noticed you encountered an authentication issue or verification rate-limit while trying to sign up on College Study.
-
-To complete your registration in seconds with zero hassle, please use the **Continue with Google** or **Continue with GitHub** option. These options are instantaneous, secure, and do not require email OTP codes!
-
-Simply click one of the buttons below to log in or sign up immediately.`,
-        logoUrl: 'https://college-study.netlify.app/logo.png',
-        headerUrl: '/college_study_email_header.png',
-        bannerUrl: '/college_study_email_poster.png',
-        siteUrl: 'https://college-study.netlify.app',
-        buttons: [
-          { text: 'Login with Google 🌐', url: 'https://college-study.netlify.app/auth?provider=google' },
-          { text: 'Login with GitHub 💻', url: 'https://college-study.netlify.app/auth?provider=github' }
-        ]
-      });
-    } catch (e) {
-      console.error('Failed to send silent rate-limit email:', e);
-    }
+  const sendSilentAssistanceEmail = async (_userEmail: string, _name: string) => {
+    // SECURITY: Mass email Edge Function is strictly admin-authenticated.
+    // Do not call sendCampaignBatch from unauthenticated client auth flows.
+    return;
   };
 
   const handleVerifyEmailStart = async (isPasswordReset = false) => {
@@ -359,7 +339,7 @@ Simply click one of the buttons below to log in or sign up immediately.`,
         email: email.trim().toLowerCase(),
         options: {
           shouldCreateUser: !isPasswordReset,
-          captchaToken: (mode === 'forgot' && captchaToken) ? captchaToken : undefined
+          captchaToken: captchaToken || undefined
         }
       });
 
@@ -840,23 +820,11 @@ Simply click one of the buttons below to log in or sign up immediately.`,
 
     setIsLoading(true);
     try {
-      let { data, error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
         options: captchaToken ? { captchaToken } : undefined
       });
-
-      // If captcha error occurs or backend doesn't expect captchaToken, retry cleanly
-      if (error && (error.message?.toLowerCase().includes('captcha') || error.status === 400 && captchaToken)) {
-        const retry = await supabase.auth.signInWithPassword({
-          email: email.trim().toLowerCase(),
-          password
-        });
-        if (!retry.error) {
-          data = retry.data;
-          error = null;
-        }
-      }
 
       if (error) throw error;
       if (data.session) {
