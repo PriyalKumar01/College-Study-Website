@@ -2334,8 +2334,8 @@ const OwnerDashboard = () => {
       const emails = activeRoles.map((r: any) => r.user_email?.toLowerCase()).filter(Boolean);
 
       // Enrich with admin_applications, local overrides, and profiles fallback
-      let appsByEmail = new Map<string, any>();
-      let profsByEmail = new Map<string, any>();
+      const appsByEmail = new Map<string, any>();
+      const profsByEmail = new Map<string, any>();
 
       try {
         const [{ data: remoteApps }, { data: profs }] = await Promise.all([
