@@ -342,7 +342,15 @@ const AdminKnowledgeBase = () => {
   const handleIngestSiteKnowledge = async () => {
     setIsIngestingSite(true);
     try {
-      const { data, error } = await ragClient.functions.invoke("rag-ingest-site-knowledge");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        toast({ title: "Authentication Required", description: "Please sign in as an admin first.", variant: "destructive" });
+        return;
+      }
+      const { data, error } = await ragClient.functions.invoke("rag-ingest-site-knowledge", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (error || data?.error) {
         console.warn("Site ingest notice:", error || data?.error);
       }
