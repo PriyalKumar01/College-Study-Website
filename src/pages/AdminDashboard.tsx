@@ -31,17 +31,24 @@ const AdminDashboard = () => {
 
   const checkAdminAccess = async () => {
     try {
+      const cleanEmail = (user?.email || '').toLowerCase().trim();
+      if (!cleanEmail) {
+        setLoading(false);
+        return;
+      }
       const { data, error } = await supabase
         .from('admin_roles')
-        .select('*')
-        .eq('user_email', user?.email)
-        .single();
+        .select('role')
+        .ilike('user_email', cleanEmail)
+        .neq('role', 'removed')
+        .maybeSingle();
 
       if (error && error.code !== 'PGRST116') {
         throw error;
       }
 
-      if (data) {
+      const activeRole = data?.role;
+      if (activeRole === 'owner' || activeRole === 'super_admin' || activeRole === 'admin') {
         setIsAdmin(true);
         fetchPendingNotes();
         fetchOpportunities();
