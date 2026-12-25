@@ -4,10 +4,33 @@ import JSZip from "https://esm.sh/jszip@3.10.1";
 import { extractText, getDocumentProxy } from "https://esm.sh/unpdf@0.12.1";
 
 // ── CORS Headers ─────────────────────────────────────────────
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://college-study.netlify.app",
+  "https://www.college-study.netlify.app",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+]);
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get("origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://college-study.netlify.app",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+    "X-Content-Type-Options": "nosniff",
+  };
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+const MAX_XML_BYTES = 8 * 1024 * 1024; // ZIP bomb guard
 
 // ── Supabase Admin Client ────────────────────────────────────
 const supabaseAdmin = createClient(
@@ -108,11 +131,7 @@ async function extractPdfPages(fileBytes: Uint8Array, geminiApiKey?: string): Pr
   if (isScanned && geminiApiKey) {
     console.log("Triggering Gemini Multimodal OCR for scanned PDF...");
     try {
-      const base64 = btoa(
-        Array.from(fileBytes)
-          .map((byte) => String.fromCharCode(byte))
-          .join("")
-      );
+      const base64 = uint8ToBase64(fileBytes);
 
       const ocrPrompt = `Transcribe ALL text, formulas, diagrams, headings, and tables from this document accurately page by page.
 Output strictly in this format with no introduction or conclusion:
@@ -183,8 +202,13 @@ Output strictly in this format with no introduction or conclusion:
 async function extractDocxPages(fileBytes: Uint8Array): Promise<{ pages: PageContent[]; usedOcr: boolean }> {
   try {
     const zip = await JSZip.loadAsync(fileBytes);
-    const docXml = await zip.file("word/document.xml")?.async("string");
-    if (!docXml) throw new Error("word/document.xml not found in DOCX");
+    const entry = zip.file("word/document.xml");
+    if (!entry) throw new Error("word/document.xml not found in DOCX");
+    const xmlBytes = await entry.async("uint8array");
+    if (xmlBytes.byteLength > MAX_XML_BYTES) {
+      throw new Error("DOCX content exceeds safety limit");
+    }
+    const docXml = new TextDecoder("utf-8").decode(xmlBytes);
 
     // Replace paragraph endings with newlines
     let text = docXml.replace(/<\/w:p>/gi, "\n\n");
@@ -436,10 +460,12 @@ async function getGeminiEmbedding(text: string, apiKey: string): Promise<number[
 
 // ── Main Server ──────────────────────────────────────────────
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  let docId: string | undefined;
   try {
     const authHeader = req.headers.get("Authorization");
     const { isAdmin, email } = await verifyAdminCaller(authHeader);
@@ -491,7 +517,7 @@ serve(async (req) => {
     const fileHash = await computeSha256(fileBytes);
 
     // 2. Check deduplication by SHA-256
-    let docId = document_id;
+    docId = document_id;
     if (!docId) {
       const { data: existingDoc } = await supabaseAdmin
         .from("rag_documents")
@@ -650,9 +676,16 @@ serve(async (req) => {
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Internal ingestion error";
     console.error("RAG Ingestion Error:", errorMsg);
+    if (docId) {
+      await supabaseAdmin
+        .from("rag_documents")
+        .update({ status: "failed", error: errorMsg.slice(0, 500) })
+        .eq("id", docId)
+        .then(() => {});
+    }
 
     return new Response(
-      JSON.stringify({ success: false, error: errorMsg }),
+      JSON.stringify({ success: false, error: "Document ingestion failed" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
