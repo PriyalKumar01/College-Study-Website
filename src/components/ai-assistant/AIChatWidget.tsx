@@ -268,22 +268,11 @@ You can ask me anything about your courses and the platform:
         }
       }
 
-      // 3. Invoke rag-chat
-      let sessionToken = localStorage.getItem("csh_ai_session_token") || sessionStorage.getItem("csh_ai_session_token");
-      if (!sessionToken || !sessionToken.startsWith("csh_")) {
-        const userPrefix = user?.id ? user.id.replace(/-/g, "").slice(0, 10) : "user";
-        sessionToken = `csh_sess_${userPrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        try {
-          localStorage.setItem("csh_ai_session_token", sessionToken);
-          sessionStorage.setItem("csh_ai_session_token", sessionToken);
-        } catch {}
-      }
-
-      const storedCode = localStorage.getItem("csh_ai_code") || sessionStorage.getItem("csh_ai_code") || "ACCESS#250";
-      try {
-        localStorage.setItem("csh_ai_code", storedCode);
-        sessionStorage.setItem("csh_ai_code", storedCode);
-      } catch {}
+      // 3. Use ONLY real server-issued session token (never fabricate tokens or hardcode codes!)
+      const sessionToken =
+        localStorage.getItem("csh_ai_session_token") ||
+        sessionStorage.getItem("csh_ai_session_token") ||
+        "";
 
       const historyToSend = messages
         .filter(m => !m.isLoading && m.id !== "welcome")
@@ -296,9 +285,7 @@ You can ask me anything about your courses and the platform:
       let chatRes = await ragClient.functions.invoke("rag-chat", {
         body: {
           query: queryToSend,
-          userEmail: user?.email || undefined,
           sessionToken,
-          accessCode: storedCode,
           attachedFileContext: resolvedFileContext,
           conversationHistory: historyToSend,
         },
@@ -309,16 +296,14 @@ You can ask me anything about your courses and the platform:
         chatRes = await supabase.functions.invoke("rag-chat", {
           body: {
             query: queryToSend,
-            userEmail: user?.email || undefined,
             sessionToken,
-            accessCode: storedCode,
             attachedFileContext: resolvedFileContext,
             conversationHistory: historyToSend,
           },
         });
       }
 
-      let { data, error } = chatRes;
+      const { data, error } = chatRes;
 
       if (error || data?.error) {
         // Fallback to legacy ai-assistant or grounded local RAG fallback
@@ -329,10 +314,7 @@ You can ask me anything about your courses and the platform:
         const res1 = await ragClient.functions.invoke("ai-assistant", {
           body: {
             type: "chat",
-            userEmail,
             query: queryToSend,
-            systemPrompt: buildSystemPrompt(),
-            accessCode: storedCode,
             sessionToken,
             conversationHistory: historyToSend,
           },
