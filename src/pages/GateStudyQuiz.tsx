@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { GATE_QUIZ_DATA, QuizQuestion } from '@/data/gateQuizzesData';
 import { GENERAL_APTITUDE_QUIZ_DATA } from '@/data/gateAptitudeQuizzesData';
+import { sanitizeHtml } from '@/lib/sanitizeHtml';
 
 const ALL_QUIZ_DATA: Record<string, Record<string, QuizQuestion[]>> = {
   ...GATE_QUIZ_DATA,
@@ -661,7 +662,7 @@ const GateStudyQuiz = () => {
                       {/* Render Question text as HTML */}
                       <div
                         className="quiz-html text-sm md:text-base leading-relaxed text-slate-800 dark:text-slate-200 select-text overflow-x-auto"
-                        dangerouslySetInnerHTML={{ __html: activeQuestion.question }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeQuestion.question) }}
                       />
 
                       {/* Choices Rendering (Supports MCQ options / MSQ checkboxes / NAT text input) */}
@@ -720,7 +721,7 @@ const GateStudyQuiz = () => {
                                 </div>
                                 <div
                                   className="quiz-html text-sm font-medium flex-1 overflow-x-auto"
-                                  dangerouslySetInnerHTML={{ __html: option }}
+                                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(option) }}
                                 />
                               </button>
                             );
@@ -793,7 +794,7 @@ const GateStudyQuiz = () => {
                             <span className="text-[9px] text-slate-500 font-extrabold uppercase tracking-widest block">Detailed Explanation</span>
                             <div
                               className="quiz-html text-xs leading-relaxed text-slate-700 dark:text-slate-300 overflow-x-auto whitespace-pre-line"
-                              dangerouslySetInnerHTML={{ __html: activeQuestion.explanation }}
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeQuestion.explanation) }}
                             />
                           </div>
                         </motion.div>
@@ -1096,7 +1097,7 @@ const GateStudyQuiz = () => {
                             {/* Question body */}
                             <div
                               className="quiz-html text-sm md:text-base leading-relaxed text-slate-800 dark:text-slate-200 overflow-x-auto"
-                              dangerouslySetInnerHTML={{ __html: q.question }}
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.question) }}
                             />
 
                             {/* Options rendering for MCQ/MSQ Review */}
@@ -1133,7 +1134,7 @@ const GateStudyQuiz = () => {
                                       </div>
                                       <div
                                         className="quiz-html text-sm font-medium flex-1 overflow-x-auto"
-                                        dangerouslySetInnerHTML={{ __html: option }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(option) }}
                                       />
                                     </div>
                                   );
@@ -1164,7 +1165,7 @@ const GateStudyQuiz = () => {
                               </h4>
                               <div
                                 className="quiz-html text-xs leading-relaxed text-slate-700 dark:text-slate-300 overflow-x-auto"
-                                dangerouslySetInnerHTML={{ __html: q.explanation }}
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.explanation) }}
                               />
                             </div>
                           </CardContent>
