@@ -242,8 +242,12 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
       return;
     }
 
-    // Captcha Check - Only for Forgot Password (as per user request)
-    if (mode === 'forgot' && !captchaToken) {
+    // Captcha Check for Forgot Password and Email Signup (matches Supabase Attack Protection)
+    const isLocalhost = typeof window !== 'undefined' && (
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1'
+    );
+    if ((mode === 'forgot' || (mode === 'signup' && !isLocalhost)) && !captchaToken) {
       toast({ title: "CAPTCHA Required", description: "Please complete the CAPTCHA check first.", variant: "destructive" });
       return;
     }
@@ -1072,6 +1076,16 @@ const AuthModal = ({ isOpen, onClose, defaultMode = 'signin' }: AuthModalProps) 
               {getEmailError(email, true) && (
                 <InlineError message={getEmailError(email, true) || ''} />
               )}
+            </div>
+
+            {/* hCAPTCHA for Email Signup (prevents bot OTP spam & matches Supabase Attack Protection) */}
+            <div className="flex justify-center scale-90 origin-center">
+              <HCaptcha
+                ref={captchaRef}
+                sitekey={HCAPTCHA_SITE_KEY}
+                onVerify={(token) => setCaptchaToken(token)}
+                onExpire={() => setCaptchaToken(null)}
+              />
             </div>
 
             <Button
