@@ -40,3 +40,8 @@ supabase/.temp/
 supabase/backup_temp/
 supabase/restore_*.sql
 scratch/
+
+# Paid/sensitive static contact dumps (live data lives in Supabase RLS-protected tables)
+hr_contacts.json
+src/data/static_companies.json
+src/data/static_hr.json
