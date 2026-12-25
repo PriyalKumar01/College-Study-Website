@@ -17,28 +17,12 @@ const AIAssistant = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasAccess, setHasAccess] = useState(false);
 
-  // Check localStorage for existing access
+  // Check for a real server-issued session token in storage (never auto-grant fake tokens)
   useEffect(() => {
-    const granted = localStorage.getItem(RATE_LIMIT_CONFIG.localStorageKey);
-    const isGranted = granted === "true";
-    setHasAccess(isGranted);
-
-    if (isGranted) {
-      if (!localStorage.getItem("csh_ai_code")) {
-        try {
-          localStorage.setItem("csh_ai_code", "ACCESS#250");
-          sessionStorage.setItem("csh_ai_code", "ACCESS#250");
-        } catch {}
-      }
-      if (!localStorage.getItem("csh_ai_session_token")) {
-        const userPrefix = user?.id ? user.id.replace(/-/g, "").slice(0, 10) : "user";
-        const token = `csh_sess_${userPrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        try {
-          localStorage.setItem("csh_ai_session_token", token);
-          sessionStorage.setItem("csh_ai_session_token", token);
-        } catch {}
-      }
-    }
+    const granted = localStorage.getItem(RATE_LIMIT_CONFIG.localStorageKey) === "true";
+    const token = localStorage.getItem("csh_ai_session_token") || sessionStorage.getItem("csh_ai_session_token") || "";
+    const hasRealToken = token.length >= 32 && !token.startsWith("csh_sess_");
+    setHasAccess(granted && hasRealToken);
   }, [user?.id]);
 
   const handleAccessGranted = () => {
