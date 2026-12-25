@@ -21,10 +21,9 @@ const ProtectedRoute = () => {
         );
     }
 
-    // Academic Evaluation & Presentation Mode: Allow direct read-only access to RAG knowledge base & benchmark lab
-    const isEvaluationRoute = 
-        location.pathname === '/admin/knowledge-base' ||
-        location.pathname === '/admin-portal/knowledge-base' ||
+    // SECURITY: Admin knowledge base routes MUST require authentication.
+    // Only read-only public evaluation demo routes may render without login.
+    const isEvaluationRoute =
         location.pathname === '/rag-eval' ||
         location.pathname === '/evaluation';
 
@@ -41,9 +40,9 @@ const ProtectedRoute = () => {
         return <Navigate to="/" replace state={{ from: target }} />;
     }
 
-    // Check email verification for email-password accounts
+    // Check email verification strictly from server-controlled email_confirmed_at (never user_metadata!)
     const isEmailAccount = user.app_metadata?.provider === 'email' || (user.app_metadata?.providers || []).includes('email');
-    const isConfirmed = Boolean(user.email_confirmed_at || (user as any).confirmed_at || user.user_metadata?.email_verified === true);
+    const isConfirmed = Boolean(user.email_confirmed_at || (user as any).confirmed_at);
     if (isEmailAccount && !isConfirmed) {
         return <Navigate to="/" replace state={{ error: 'Please verify your email address before accessing this page.' }} />;
     }
@@ -52,7 +51,17 @@ const ProtectedRoute = () => {
     const domain = email.split('@')[1] || '';
     const isWhitelisted = isOwner || isAdmin || email === 'priyalkumar06@gmail.com' || isDirectlyAllowedDomain(domain);
 
-    // Strict security check: Block pending unapproved accounts from accessing ANY protected inner route
+    // Strict security check: Block BOTH pending AND rejected accounts from accessing inner routes
+    if (approvalStatus === 'rejected') {
+        return (
+            <PendingApprovalScreen
+                userEmail={user.email}
+                onRefresh={refreshApprovalStatus}
+                onSignOut={signOut}
+            />
+        );
+    }
+
     if (!isWhitelisted && approvalStatus === 'pending') {
         return (
             <PendingApprovalScreen
