@@ -139,6 +139,9 @@ function getS3(config) {
   s3Client = new S3Client({
     region: 'auto',
     endpoint: config.endpoint,
+    // Cloudflare R2 rejects AWS SDK v3 default CRC32 checksum headers on browser presigned PUT URLs
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
