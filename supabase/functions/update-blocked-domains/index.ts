@@ -1,10 +1,25 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const aBuf = enc.encode(a);
+  const bBuf = enc.encode(b);
+  const maxLen = Math.max(aBuf.byteLength, bBuf.byteLength);
+  let diff = aBuf.byteLength ^ bBuf.byteLength;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (aBuf[i] ?? 0) ^ (bBuf[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+const DOMAIN_REGEX = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://college-study.netlify.app",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+  "X-Content-Type-Options": "nosniff",
 };
 
 serve(async (req: Request) => {
@@ -24,9 +39,10 @@ serve(async (req: Request) => {
       throw new Error("Missing Supabase environment variables.");
     }
 
-    // Verify request is authorized (using Service Role key)
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader || !authHeader.includes(supabaseServiceKey)) {
+    // Verify request is authorized using exact timing-safe Bearer comparison
+    const authHeader = req.headers.get("Authorization") || "";
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!bearerToken || !timingSafeEqual(bearerToken, supabaseServiceKey)) {
       console.warn("Unauthorized request attempt to sync blocked domains.");
       return new Response(
         JSON.stringify({ success: false, error: "Unauthorized access" }),
@@ -81,7 +97,9 @@ serve(async (req: Request) => {
       uniqueDomains.add(d);
     }
 
-    const domainsList = Array.from(uniqueDomains).map((domain) => ({ domain }));
+    const domainsList = Array.from(uniqueDomains)
+      .filter((domain) => DOMAIN_REGEX.test(domain))
+      .map((domain) => ({ domain }));
     console.log(`Parsed total unique domains: ${domainsList.length}`);
 
     // 4. Batch upsert into database in chunks of 1000 to prevent payload size limits
