@@ -148,9 +148,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       if (error) {
         console.error('Error fetching role:', error);
-        const fallbackRole: UserRole = cleanEmail === 'priyalkumar06@gmail.com' ? 'owner' : 'member';
-        setUserRole(fallbackRole);
-        return fallbackRole;
+        // SECURITY: Fail closed to lowest privilege on DB error (never grant client 'owner' on network failure)
+        setUserRole('member');
+        return 'member';
       }
 
       let role: UserRole = 'member';
@@ -164,9 +164,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setCachedData(`role_${cleanEmail}`, role);
       return role;
     } catch {
-      const fallbackRole: UserRole = cleanEmail === 'priyalkumar06@gmail.com' ? 'owner' : 'member';
-      setUserRole(fallbackRole);
-      return fallbackRole;
+      setUserRole('member');
+      return 'member';
     }
   };
 
@@ -187,8 +186,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const isOwnerOrAdmin = email === 'priyalkumar06@gmail.com' || activeRole === 'owner' || activeRole === 'admin';
     const isWhitelisted = isDirectlyAllowedDomain(domain);
 
-    // Whitelisted domains & owners are instantly approved without database roundtrips
-    if (isOwnerOrAdmin || isWhitelisted) {
+    // Only owner accounts skip approval/ban DB checks; whitelisted domains (like @hbtu.ac.in)
+    // MUST still be checked for banned_until so banned students cannot bypass bans!
+    if (email === 'priyalkumar06@gmail.com' || activeRole === 'owner') {
       setIsBanned(false);
       setApprovalStatus('approved');
       try { localStorage.setItem('csh_approval_status', 'approved'); } catch {}
@@ -240,10 +240,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setIsBanned(false);
       localStorage.removeItem('csh_banned_user');
 
-      // 2. Approval status check
+      // 2. Approval status check (whitelisted domains default to 'approved' unless explicitly rejected)
       const determinedStatus: ApprovalStatus = profile?.approval_status
         ? (profile.approval_status as ApprovalStatus)
-        : 'pending';
+        : (isWhitelisted || activeRole === 'admin' ? 'approved' : 'pending');
 
       setApprovalStatus(determinedStatus);
       try {
