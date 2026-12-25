@@ -147,7 +147,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
         .order('title', { ascending: true })
         .limit(1000);
 
-      let mergedRows: any[] = Array.isArray(notes) ? [...notes] : [];
+      const mergedRows: any[] = Array.isArray(notes) ? [...notes] : [];
 
       // Merge approved community notes & playlists for shared common subjects (e.g. Entrepreneurship, MTO, CRE)
       const queriedTags = activeSemester
