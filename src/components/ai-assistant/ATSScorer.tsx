@@ -164,14 +164,14 @@ const ATSScorer = ({ userEmail }: ATSScorerProps) => {
         });
       }
 
-      const effectiveCode = localStorage.getItem("csh_ai_code") || sessionStorage.getItem("csh_ai_code") || "ACCESS#250";
-      const effectiveSessionToken = localStorage.getItem("csh_ai_session_token") || `csh_sess_${Date.now()}`;
+      const effectiveSessionToken =
+        localStorage.getItem("csh_ai_session_token") ||
+        sessionStorage.getItem("csh_ai_session_token") ||
+        "";
 
       const { data, error: fnError } = await supabase.functions.invoke("ai-assistant", {
         body: {
           type: "ats_score",
-          userEmail: userEmail ?? "anonymous",
-          accessCode: effectiveCode,
           sessionToken: effectiveSessionToken,
           resumeText: base64 ? "" : resumeText,
           jobDescription,
