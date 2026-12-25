@@ -1,10 +1,13 @@
 project_id = "axalbmmjqdezbkpffore"
 
 [functions.send-otp-email]
-verify_jwt = false
+verify_jwt = true
+
+[functions.send-campaign-emails]
+verify_jwt = true
 
 [functions.update-blocked-domains]
-verify_jwt = false
+verify_jwt = true
 
 [functions.ai-unlock]
 verify_jwt = false
@@ -13,10 +16,13 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.rag-ingest]
-verify_jwt = false
+verify_jwt = true
 
 [functions.rag-extract]
 verify_jwt = false
 
 [functions.rag-ingest-site-knowledge]
+verify_jwt = true
+
+[functions.ai-assistant]
 verify_jwt = false
