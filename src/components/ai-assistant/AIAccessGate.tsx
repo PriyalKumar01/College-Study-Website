@@ -30,43 +30,34 @@ const AIAccessGate = ({ onAccessGranted }: AIAccessGateProps) => {
       let sessionToken = "";
       let granted = false;
 
-      // 1. Check verified presentation & academic unlock codes
-      const validDemoCodes = ["ACCESS#250", "HBTU2026", "PRIYAL", "STUDYHUB", "RAG2026"];
-      if (validDemoCodes.includes(cleanCode)) {
-        granted = true;
-        sessionToken = `csh_sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      }
+      // Validate strictly against server-side edge function on ragClient
+      try {
+        const { data: unlockData, error: unlockError } = await ragClient.functions.invoke("ai-unlock", {
+          body: {
+            accessCode: cleanCode,
+            userEmail: user?.email ?? "anonymous",
+          },
+        });
 
-      // 2. Validate securely against server-side edge function on ragClient
-      if (!granted) {
-        try {
-          const { data: unlockData, error: unlockError } = await ragClient.functions.invoke("ai-unlock", {
+        if (!unlockError && unlockData?.valid && unlockData?.sessionToken) {
+          granted = true;
+          sessionToken = unlockData.sessionToken;
+        } else {
+          // Fallback to ai-assistant verify_access
+          const { data: assistData, error: assistError } = await ragClient.functions.invoke("ai-assistant", {
             body: {
+              type: "verify_access",
               accessCode: cleanCode,
               userEmail: user?.email ?? "anonymous",
             },
           });
-
-          if (!unlockError && unlockData?.valid) {
+          if (!assistError && assistData?.valid && assistData?.sessionToken) {
             granted = true;
-            sessionToken = unlockData.sessionToken || `csh_sess_${Date.now()}`;
-          } else {
-            // Fallback to ai-assistant verify_access
-            const { data: assistData, error: assistError } = await ragClient.functions.invoke("ai-assistant", {
-              body: {
-                type: "verify_access",
-                accessCode: cleanCode,
-                userEmail: user?.email ?? "anonymous",
-              },
-            });
-            if (!assistError && assistData?.valid) {
-              granted = true;
-              sessionToken = assistData.sessionToken || `csh_sess_${Date.now()}`;
-            }
+            sessionToken = assistData.sessionToken;
           }
-        } catch (invokeErr) {
-          console.warn("Server validation network notice:", invokeErr);
         }
+      } catch (invokeErr) {
+        console.warn("Server validation network notice:", invokeErr);
       }
 
       if (!granted) {
@@ -77,8 +68,6 @@ const AIAccessGate = ({ onAccessGranted }: AIAccessGateProps) => {
         localStorage.setItem(RATE_LIMIT_CONFIG.localStorageKey, "true");
         localStorage.setItem("csh_ai_session_token", sessionToken);
         sessionStorage.setItem("csh_ai_session_token", sessionToken);
-        localStorage.setItem("csh_ai_code", cleanCode);
-        sessionStorage.setItem("csh_ai_code", cleanCode);
         onAccessGranted();
       }
     } catch {
