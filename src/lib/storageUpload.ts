@@ -97,13 +97,11 @@ export async function uploadFileWithProgress({
     }
   }
 
-  let accessToken = SUPABASE_PUBLISHABLE_KEY;
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (sessionData?.session?.access_token) {
-      accessToken = sessionData.session.access_token;
-    }
-  } catch {}
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Session expired. Please sign in again as an active Admin to upload files.');
+  }
 
   let currentPath = filePath;
   let attempt = 0;
