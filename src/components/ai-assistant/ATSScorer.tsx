@@ -117,8 +117,8 @@ const ATSScorer = ({ userEmail }: ATSScorerProps) => {
       setError("Please upload a PDF or TXT file");
       return;
     }
-    if (file.size > 8 * 1024 * 1024) {
-      setError("File size exceeds 8MB limit");
+    if (file.size > 5.5 * 1024 * 1024) {
+      setError("File size exceeds 5.5 MB limit (please compress PDF or paste resume text).");
       return;
     }
     setResumeFile(file);
@@ -179,8 +179,13 @@ const ATSScorer = ({ userEmail }: ATSScorerProps) => {
         },
       });
 
-      if (fnError) throw fnError;
-      if (data?.error) throw new Error(data.error);
+      if (fnError) {
+        const ctxMsg = (fnError as { context?: { json?: () => Promise<{ error?: string; message?: string }> } })?.context?.json
+          ? await (fnError as { context: { json: () => Promise<{ error?: string; message?: string }> } }).context.json().then((j) => j?.message || j?.error).catch(() => null)
+          : null;
+        throw new Error(ctxMsg || fnError.message || "ATS analysis request failed");
+      }
+      if (data?.error) throw new Error(data.message || data.error);
 
       const parsed = parseATSResponse(data?.response ?? "");
       setResult(parsed);
