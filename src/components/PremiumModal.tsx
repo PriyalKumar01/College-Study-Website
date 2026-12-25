@@ -1,12 +1,10 @@
-// Membership: GATE study plan subscription dialog with feature comparison
+// Membership: Premium subscription dialog — strictly server-validated coupons & purchases
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import {
-  X, Crown, CheckCircle2, Tag, Loader2, Sparkles
-} from 'lucide-react';
+import { X, Crown, CheckCircle2, Tag, Loader2, Sparkles } from 'lucide-react';
 import { PremiumPlan } from './LockedSection';
 import { removeCachedData } from '@/lib/cacheUtils';
 
@@ -17,14 +15,13 @@ interface PremiumModalProps {
   onSuccess: () => void;
 }
 
-// ─── Razorpay Payment Button Component ────────────────────────────────────────
 const RazorpayButton = ({ buttonId }: { buttonId: string }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
     containerRef.current.innerHTML = '';
-    
+
     const form = document.createElement('form');
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/payment-button.js';
@@ -49,23 +46,14 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
 
   useEffect(() => {
     if (open) {
-      const isHbtu = Boolean(user?.email?.toLowerCase().endsWith('@hbtu.ac.in'));
-      if (isHbtu) {
-        const requiredCode = STRICT_PLAN_COUPONS[plan];
-        setCoupon(requiredCode);
-        setCouponApplied(true);
-        setDiscount(100);
-        setShowCoupon(true);
-      } else {
-        setCoupon('');
-        setCouponApplied(false);
-        setDiscount(0);
-        setShowCoupon(false);
-      }
+      setCoupon('');
+      setCouponApplied(false);
+      setDiscount(0);
+      setShowCoupon(false);
       setProcessing(false);
       setValidatingCoupon(false);
     }
-  }, [open, plan, user?.email]);
+  }, [open, plan]);
 
   const basePrice = plan === 'companies' ? 149 : plan === 'resume' ? 167 : plan === 'roadmaps' ? 549 : 999;
   const originalPrice = plan === 'companies' ? 499 : plan === 'resume' ? 559 : plan === 'roadmaps' ? 2196 : 3330;
@@ -83,8 +71,8 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
         'Direct career page links',
         'Filter by type & branch',
         'Owner-curated & regularly updated',
-        'One-time access forever'
-      ]
+        'One-time access forever',
+      ],
     },
     hr_emails: {
       title: '1800+ HR Email Directory',
@@ -96,8 +84,8 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
         'Organized by company & type',
         'Search & filter by company',
         'Use responsibly for genuine applications',
-        'One-time access forever'
-      ]
+        'One-time access forever',
+      ],
     },
     resume: {
       title: 'ATS Friendly Resume Guide',
@@ -109,8 +97,8 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
         'ATS optimization checklists',
         'Formatting and bullet-point writing guides',
         'Useful tools (like CGPA Calculator integration)',
-        'One-time access forever'
-      ]
+        'One-time access forever',
+      ],
     },
     roadmaps: {
       title: 'Placement Roadmap & Tool Guide',
@@ -122,167 +110,128 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
         'Direct links to top-tier recommended YouTube creators',
         'Curated interview prep playlists & directories',
         'Resume & LinkedIn profile optimization strategies',
-        'One-time access forever with lifetime updates'
-      ]
+        'One-time access forever with lifetime updates',
+      ],
     },
   }[plan];
 
-  // Strict, exclusive coupon code mapping per user instruction
-  const STRICT_PLAN_COUPONS: Record<PremiumPlan, string> = {
-    companies: 'HBTU@1843',
-    hr_emails: 'HBTU@1843',
-    resume: 'HBTU@143',
-    roadmaps: 'PLACE@75',
-  };
-
+  // SECURITY: Validate coupon strictly on the server via RPC (no hardcoded codes in JS bundle!)
   const handleApplyCoupon = async () => {
-    if (!coupon.trim()) return;
+    const cleanCode = coupon.trim().toUpperCase();
+    if (!cleanCode) return;
 
-    const upper = coupon.trim().toUpperCase();
-    const requiredCode = STRICT_PLAN_COUPONS[plan];
-
-    if (upper !== requiredCode) {
-      setDiscount(0);
-      setCouponApplied(false);
+    if (!user) {
       toast({
-        title: '❌ Invalid Coupon',
-        description: `This coupon code is not valid for ${planConfig.title}.`,
-        variant: 'destructive'
+        title: 'Please login first',
+        description: 'You need to be logged in to apply a coupon code.',
+        variant: 'destructive',
       });
       return;
     }
 
-    setDiscount(100);
-    setCouponApplied(true);
-    toast({
-      title: `🎉 Coupon Applied! 100% off`,
-      description: `Special 100% Discount Applied for ${planConfig.title}! Click Claim Free Access below.`
-    });
+    setValidatingCoupon(true);
+    try {
+      const { data, error } = await (supabase as any).rpc('validate_coupon', {
+        p_code: cleanCode,
+        p_plan: plan,
+      });
+
+      if (error || !data?.valid) {
+        setDiscount(0);
+        setCouponApplied(false);
+        toast({
+          title: '❌ Invalid Coupon',
+          description: data?.message || 'This coupon code is not valid for this plan.',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      const pct = Math.min(100, Math.max(0, Number(data.discount_percent) || 0));
+      setDiscount(pct);
+      setCouponApplied(pct > 0);
+      toast({
+        title: `🎉 Coupon Applied! ${pct}% off`,
+        description: data.message || `Discount applied for ${planConfig.title}.`,
+      });
+    } catch {
+      setDiscount(0);
+      setCouponApplied(false);
+      toast({
+        title: 'Coupon check failed',
+        description: 'Unable to validate coupon right now. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setValidatingCoupon(false);
+    }
   };
 
+  // SECURITY: Enroll strictly via server-validated RPC (NO direct table INSERT/UPDATE from browser!)
   const handleFreeEnroll = async () => {
     if (!user) {
       toast({
         title: 'Please login first',
         description: 'You need to be logged in to claim premium access.',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       return;
     }
 
     const cleanCoupon = coupon.trim().toUpperCase();
-    const requiredCode = STRICT_PLAN_COUPONS[plan];
-    if (cleanCoupon !== requiredCode) {
+    if (!cleanCoupon || !couponApplied || discount < 100) {
       toast({
-        title: '❌ Invalid Coupon',
-        description: 'Only the designated coupon code for this package is accepted.',
-        variant: 'destructive'
+        title: '❌ Coupon Required',
+        description: 'Please apply a valid 100% discount coupon code first.',
+        variant: 'destructive',
       });
       return;
     }
 
     setProcessing(true);
-    let granted = false;
-
-    // 1. Check if user already has this plan in DB
     try {
-      const { data: existingPurchase } = await (supabase as any)
-        .from('premium_purchases')
-        .select('id, payment_status')
-        .eq('user_id', user.id)
-        .eq('plan', plan)
-        .maybeSingle();
+      const { data, error } = await (supabase as any).rpc('record_free_purchase', {
+        p_plan: plan,
+        p_coupon: cleanCoupon,
+        p_discount: 100,
+      });
 
-      if (existingPurchase) {
-        if (existingPurchase.payment_status === 'completed' || existingPurchase.payment_status === 'free') {
-          granted = true;
-        } else {
-          const { error: updateErr } = await (supabase as any)
-            .from('premium_purchases')
-            .update({
-              payment_status: 'free',
-              coupon_used: cleanCoupon,
-              discount_percent: 100,
-              amount_paid: 0,
-            })
-            .eq('id', existingPurchase.id);
-          if (!updateErr) granted = true;
-        }
-      }
-    } catch (checkErr) {
-      console.warn('Existing purchase check warning:', checkErr);
-    }
-
-    // 2. Try secure RPC function
-    if (!granted) {
-      try {
-        const { data, error } = await (supabase as any).rpc('record_free_purchase', {
-          p_plan: plan,
-          p_coupon: cleanCoupon,
-          p_discount: 100
+      if (error || !data?.success) {
+        toast({
+          title: 'Access Denied',
+          description: data?.message || 'Could not verify coupon on the server.',
+          variant: 'destructive',
         });
-        if (!error && (data?.success || data?.message?.includes('Already purchased'))) {
-          granted = true;
-        }
-      } catch (rpcErr) {
-        console.warn('RPC record_free_purchase warning:', rpcErr);
+        return;
       }
-    }
 
-    // 3. Direct database insert fallback (without failing onConflict)
-    if (!granted) {
-      try {
-        const { error: insertErr } = await (supabase as any)
-          .from('premium_purchases')
-          .insert({
-            user_id: user.id,
-            user_email: user.email || '',
-            plan: plan,
-            amount_paid: 0,
-            original_amount: originalPrice * 100,
-            coupon_used: cleanCoupon,
-            discount_percent: 100,
-            payment_status: 'free',
-            razorpay_payment_id: `free_coupon_${cleanCoupon}`,
-          });
-
-        if (!insertErr) {
-          granted = true;
-        } else {
-          console.warn('Direct insert note:', insertErr);
-        }
-      } catch (dbErr) {
-        console.warn('Direct DB fallback error:', dbErr);
-      }
-    }
-
-    // 4. If DB grant succeeded, invalidate cache so DB remains true source of truth
-    if (granted) {
       removeCachedData(`purchases_${user.id}`);
+      removeCachedData('premium_companies');
+      removeCachedData('premium_hr_contacts');
       if (typeof window !== 'undefined') {
         try {
           localStorage.removeItem(`purchases_${user.id}`);
           localStorage.removeItem(`unlocked_${plan}`);
-        } catch (_) {
-          // Ignore storage cleanup error
+        } catch {
+          // ignore
         }
       }
 
       toast({
         title: '✅ Access Granted!',
-        description: `Lifetime access to ${planConfig.title} is now unlocked.`
+        description: `Lifetime access to ${planConfig.title} is now unlocked.`,
       });
       onSuccess?.();
       onClose();
-    } else {
+    } catch {
       toast({
         title: 'Error processing access',
         description: 'Could not activate plan right now. Please try again.',
-        variant: 'destructive'
+        variant: 'destructive',
       });
+    } finally {
+      setProcessing(false);
     }
-
-    setProcessing(false);
   };
 
   if (!open) return null;
@@ -304,9 +253,8 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
           exit={{ opacity: 0, scale: 0.92, y: 24 }}
           transition={{ type: 'spring', stiffness: 280, damping: 26 }}
           className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
-          onClick={e => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div className={`px-6 pt-8 pb-6 bg-gradient-to-br ${planConfig.color} relative overflow-hidden`}>
             <div className="absolute inset-0 opacity-10">
               <div className="absolute top-2 right-4 text-8xl">{planConfig.icon}</div>
@@ -329,7 +277,6 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
           </div>
 
           <div className="p-6">
-            {/* Features */}
             <div className="space-y-2.5 mb-6">
               {planConfig.features.map((f, i) => (
                 <div key={i} className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300">
@@ -339,7 +286,6 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
               ))}
             </div>
 
-            {/* Price display */}
             <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 mb-5 border border-gray-100 dark:border-gray-700">
               <div className="flex items-end justify-between">
                 <div>
@@ -347,11 +293,9 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="text-sm font-bold text-gray-400 line-through">₹{originalPrice}</span>
                     <span className="text-xs font-bold text-emerald-500 bg-emerald-100 dark:bg-emerald-950 px-1.5 py-0.5 rounded">70% OFF</span>
-                    
                     {couponApplied && discount > 0 && discount < 100 && (
                       <span className="text-sm font-medium text-gray-400 line-through">₹{basePrice}</span>
                     )}
-
                     <span className={`text-3xl font-black ${isFree ? 'text-emerald-500' : 'text-gray-900 dark:text-white'}`}>
                       {isFree ? 'FREE' : `₹${discountedPrice}`}
                     </span>
@@ -366,18 +310,16 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
               </div>
             </div>
 
-            {/* Official HBTU Student Privilege Banner */}
             {user?.email?.toLowerCase().endsWith('@hbtu.ac.in') && (
               <div className="mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-300">
                 <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Official HBTU Student Privilege Unlocked</p>
-                  <p className="opacity-90">Your 100% discount waiver coupon ({STRICT_PLAN_COUPONS[plan]}) is auto-filled. Simply click below to claim free lifetime access!</p>
+                  <p className="font-bold">Official HBTU Student Waiver Available</p>
+                  <p className="opacity-90">Enter your HBTU waiver coupon below or contact Founder Priyal Kumar on WhatsApp to receive your code.</p>
                 </div>
               </div>
             )}
 
-            {/* Coupon input */}
             <div className="mb-5">
               <button
                 onClick={() => setShowCoupon(!showCoupon)}
@@ -390,7 +332,7 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
                 <div className="flex gap-2">
                   <input
                     value={coupon}
-                    onChange={e => {
+                    onChange={(e) => {
                       setCoupon(e.target.value.toUpperCase());
                       setCouponApplied(false);
                       setDiscount(0);
@@ -416,7 +358,6 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
               )}
             </div>
 
-            {/* CTA Button */}
             {isFree ? (
               <button
                 onClick={handleFreeEnroll}
@@ -440,4 +381,3 @@ export function PremiumModal({ open, onClose, plan, onSuccess }: PremiumModalPro
     </AnimatePresence>
   );
 }
-// Reviewed: academic catalog & interface consistency check (v2.0.45)
