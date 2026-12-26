@@ -12,6 +12,7 @@ import { uploadFileWithProgress } from '@/lib/storageUpload';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { isStaticItemDeleted, deleteStaticItem } from '@/lib/customSubjects';
+import { filterGeneralSyllabi } from '@/lib/subjectSyllabus';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -81,7 +82,11 @@ export const BranchSyllabusCard = ({
     locallyDeletedStatic ||
     (rawStaticUrl ? isStaticItemDeleted('syllabus', dbSemester, rawStaticUrl, effectiveDeletedItems) : false);
   const validStaticUrl = rawStaticUrl && !isStaticRemoved ? rawStaticUrl : null;
-  const latestUploaded = uploadedSyllabi.length > 0 ? uploadedSyllabi[0] : null;
+  // Exclude subject-specific syllabi from overall semester/year cards so they only show inside their own subject header.
+  const effectiveUploadedSyllabi = subjectName
+    ? uploadedSyllabi
+    : filterGeneralSyllabi(uploadedSyllabi, category);
+  const latestUploaded = effectiveUploadedSyllabi.length > 0 ? effectiveUploadedSyllabi[0] : null;
   const primaryUrl = latestUploaded?.file_url || validStaticUrl;
   const primaryTitle = latestUploaded?.title || title;
 
@@ -178,7 +183,7 @@ export const BranchSyllabusCard = ({
     if (!isOwner) return;
     if (!window.confirm('Delete this uploaded syllabus from storage & database?')) return;
     try {
-      const target = uploadedSyllabi.find((s: any) => s.id === id);
+      const target = effectiveUploadedSyllabi.find((s: any) => s.id === id);
       await deleteNoteCompletely({
         id,
         fileUrl: target?.file_url,
@@ -297,10 +302,10 @@ export const BranchSyllabusCard = ({
         </div>
 
         {/* If both uploaded syllabi and static URL exist, or multiple uploaded syllabi exist, list extra links */}
-        {(uploadedSyllabi.length > 1 || (latestUploaded && validStaticUrl)) && (
+        {(effectiveUploadedSyllabi.length > 1 || (latestUploaded && validStaticUrl)) && (
           <div className="pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold text-muted-foreground">Additional Syllabus Files:</span>
-            {uploadedSyllabi.slice(1).map((syl) => (
+            {effectiveUploadedSyllabi.slice(1).map((syl) => (
               <div key={syl.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 border border-border text-xs">
                 <button
                   onClick={() => viewInBrowser(syl.file_url, syl.title)}
