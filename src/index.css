@@ -4,7 +4,9 @@
 
 /* Allow shared multi-wave backdrop to show cleanly on inner pages (not Home) */
 .wave-shell-main > .bg-background,
-.wave-shell-main > .min-h-screen.bg-background {
+.wave-shell-main > .min-h-screen.bg-background,
+.wave-shell-main > div > .bg-background,
+.wave-shell-main > div > .min-h-screen.bg-background {
   background-color: transparent;
 }
 

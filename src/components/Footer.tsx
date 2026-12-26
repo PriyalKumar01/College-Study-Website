@@ -1,6 +1,7 @@
 // Footer: Qwik Save-inspired clean multi-column footer with colored icons beside every link
 // Preserves seamless layered wave background on all inner pages (non-Home)
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useIsInsideFooterHost } from '@/contexts/FooterHostContext';
 import {
   Mail,
   ExternalLink,
@@ -65,10 +66,21 @@ const TOOLS_INFO_LINKS = [
   { label: 'Terms of Service', to: '/terms-of-service', icon: FileText, color: 'text-sky-400' },
 ];
 
-const Footer = () => {
+interface FooterProps {
+  forceRender?: boolean;
+}
+
+const Footer = ({ forceRender = false }: FooterProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const isInsideFooterHost = useIsInsideFooterHost();
   const isHomePage = location.pathname.replace(/\/+$/, '') === '' || location.pathname === '/';
+
+  // AppLayout renders a single centralized Footer for all routed pages.
+  // Skip duplicate page-level <Footer /> instances when hosted inside AppLayout.
+  if (isInsideFooterHost && !forceRender) {
+    return null;
+  }
 
   const handleNavigation = (path: string) => {
     const mainEl = document.querySelector('main');
@@ -253,8 +265,8 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Legal & Trust Bar */}
-        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
+        {/* Bottom Legal & Trust Bar (extra horizontal/bottom clearance avoids floating buttons overlap) */}
+        <div className="pt-6 pb-16 sm:pb-4 sm:px-14 lg:px-16 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
           <p className="text-center sm:text-left">
             &copy; {new Date().getFullYear()} College Study. Built with precision by{' '}
             <button
