@@ -3,10 +3,13 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import { Cookie, X } from 'lucide-react';
 
 const CookieConsent = () => {
+  const { user, approvalStatus, isProfileComplete } = useAuth();
   const [showConsent, setShowConsent] = useState(false);
+  const hasMobileBottomNav = !!user && approvalStatus === 'approved' && isProfileComplete;
 
   useEffect(() => {
     try {
@@ -52,7 +55,7 @@ const CookieConsent = () => {
           transition={{ duration: 0.45, ease: 'easeOut' }}
           role="region"
           aria-label="Cookie consent"
-          className="fixed bottom-2 sm:bottom-3 left-2 right-2 sm:left-4 sm:right-4 z-[200] max-w-5xl mx-auto pointer-events-auto"
+          className={`fixed ${hasMobileBottomNav ? 'bottom-[74px] md:bottom-3' : 'bottom-2 sm:bottom-3'} left-2 right-2 sm:left-4 sm:right-4 z-[200] max-w-4xl mx-auto pointer-events-auto`}
         >
           <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-md shadow-lg px-3.5 py-2.5 sm:px-5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 text-slate-800 dark:text-slate-100">
             <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1 pr-6 sm:pr-0">
