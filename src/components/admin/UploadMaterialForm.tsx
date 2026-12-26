@@ -974,13 +974,13 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       }
 
       const targetSubject =
-        payload.isSyllabusMode && payload.isOeSelected && payload.oeSubject
+        payload.isOeSelected && payload.oeSubject
           ? payload.oeSubject
           : payload.isSyllabusMode
-            ? 'Syllabus'
-            : payload.isOeSelected && payload.oeSubject
-              ? payload.oeSubject
-              : (payload.subject || payload.category);
+            ? (payload.subject && payload.subject !== 'Syllabus' && payload.subject !== 'Instructions'
+                ? payload.subject
+                : 'Syllabus')
+            : (payload.subject || payload.category);
 
       // Resolve target uploader identity (Owner can attribute uploads to another admin)
       const selfName = currentUser?.user_metadata?.first_name || currentUser?.email?.split('@')[0] || 'Admin';
@@ -2356,16 +2356,22 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       : 'hover:bg-muted border-border text-foreground'
                   }`}
                   onClick={() => {
-                    if (!(isOeSelected && oeSubject)) {
+                    const hasRealSubject =
+                      Boolean(subject) &&
+                      subject !== 'Syllabus' &&
+                      subject !== 'Instructions';
+                    if (!hasRealSubject && !(isOeSelected && oeSubject)) {
                       setSubject('Syllabus');
                     }
                     setMaterialType('syllabus');
                     if (!title.trim()) {
-                      setTitle(
+                      const titlePrefix =
                         isOeSelected && oeSubject
-                          ? `${oeSubject} Syllabus`
-                          : `${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester} Syllabus`.trim()
-                      );
+                          ? oeSubject
+                          : hasRealSubject
+                            ? subject
+                            : `${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester}`.trim();
+                      setTitle(`${titlePrefix} Syllabus`.trim());
                     }
                   }}
                 >
