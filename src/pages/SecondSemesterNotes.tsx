@@ -24,6 +24,7 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { formatDisplayNoteTitle } from '@/utils/firstYearTitleUtils';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { mergeSubjectsWithDynamic, attachDynamicPlaylists } from '@/lib/customSubjects';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
@@ -357,10 +358,22 @@ const SecondSemesterNotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Subjects
             </button>
-            <h1 className="text-3xl font-serif leading-tight mb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-3xl font-serif leading-tight mb-2">
               {subject.name} Notes
             </h1>
             <p className="text-xs opacity-50 uppercase tracking-widest">B.Tech — 2nd Semester</p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </div>
         </div>
 

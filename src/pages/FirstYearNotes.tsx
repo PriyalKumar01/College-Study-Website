@@ -60,6 +60,7 @@ import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { formatDisplayNoteTitle } from '@/utils/firstYearTitleUtils';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -1141,25 +1142,37 @@ const FirstYearNotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to 1st Year Subjects
             </button>
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="text-3xl">{subject.icon}</span>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-                {subject.name}
-              </h1>
-              {subject.code && (
-                <span className="text-xs font-mono font-bold uppercase bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">
-                  {subject.code}
-                </span>
-              )}
-              {subject.badge && (
-                <span className="text-xs font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
-                  {subject.badge}
-                </span>
-              )}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                  <span className="text-3xl">{subject.icon}</span>
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+                    {subject.name}
+                  </h1>
+                  {subject.code && (
+                    <span className="text-xs font-mono font-bold uppercase bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">
+                      {subject.code}
+                    </span>
+                  )}
+                  {subject.badge && (
+                    <span className="text-xs font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
+                      {subject.badge}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-400 uppercase tracking-wider">
+                  B.Tech 1st Year • {subject.fullName || subject.name}
+                </p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="dark"
+              />
             </div>
-            <p className="text-xs text-slate-400 uppercase tracking-wider">
-              B.Tech 1st Year • {subject.fullName || subject.name}
-            </p>
           </div>
         </div>
 
