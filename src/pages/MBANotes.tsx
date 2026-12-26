@@ -10,13 +10,16 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
+import { useAuth } from '@/contexts/AuthContext';
 import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 
 const MBANotes = () => {
   const navigate = useNavigate();
+  const { isOwner } = useAuth();
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [expandedPlaylists, setExpandedPlaylists] = useState<string[]>([]);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
@@ -246,6 +249,14 @@ const MBANotes = () => {
                         <span className="text-xs font-bold text-white bg-green-500 px-2 py-0.5 rounded-full">
                           {subject.notes.length} files
                         </span>
+                        <SubjectSyllabusHeaderActions
+                          subject={subject}
+                          syllabi={syllabi}
+                          category="mba"
+                          isOwner={isOwner}
+                          onRefresh={refreshNotes}
+                          tone="adaptive"
+                        />
                       </div>
                       <p className="text-sm font-medium text-foreground opacity-80 mb-1">{subject.fullName}</p>
                       <p className="text-xs text-muted-foreground">{subject.description}</p>

@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -191,8 +192,20 @@ const BSMSSem6Notes = () => {
             <Button onClick={() => setSelectedSubject(null)} variant="outline" className="mb-4">
               <ArrowLeft className="h-4 w-4 mr-2" /> Back to Subjects
             </Button>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">{subject.name} 📚</h1>
-            <p className="text-muted-foreground text-lg">All notes for {subject.name} - BS-MS 6th Semester</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">{subject.name} 📚</h1>
+                <p className="text-muted-foreground text-lg">All notes for {subject.name} - BS-MS 6th Semester</p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="bsms"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {subject.notes.map((note, index) => (

@@ -12,6 +12,7 @@ import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
@@ -222,12 +223,24 @@ const BPharmaNotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Subjects
             </button>
-            <h1 className="text-3xl font-serif leading-tight mb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-3xl font-serif leading-tight mb-2">
               {subject.name}
             </h1>
             <p className="text-xs text-slate-400 uppercase tracking-widest">
               B.Pharma — {activeSem}
             </p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="bpharma"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </div>
         </div>
 

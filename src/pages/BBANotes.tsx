@@ -17,6 +17,7 @@ import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
@@ -489,25 +490,35 @@ const BBANotes = () => {
             </button>
 
             {activeSubjectItem ? (
-              <>
-                <div className="flex items-center gap-3 mb-2 flex-wrap">
-                  <span className="text-3xl">{activeSubjectItem.icon || '📊'}</span>
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-                    {activeSubjectItem.name}
-                  </h1>
-                  {activeSubjectItem.code && (
-                    <span className="text-xs font-mono font-bold uppercase bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">
-                      {activeSubjectItem.code}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-3 mb-2 flex-wrap">
+                    <span className="text-3xl">{activeSubjectItem.icon || '📊'}</span>
+                    <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+                      {activeSubjectItem.name}
+                    </h1>
+                    {activeSubjectItem.code && (
+                      <span className="text-xs font-mono font-bold uppercase bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">
+                        {activeSubjectItem.code}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold uppercase bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
+                      {activeSubjectItem.notes?.length || 0} Files Available
                     </span>
-                  )}
-                  <span className="text-xs font-bold uppercase bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
-                    {activeSubjectItem.notes?.length || 0} Files Available
-                  </span>
+                  </div>
+                  <p className="text-xs text-slate-400 uppercase tracking-wider">
+                    HBTU Kanpur • BBA {selectedSemester} • {activeSubjectItem.fullName || activeSubjectItem.name}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-400 uppercase tracking-wider">
-                  HBTU Kanpur • BBA {selectedSemester} • {activeSubjectItem.fullName || activeSubjectItem.name}
-                </p>
-              </>
+                <SubjectSyllabusHeaderActions
+                  subject={activeSubjectItem}
+                  syllabi={syllabi}
+                  category="bba"
+                  isOwner={isOwner}
+                  onRefresh={refreshNotes}
+                  tone="dark"
+                />
+              </div>
             ) : (
               <h1 className="text-xl font-bold">Subject Not Found</h1>
             )}
