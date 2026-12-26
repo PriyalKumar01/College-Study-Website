@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
@@ -369,8 +370,20 @@ const ThirdSemesterPTNotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Subjects
             </button>
-            <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-2">{subject.name}</h1>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-2">{subject.name}</h1>
             <p className="opacity-60 text-sm">3rd Semester · Paint Technology · {subject.notes.length} resources</p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </div>
         </div>
 

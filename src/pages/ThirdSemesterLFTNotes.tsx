@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
@@ -335,10 +336,22 @@ interface Note {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Subjects
             </button>
-            <h1 className="text-3xl font-serif leading-tight mb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-3xl font-serif leading-tight mb-2">
               {subject.name} Notes
             </h1>
             <p className="text-xs opacity-50 uppercase tracking-widest">Leather & Fashion Technology — 3rd Semester</p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </div>
         </div>
 
