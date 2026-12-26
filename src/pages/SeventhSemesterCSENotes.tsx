@@ -19,6 +19,7 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { mergeSubjectsWithDynamic, isOpenElectiveEntry, isPyqMaterial, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
@@ -351,13 +352,25 @@ const SeventhSemesterCSENotes = () => {
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
                   <span className="text-3xl">{subject.icon}</span>
                   <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{subject.name}</h1>
                 </div>
                 <p className="opacity-60 text-xs">
                   {subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''} available · 7th Semester CSE (B.Tech)
                 </p>
+                  </div>
+                  <SubjectSyllabusHeaderActions
+                    subject={subject}
+                    syllabi={syllabi}
+                    category="btech"
+                    isOwner={isOwner}
+                    onRefresh={refreshNotes}
+                    tone="adaptive"
+                  />
+                </div>
               </div>
 
               {isMachineLearning && (

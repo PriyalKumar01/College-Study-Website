@@ -19,6 +19,7 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
@@ -195,11 +196,23 @@ const EighthSemesterCSENotes = () => {
             <button onClick={() => setSelectedSubject(null)} className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase opacity-60 hover:opacity-100 transition-opacity mb-6">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Subjects
             </button>
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3 mb-2">
               <span className="text-3xl">{subject.icon}</span>
               <h1 className="text-2xl md:text-3xl font-bold">{subject.name}</h1>
             </div>
             <p className="opacity-60 text-sm">{subject.notes.length} file{subject.notes.length !== 1 ? 's' : ''} available · 8th Semester B.Tech</p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={subject}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
+            </div>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex-1">

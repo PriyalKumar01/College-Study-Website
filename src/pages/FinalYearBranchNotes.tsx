@@ -17,6 +17,7 @@ import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
+import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
@@ -375,13 +376,25 @@ const FinalYearBranchNotes = () => {
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to {branchParam} {semParam}th Semester Subjects
             </button>
-            <div className="flex items-center gap-3 mb-2 flex-wrap">
-              <span className="text-3xl">{activeSubjectItem.icon}</span>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{activeSubjectItem.name}</h1>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                  <span className="text-3xl">{activeSubjectItem.icon}</span>
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">{activeSubjectItem.name}</h1>
+                </div>
+                <p className="opacity-65 text-xs">
+                  {subjectNotes.length} file{subjectNotes.length !== 1 ? 's' : ''} available · {branchParam} {semesterStr} (B.Tech)
+                </p>
+              </div>
+              <SubjectSyllabusHeaderActions
+                subject={activeSubjectItem}
+                syllabi={syllabi}
+                category="btech"
+                isOwner={isOwner}
+                onRefresh={refreshNotes}
+                tone="adaptive"
+              />
             </div>
-            <p className="opacity-65 text-xs">
-              {subjectNotes.length} file{subjectNotes.length !== 1 ? 's' : ''} available · {branchParam} {semesterStr} (B.Tech)
-            </p>
           </div>
         </div>
 
