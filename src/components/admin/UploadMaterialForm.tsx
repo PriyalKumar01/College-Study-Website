@@ -2126,8 +2126,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                         <FileText className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-foreground">Upload Syllabus PDF</p>
-                        <p className="text-[10px] text-muted-foreground truncate">Shows at top of branch page</p>
+                        <p className="text-xs font-bold text-foreground">Overall {isFirstYear ? 'Year' : 'Semester'} Syllabus</p>
+                        <p className="text-[10px] text-muted-foreground truncate">Top card of page (select subject above for subject syllabus)</p>
                       </div>
                     </button>
 
@@ -2364,13 +2364,17 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       setSubject('Syllabus');
                     }
                     setMaterialType('syllabus');
-                    if (!title.trim()) {
-                      const titlePrefix =
-                        isOeSelected && oeSubject
-                          ? oeSubject
-                          : hasRealSubject
-                            ? subject
-                            : `${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester}`.trim();
+                    const titlePrefix =
+                      isOeSelected && oeSubject
+                        ? oeSubject
+                        : hasRealSubject
+                          ? subject
+                          : `${branch ? branch + ' ' : ''}${isFirstYear ? '1st Year' : semester}`.trim();
+                    const trimmed = title.trim();
+                    const isGenericTitle =
+                      !trimmed ||
+                      /^(1st year|first year|.*semester)\s+syllabus$/i.test(trimmed);
+                    if (isGenericTitle) {
                       setTitle(`${titlePrefix} Syllabus`.trim());
                     }
                   }}
@@ -2397,6 +2401,20 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   Instructions
                 </Badge>
               </div>
+              {isSyllabusMode && (
+                <div className="mt-2 px-3 py-2 rounded-lg border border-teal-500/30 bg-teal-500/10 text-[11px] text-teal-800 dark:text-teal-200 leading-snug">
+                  {((isOeSelected && oeSubject) || (subject && subject !== 'Syllabus' && subject !== 'Instructions')) ? (
+                    <>
+                      <strong>Subject Syllabus:</strong> Will appear inside the{' '}
+                      <strong>{isOeSelected && oeSubject ? oeSubject : subject}</strong> header (View / Download) — not in the overall page syllabus card.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Overall Page Syllabus:</strong> Will appear in the top Syllabus card for this {isFirstYear ? 'year' : 'semester'} page. To upload a subject-specific syllabus, go back and pick the subject first.
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
