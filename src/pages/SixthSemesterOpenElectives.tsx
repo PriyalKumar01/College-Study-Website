@@ -41,8 +41,7 @@ const SixthSemesterOpenElectives = () => {
     'BT-6th Semester',
     'ALL-6th Semester',
     'OE-I',
-    'Open Elective-I',
-  ]);
+    'Open Elective-I']);
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev => 
@@ -73,12 +72,10 @@ const SixthSemesterOpenElectives = () => {
       playlists: {
         detailed: [
           { title: 'Business Ethics Playlist', url: 'https://youtube.com/playlist?list=PLsh2FvSr3n7ejgPDoJZW9Q22qJgXDB8IA&si=pDbk-4sUa5AdafNx', recommended: true },
-          { title: 'Playlist - Only watch related topics', url: 'https://youtube.com/playlist?list=PLI8rtkxfMUYVuC_POmiWKTlRutAdGWfSq&si=KjP_lyImdrxB37mk' },
-        ],
+          { title: 'Playlist - Only watch related topics', url: 'https://youtube.com/playlist?list=PLI8rtkxfMUYVuC_POmiWKTlRutAdGWfSq&si=KjP_lyImdrxB37mk' }],
         oneshot: [
           { title: 'Business Ethics Complete Revision', url: 'https://youtu.be/ltW7KVYJ1go?si=VNMtqFzwF6Ge7wq3' },
-          { title: 'Corporate Social Responsibility', url: 'https://youtu.be/BWQ56WOMTT4?si=GoS-gd2AdrgKY5a2' },
-        ]
+          { title: 'Corporate Social Responsibility', url: 'https://youtu.be/BWQ56WOMTT4?si=GoS-gd2AdrgKY5a2' }]
       },
       notes: [
         { title: 'Syllabus', url: 'https://drive.google.com/uc?export=download&id=1Q7abTYsAJ14M2VgXaKWKYWYKZ1VHzR7O' },
@@ -87,8 +84,7 @@ const SixthSemesterOpenElectives = () => {
         { title: 'Unit-2 Part-2', url: 'https://drive.google.com/uc?export=download&id=1BF7V9tNpAK8i3awM6zU8UtW9QDJvkUeV' },
         { title: 'Unit-3 Part-1', url: 'https://drive.google.com/uc?export=download&id=1pB5cQ7iJ_NPiDs-w77Xw0KIIVeEGGLNv' },
         { title: 'Unit-4 Part-1', url: 'https://drive.google.com/uc?export=download&id=1I_1P84wI9Ke8bUuptcCsQq7iSXprJEzT' },
-        { title: 'Unit-5 Corporate Governance', url: 'https://drive.google.com/file/d/1h8x6Md6_4X2jn35_W07yCrBpOEfy-OM5/view?usp=drivesdk' },
-      ]
+        { title: 'Unit-5 Corporate Governance', url: 'https://drive.google.com/file/d/1h8x6Md6_4X2jn35_W07yCrBpOEfy-OM5/view?usp=drivesdk' }]
     },
     {
       id: 'soft-skills',
@@ -102,8 +98,7 @@ const SixthSemesterOpenElectives = () => {
         { title: 'Unit-2 Notes', url: 'https://drive.google.com/file/d/1OW8xUrc3rNGGwJj-Xnlhem4tXjimSw1y/view?usp=drivesdk' },
         { title: 'Unit-3 Notes', url: 'https://drive.google.com/file/d/1GyQCW3ExIqvL9GwrRT0T0itfb0VTeGmI/view?usp=drivesdk' },
         { title: 'Unit-4 Notes', url: 'https://drive.google.com/file/d/1BLPEIzV4rmxd-y8QlFcPW9oNMJe-FtAt/view?usp=drivesdk' },
-        { title: 'Soft Skill PYQs (2025-26)', url: 'https://drive.google.com/file/d/16rXmTcUFOuBLqO1Gf_Nzg_xo7I2UthMS/view?usp=drivesdk' },
-      ]
+        { title: 'Soft Skill PYQs (2025-26)', url: 'https://drive.google.com/file/d/16rXmTcUFOuBLqO1Gf_Nzg_xo7I2UthMS/view?usp=drivesdk' }]
     },
     {
       id: 'critical-thinking',
@@ -156,7 +151,7 @@ const SixthSemesterOpenElectives = () => {
       fullName: 'Cybersecurity (Open Elective)',
       icon: '🛡️',
       color: 'bg-emerald-600',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Unit-1 Notes', url: 'https://drive.google.com/file/d/1oNWzpXuUmjELKiVOSAHcvXsTADyUn11G/view?usp=drivesdk' },
         { title: 'Unit-2 (Part-1) Notes', url: 'https://drive.google.com/file/d/1YJ6W2GfwFpMDDjQjsQqg8V3E29XasmJ8/view?usp=drivesdk' },
@@ -164,8 +159,7 @@ const SixthSemesterOpenElectives = () => {
         { title: 'Unit-3 Handwritten Notes', url: 'https://drive.google.com/file/d/1c7yvLj4dYqITIYyJHUTx8Frz_yafJdrp/view?usp=drivesdk' },
         { title: 'Unit-3 PDF Notes', url: 'https://drive.google.com/file/d/1O1hjaLsf9lzZTFJdXLSYNKWk9jiVYB1z/view?usp=drivesdk', recommended: true },
         { title: 'Unit-4 Handwritten Notes', url: 'https://drive.google.com/file/d/1Ce1_Tya22YvBdM37x-XZCpHBtBQF5ZnM/view?usp=drivesdk' },
-        { title: 'Unit-4 PDF Notes', url: 'https://drive.google.com/file/d/1gL1q_J5VEc9FGocwOTRHLOxMicagHXTx/view?usp=drivesdk', recommended: true },
-      ]
+        { title: 'Unit-4 PDF Notes', url: 'https://drive.google.com/file/d/1gL1q_J5VEc9FGocwOTRHLOxMicagHXTx/view?usp=drivesdk', recommended: true }]
     }
   ];
 

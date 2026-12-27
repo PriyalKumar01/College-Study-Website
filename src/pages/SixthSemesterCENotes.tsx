@@ -60,12 +60,6 @@ const SixthSemesterCENotes = () => {
   };
 
   const staticSubjects = [
-    { id: 'rcd', name: 'Reinforced Concrete Design', icon: '🏗️', color: 'bg-gray-600', notes: [{ title: 'RCD Complete Notes', url: '#' }] },
-    { id: 'geotech', name: 'Geotechnical Engineering', icon: '⛏️', color: 'bg-yellow-700', notes: [{ title: 'Geotechnical Engineering Notes', url: '#' }] },
-    { id: 'water', name: 'Water Resources Engineering', icon: '💧', color: 'bg-emerald-500', notes: [{ title: 'Water Resources Notes', url: '#' }] },
-    { id: 'transport', name: 'Transportation Engineering', icon: '🛣️', color: 'bg-orange-500', notes: [{ title: 'Transportation Engineering Notes', url: '#' }] },
-    { id: 'env', name: 'Environmental Engineering', icon: '🌿', color: 'bg-green-500', notes: [{ title: 'Environmental Engineering Notes', url: '#' }] },
-    { id: 'pyqs', name: 'ALL MID & ESE PYQs', icon: '📚', color: 'bg-purple-500', notes: [{ title: "Mid Sem-1 PYQ'S (2025-26)", url: '#' }, { title: "Mid Sem-2 PYQ'S (2024-25)", url: '#' }, { title: "End Sem PYQ'S (2024-25)", url: '#' }] },
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
 

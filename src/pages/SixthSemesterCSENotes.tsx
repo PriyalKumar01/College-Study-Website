@@ -69,8 +69,8 @@ const SixthSemesterCSENotes = () => {
       icon: '🤖',
       color: 'bg-purple-500',
       playlists: {
-        detailed: [{ title: 'AI Complete Playlist', url: '#' }],
-        oneshot: [{ title: 'AI One Shot', url: '#' }]
+        detailed: [],
+        oneshot: []
       },
       notes: [
         { title: 'AI Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/15XHFBtmouZBNB1IW2h6LL57T-uqzGDSH/view?usp=drivesdk' , recommended: true },
@@ -80,8 +80,7 @@ const SixthSemesterCSENotes = () => {
         { title: 'Fillmore Grammer PDF', url: 'https://drive.google.com/file/d/1UTHmalD0JrzQzYZXY4hINchthZL9E600/view?usp=drivesdk' , recommended: true },
         { title: 'Intro to PROLOG PDF', url: 'https://drive.google.com/file/d/1gYtWG9BDeddCt9n5Q6eS8eJ8_Fm0Xw8k/view?usp=drivesdk' , recommended: true },
         { title: 'Case Studies: DENDRAL, MYCIN & JESS', url: 'https://drive.google.com/file/d/1SBL4n6rUE8gY_lpF0SNhzUVwJP6fncvD/view?usp=drivesdk' , recommended: true },
-        { title: 'AI - 5th Assignment', url: 'https://drive.google.com/file/d/1cg9pIUUqqXni3WpSMX92jkYrqF6uXdj_/view?usp=drivesdk'  },
-      ]
+        { title: 'AI - 5th Assignment', url: 'https://drive.google.com/file/d/1cg9pIUUqqXni3WpSMX92jkYrqF6uXdj_/view?usp=drivesdk'  }]
     },
     {
       id: 'dip',
@@ -89,15 +88,14 @@ const SixthSemesterCSENotes = () => {
       icon: '📷',
       color: 'bg-emerald-500',
       playlists: {
-        detailed: [{ title: 'DIP Complete Playlist', url: '#' }],
-        oneshot: [{ title: 'DIP One Shot', url: '#' }]
+        detailed: [],
+        oneshot: []
       },
       notes: [
         { title: 'DIP Complete Notes', url: 'https://youngresearcher.in/dip_qa/' , recommended: true }, 
         { title: 'DIP Book PDF', url: 'https://drive.google.com/file/d/1ftfZb_-YCh0Bn3BB5MqvWsJLIyGOoAcT/view?usp=drivesdk' , recommended: true  }, 
         { title: 'DIP Additional Notes', url: 'https://drive.google.com/file/d/1i2FAENNKaIEYi_0f_J9BkXGIFceovc8s/view?usp=drivesdk' , recommended: true  }, 
-        { title: 'DIP Lecture Notes', url: 'https://drive.google.com/file/d/11lifkDAxyt7LMVSy6JfgkzRviUDzAwq9/view?usp=drivesdk' , recommended: true }, 
-      ]
+        { title: 'DIP Lecture Notes', url: 'https://drive.google.com/file/d/11lifkDAxyt7LMVSy6JfgkzRviUDzAwq9/view?usp=drivesdk' , recommended: true }]
     },
     {
       id: 'cd',
@@ -107,13 +105,11 @@ const SixthSemesterCSENotes = () => {
       playlists: {
         detailed: [
           { title: 'CD Playlist By- Gate Hub', url: 'https://youtube.com/playlist?list=PL1QH9gyQXfguPNDTsnG90W2kBDQpYLDQr&si=-RC7IX3_lC1n7bRt', recommended: true  },
-          { title: 'CD Unitwise OneShot Playlist - MultiAtoms', url: 'https://youtube.com/playlist?list=PLh11ucJN276J4uv6uwawDr3mNHTdx9n43&si=7K6fQKEqeDpyp_Et' },
-        ],
+          { title: 'CD Unitwise OneShot Playlist - MultiAtoms', url: 'https://youtube.com/playlist?list=PLh11ucJN276J4uv6uwawDr3mNHTdx9n43&si=7K6fQKEqeDpyp_Et' }],
         oneshot: [
           { title: 'CD One Shot By-5 Min. Engg', url: 'https://youtu.be/7ICf62fp_4I?si=IyIn0v3m9QmzPrpX' , recommended: true },
           { title: 'Unit-1 One Shot By-Gate Hub', url: 'https://youtu.be/VQeI7lB5ccM?si=qELcs_g6tsZ3exc5' , recommended: true  },
-          { title: 'CD One Shot By-Knowledge Gate', url: 'https://youtu.be/OQCjakjCJu4?si=tyAXGu7MVXaPJyD7', recommended: true  },
-        ]
+          { title: 'CD One Shot By-Knowledge Gate', url: 'https://youtu.be/OQCjakjCJu4?si=tyAXGu7MVXaPJyD7', recommended: true  }]
       },
       notes: [
         { title: 'CD -Rough Copy (My Lecture Notes)', url: 'https://drive.google.com/file/d/1HfGUofPis_2lNC6HWPUJANSmjJmfQvQt/view?usp=drivesdk' , recommended: true },
@@ -121,8 +117,7 @@ const SixthSemesterCSENotes = () => {
         { title: 'Code Optimization Notes (BEST)', url: 'https://drive.google.com/file/d/1ggNi8S3qTwtvrV7oRw1wVBnOOQ7HsoNH/view?usp=drivesdk', recommended: true  },
         { title: 'DAG Notes (BEST)', url: 'https://drive.google.com/file/d/1smxrq6G6IrWo5HmhzewZyNn5Vmif2wJF/view?usp=drivesdk' , recommended: true },
         { title: 'Intermediate Code Generator Notes (BEST)', url: 'https://drive.google.com/file/d/19S6Jzc4a7wx7RMuFggI-SFtSbr3KXuyA/view?usp=drivesdk' , recommended: true },
-        { title: 'Full CD Notes (Optional)', url: 'https://drive.google.com/file/d/1o-EHoiE9vK4WmKiOMAKnaI02BYXsRvhp/view?usp=drivesdk' },
-      ]
+        { title: 'Full CD Notes (Optional)', url: 'https://drive.google.com/file/d/1o-EHoiE9vK4WmKiOMAKnaI02BYXsRvhp/view?usp=drivesdk' }]
     },
     {
       id: 'entrepreneurship',
@@ -138,8 +133,7 @@ const SixthSemesterCSENotes = () => {
           { title: 'IRR Numerical -Capital Structure', url: 'https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9' , recommended: true },
           { title: 'NPV Numerical -Capital Structure', url: 'https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1' , recommended: true },
           { title: 'Working Capital Management -Concepts', url: 'https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg' , recommended: true },
-          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2' , recommended: true },
-        ],
+          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2' , recommended: true }],
         oneshot: [
           { title: 'Financing Decision -Capital Structure', url: 'https://youtu.be/xO20sAjwbq4?si=EmbYJhfQGf8OBd16' , recommended: true },
           { title: 'Investment Decision -Capital Budget', url: 'https://youtu.be/KAITRH_Ohss?si=l9ggbusQWH0rbxOL' , recommended: true },
@@ -148,15 +142,13 @@ const SixthSemesterCSENotes = () => {
           { title: 'IRR Numerical -Capital Structure', url: 'https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9' , recommended: true },
           { title: 'NPV Numerical -Capital Structure', url: 'https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1' , recommended: true },
           { title: 'Working Capital Management -Concepts', url: 'https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg' , recommended: true },
-          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2' , recommended: true },
-        ]
+          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2' , recommended: true }]
       },
       notes: [
         { title: 'Entrepreneurship Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk' , recommended: true },
         { title: 'Full Entrepreneurship Notes (BEST)', url: 'https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing' , recommended: true },
         { title: 'Entrepreneurship Extra GPT Notes', url: 'https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk' },
-        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk' , recommended: true },
-      ]
+        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk' , recommended: true }]
     },
     {
       id: 'oops',
@@ -164,9 +156,7 @@ const SixthSemesterCSENotes = () => {
       icon: '⚙️',
       color: 'bg-green-500',
       playlists: {
-        detailed: [
-          { title: 'OOPS Playlist', url: '#' },
-        ],
+        detailed: [],
         oneshot: []
       },
       notes: [
@@ -180,8 +170,7 @@ const SixthSemesterCSENotes = () => {
         { title: 'Imp. Diagrams & Last Min. Revision', url: 'https://drive.google.com/file/d/11yWd_yBYrcyGtYWseuzpFBP9sJfBkiI-/view?usp=drivesdk' , recommended: true },
         { title: 'OOS All Assignment Ques. ( for Practice)', url: 'https://drive.google.com/file/d/1R4FSXABX1jfaAAKd2abvgmMl59GLfm1M/view?usp=drivesdk' , recommended: true },
         { title: 'OOS -Quantum Book PDF', url: 'https://drive.google.com/file/d/1x2oKtVibZ-Ww77lw-DZwONHrn3wBvR4Y/view?usp=drivesdk'  },
-        { title: 'OOS - Book PDF', url: 'https://drive.google.com/file/d/18jDR9nJfJdz5I5vTYRxiI92-gRizkRdV/view?usp=drivesdk'  },
-      ]
+        { title: 'OOS - Book PDF', url: 'https://drive.google.com/file/d/18jDR9nJfJdz5I5vTYRxiI92-gRizkRdV/view?usp=drivesdk'  }]
     },
     {
       id: 'cg',
@@ -192,8 +181,7 @@ const SixthSemesterCSENotes = () => {
         detailed: [
           { title: 'CG Playlist - 5 Min. Engg (Must Watch)', url: 'https://youtube.com/playlist?list=PLYwpaL_SFmcAtxMe7ahYC4ZYjQHun_b-T&si=bWK_DqlTVDh7-sXJ' , recommended: true  },
           { title: 'CG OneShot Playlist - MultiAtom', url: 'https://youtube.com/playlist?list=PLvu-LC7buiaW7eFdacsxGSeaoe2euao6c&si=G2ZmT7LIk-wHj8Ll'  },
-          { title: 'CG By- Education 4 u Playlist (Must Watch)', url: 'https://youtube.com/playlist?list=PLrjkTql3jnm9cY0ijEyr2fPdwnH-0t8EY&si=1X_5EcUzdr7yXKca' , recommended: true  },
-        ],
+          { title: 'CG By- Education 4 u Playlist (Must Watch)', url: 'https://youtube.com/playlist?list=PLrjkTql3jnm9cY0ijEyr2fPdwnH-0t8EY&si=1X_5EcUzdr7yXKca' , recommended: true  }],
         oneshot: [
           { title: 'CG Complete OneShot (NEW)', url: 'https://youtu.be/ufafNJAXSnA?si=kcJv6vrKBrNzMJnN' },
           { title: 'Transformations in 2D', url: 'https://youtu.be/LJA8HlPfyQw?si=OEVl7yX1CUoDcTGi' , recommended: true  },
@@ -212,8 +200,7 @@ const SixthSemesterCSENotes = () => {
           { title: 'Hermite Curve -Lecture', url: 'https://youtu.be/8vo21tbtDgU?si=OXcsTld9I2bXxLpu' , recommended: true  },
           { title: 'Bezier Curve & Hermite Spline -Numericals', url: 'https://youtu.be/4vjBXh3xYB4?si=k4oTSB3YAVwblJtu' , recommended: true  },
           { title: 'Concepts of B-Spline -Lecture', url: 'https://youtu.be/kFRl2eNyW1E?si=Cefg5esj-FM_dTc5' , recommended: true  },
-          { title: 'Numericals on B-Spline', url: 'https://youtu.be/H0VBveFyIZU?si=SY2ZIvDcacwv2z_l' , recommended: true  },
-        ]
+          { title: 'Numericals on B-Spline', url: 'https://youtu.be/H0VBveFyIZU?si=SY2ZIvDcacwv2z_l' , recommended: true  }]
       },
       notes: [
         { title: 'Unit-1 Complete Notes', url: 'https://drive.google.com/file/d/1YK7hE7bcjU08i1XORSFUyTPU029wzZf6/view?usp=drivesdk', recommended: true },
@@ -223,8 +210,7 @@ const SixthSemesterCSENotes = () => {
         { title: 'Unit-5 Complete Notes', url: 'https://drive.google.com/file/d/1NIdOhmiQzq1ZrUspMA-9xkPCocChfvCS/view?usp=drivesdk', recommended: true },
         { title: 'CG Short Notes(UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1vrqJcmk6OWhT-78xm24lXYoNc4c9AyyA/view?usp=drivesdk', recommended: true },
         { title: 'CG Lab File by-Priyal Kumar', url: 'https://drive.google.com/file/d/1mYLcW_NtDwqmiMrlYKwhr8CZz5L7wA-s/view?usp=drivesdk', recommended: true },
-        { title: 'CG Imp. Lab Program for Practical & ESE', url: 'https://drive.google.com/file/d/1x_jsxXpk-Pk1Yg-Bk9KHX24lji7ZLicf/view?usp=drivesdk', recommended: true },
-      ]
+        { title: 'CG Imp. Lab Program for Practical & ESE', url: 'https://drive.google.com/file/d/1x_jsxXpk-Pk1Yg-Bk9KHX24lji7ZLicf/view?usp=drivesdk', recommended: true }]
     },
     {
       id: 'pyqs',
@@ -242,8 +228,7 @@ const SixthSemesterCSENotes = () => {
         { title: 'MID SEM-2 PYQs (2022-2023)', url: 'https://drive.google.com/file/d/15XHLzWYTnebL3Z2uWnm-mKg20Wo4S9mm/view?usp=drivesdk' },
         { title: 'ALL ESE PYQs (2022-2023)', url: 'https://drive.google.com/file/d/11qH7_rBDjOB4x0o18obJpvrUoj7ZskSy/view?usp=drivesdk' },
         { title: 'ALL PYQs (2021-2022)', url: 'https://drive.google.com/file/d/1PDajhpJ8QDrCRklkedmPBN2ir23rI7jK/view?usp=drivesdk' },
-        { title: 'All OOPS PYQs (2017-2022)', url: 'https://drive.google.com/file/d/1H5tGzQG5WmQ9OpVzJm6QfzkQaXhuEdk1/view?usp=drivesdk' },
-      ]
+        { title: 'All OOPS PYQs (2017-2022)', url: 'https://drive.google.com/file/d/1H5tGzQG5WmQ9OpVzJm6QfzkQaXhuEdk1/view?usp=drivesdk' }]
     },
     {
       id: 'assignments',
@@ -252,8 +237,7 @@ const SixthSemesterCSENotes = () => {
       color: 'bg-yellow-500',
       notes: [
         { title: 'OOS All Assignment Ques. ( for Practice)', url: 'https://drive.google.com/file/d/1R4FSXABX1jfaAAKd2abvgmMl59GLfm1M/view?usp=drivesdk' },
-        { title: 'AI - 5th Assignment', url: 'https://drive.google.com/file/d/1cg9pIUUqqXni3WpSMX92jkYrqF6uXdj_/view?usp=drivesdk'  },
-      ]
+        { title: 'AI - 5th Assignment', url: 'https://drive.google.com/file/d/1cg9pIUUqqXni3WpSMX92jkYrqF6uXdj_/view?usp=drivesdk'  }]
     }
   ];
 
@@ -280,8 +264,7 @@ const SixthSemesterCSENotes = () => {
           }
           return matchesSubject(cn.subject, sub.name, sub.id);
         })
-        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, branchSemester: cn.semester, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name })),
-    ],
+        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, branchSemester: cn.semester, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name }))],
         playlists: {
           detailed: [...(basePl.detailed || [])],
           oneshot: [...(basePl.oneshot || [])],

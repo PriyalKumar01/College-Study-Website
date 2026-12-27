@@ -60,10 +60,6 @@ const SixthSemesterMENotes = () => {
   };
 
   const staticSubjects = [
-    { id: 'hmt', name: 'Heat & Mass Transfer', icon: '🔥', color: 'bg-red-500', notes: [{ title: 'HMT Complete Notes', url: '#' }] },
-    { id: 'te', name: 'Turbo Machinery', icon: '⚙️', color: 'bg-orange-500', notes: [{ title: 'Turbo Machinery Notes', url: '#' }] },
-    { id: 'mae', name: 'Machine Design', icon: '🔩', color: 'bg-emerald-500', notes: [{ title: 'Machine Design Notes', url: '#' }] },
-    { id: 'cim', name: 'Computer Integrated Manufacturing', icon: '🏭', color: 'bg-green-500', notes: [{ title: 'CIM Notes', url: '#' }] },
     { 
       id: 'entrepreneurship', 
       name: 'Entrepreneurship', 
@@ -76,7 +72,6 @@ const SixthSemesterMENotes = () => {
         { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true },
       ] 
     },
-    { id: 'pyqs', name: 'ALL MID & ESE PYQs', icon: '📚', color: 'bg-purple-500', notes: [{ title: "Mid Sem-1 PYQ'S (2025-26)", url: '#' }, { title: "Mid Sem-2 PYQ'S (2024-25)", url: '#' }, { title: "End Sem PYQ'S (2024-25)", url: '#' }] },
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
 

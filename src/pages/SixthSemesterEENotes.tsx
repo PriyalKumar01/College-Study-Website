@@ -60,12 +60,6 @@ const SixthSemesterEENotes = () => {
   };
 
   const staticSubjects = [
-    { id: 'powerelec', name: 'Power Electronics', icon: '⚡', color: 'bg-yellow-500', notes: [{ title: 'Power Electronics Notes', url: '#' }] },
-    { id: 'controlsys', name: 'Control Systems', icon: '🎛️', color: 'bg-emerald-500', notes: [{ title: 'Control Systems Notes', url: '#' }] },
-    { id: 'electricmachine', name: 'Electrical Machines-II', icon: '🔌', color: 'bg-green-600', notes: [{ title: 'Electrical Machines-II Notes', url: '#' }] },
-    { id: 'powersys', name: 'Power System Analysis', icon: '🏭', color: 'bg-red-500', notes: [{ title: 'Power System Analysis Notes', url: '#' }] },
-    { id: 'dsp', name: 'Digital Signal Processing', icon: '📡', color: 'bg-purple-500', notes: [{ title: 'DSP Notes', url: '#' }] },
-    { id: 'pyqs', name: 'ALL MID & ESE PYQs', icon: '📚', color: 'bg-purple-500', notes: [{ title: "Mid Sem-1 PYQ'S (2025-26)", url: '#' }, { title: "Mid Sem-2 PYQ'S (2024-25)", url: '#' }, { title: "End Sem PYQ'S (2024-25)", url: '#' }] },
     { id: 'assignments', name: 'Assignments - All Subjects', icon: '📝', color: 'bg-yellow-500', notes: [] },
   ];
 

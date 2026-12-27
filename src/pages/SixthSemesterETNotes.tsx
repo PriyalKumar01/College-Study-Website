@@ -70,7 +70,7 @@ const SixthSemesterETNotes = () => {
         detailed: [],
         oneshot: []
       },
-      notes: [{ title: 'MWE Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'dsp',
@@ -81,7 +81,7 @@ const SixthSemesterETNotes = () => {
         detailed: [],
         oneshot: []
       },
-      notes: [{ title: 'DSP Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'cn',
@@ -92,7 +92,7 @@ const SixthSemesterETNotes = () => {
         detailed: [],
         oneshot: []
       },
-      notes: [{ title: 'CN Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'entrepreneurship',
@@ -108,16 +108,14 @@ const SixthSemesterETNotes = () => {
           { title: 'IRR Numerical -Capital Structure', url: 'https://youtu.be/EUGU9q1gzR0?si=osFvPbZY0NsGQBX9', recommended: true },
           { title: 'NPV Numerical -Capital Structure', url: 'https://youtu.be/sTvV0fkLhh0?si=LeA4JZVzu0ptcFN1', recommended: true },
           { title: 'Working Capital Management -Concepts', url: 'https://youtu.be/MDeCGC5G2BI?si=PyGYO7Xb_KioasUg', recommended: true },
-          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2', recommended: true },
-        ],
+          { title: 'Working Capital Management -Numericals', url: 'https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2', recommended: true }],
         oneshot: []
       },
       notes: [
         { title: 'Entrepreneurship Notes (UPTO MID SEM-1)', url: 'https://drive.google.com/file/d/1m6DIjYxnAQhHJ2j7ER4J2-vVRhIfrsY7/view?usp=drivesdk', recommended: true },
         { title: 'Full Entrepreneurship Notes (BEST)', url: 'https://docs.google.com/document/d/1-F4WRVvWzW8OZUjUsFtZX0mgtbsq1dGJ5tkl_hJao0I/edit?usp=sharing', recommended: true },
         { title: 'Entrepreneurship Extra GPT Notes', url: 'https://drive.google.com/file/d/1epEbIJ_Y8J_V7rkbPM50ufwG8DVNVCq9/view?usp=drivesdk' },
-        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true },
-      ]
+        { title: 'Imp. Numerical PDF', url: 'https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk', recommended: true }]
     },
     {
       id: 'pyqs',
@@ -130,8 +128,7 @@ const SixthSemesterETNotes = () => {
       },
       notes: [
         { title: 'ALL MID & ESE PYQS (2023-2024)', url: 'https://drive.google.com/file/d/1UlzIKw3l6TYZof4_nOFV486qiUDTtkCF/view?usp=drivesdk' },
-        { title: 'MID SEM-1 PYQS (2025-2026)', url: 'https://drive.google.com/file/d/16sx03wdvRWGxdcTFaNlawillD6g1bxdd/view?usp=drivesdk' },
-      ]
+        { title: 'MID SEM-1 PYQS (2025-2026)', url: 'https://drive.google.com/file/d/16sx03wdvRWGxdcTFaNlawillD6g1bxdd/view?usp=drivesdk' }]
     }
   ];
 
@@ -163,8 +160,7 @@ const SixthSemesterETNotes = () => {
           }
           return cn.subject === sub.name || cn.subject === sub.id || matchesSubject(cn.subject, sub.name, sub.id);
         })
-        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name })),
-    ],
+        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name }))],
         playlists: {
           detailed: [...(basePl.detailed || [])],
           oneshot: [...(basePl.oneshot || [])],
