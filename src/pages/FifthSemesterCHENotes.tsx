@@ -82,12 +82,10 @@ const FifthSemesterCHENotes = () => {
       icon: '🧪',
       color: 'bg-green-500',
       playlists: {
-        detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
+        detailed: [],
         oneshot: []
       },
-      notes: [
-        { title: 'Notes Coming Soon', url: '#' },
-      ]
+      notes: []
     },
     {
       id: 'che5-subject-2',
@@ -96,12 +94,10 @@ const FifthSemesterCHENotes = () => {
       icon: '⚗️',
       color: 'bg-emerald-500',
       playlists: {
-        detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
+        detailed: [],
         oneshot: []
       },
-      notes: [
-        { title: 'Notes Coming Soon', url: '#' },
-      ]
+      notes: []
     },
     {
       id: 'che5-subject-3',
@@ -110,12 +106,10 @@ const FifthSemesterCHENotes = () => {
       icon: '🔬',
       color: 'bg-purple-500',
       playlists: {
-        detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
+        detailed: [],
         oneshot: []
       },
-      notes: [
-        { title: 'Notes Coming Soon', url: '#' },
-      ]
+      notes: []
     },
     {
       id: 'che5-subject-4',
@@ -124,12 +118,10 @@ const FifthSemesterCHENotes = () => {
       icon: '📊',
       color: 'bg-orange-500',
       playlists: {
-        detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
+        detailed: [],
         oneshot: []
       },
-      notes: [
-        { title: 'Notes Coming Soon', url: '#' },
-      ]
+      notes: []
     },
     {
       id: 'entrepreneurship',
@@ -150,11 +142,8 @@ const FifthSemesterCHENotes = () => {
         detailed: [],
         oneshot: []
       },
-      notes: [
-        { title: 'PYQs Coming Soon', url: '#' },
-      ]
-    },
-  ];
+      notes: []
+    }];
 
   const syllabus = {
     title: '5th Semester CHE Syllabus',

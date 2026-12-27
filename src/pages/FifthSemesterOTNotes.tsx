@@ -66,7 +66,7 @@ const FifthSemesterOTNotes = () => {
       icon: '🛢️',
       color: 'bg-yellow-600',
       playlists: { detailed: [], oneshot: [] },
-      notes: [{ title: 'Oil Technology Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'xyz',
@@ -74,7 +74,7 @@ const FifthSemesterOTNotes = () => {
       icon: '📘',
       color: 'bg-emerald-500',
       playlists: { detailed: [], oneshot: [] },
-      notes: [{ title: 'XYZ Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'mto',

@@ -73,35 +73,35 @@ const FifthSemesterCENotes = () => {
       name: 'Engineering Mathematics-IV',
       icon: '📐',
       color: 'bg-purple-500',
-      notes: [{ title: 'EM-IV Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'structural-analysis',
       name: 'Structural Analysis-II',
       icon: '🏗️',
       color: 'bg-emerald-500',
-      notes: [{ title: 'Structural Analysis-II Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'concrete-technology',
       name: 'Concrete Technology',
       icon: '🧱',
       color: 'bg-gray-500',
-      notes: [{ title: 'Concrete Technology Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'foundation-engineering',
       name: 'Foundation Engineering',
       icon: '⛏️',
       color: 'bg-yellow-600',
-      notes: [{ title: 'Foundation Engineering Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'environmental-engineering',
       name: 'Environmental Engineering',
       icon: '🌿',
       color: 'bg-green-500',
-      notes: [{ title: 'Environmental Engineering Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'assignments',
@@ -115,7 +115,7 @@ const FifthSemesterCENotes = () => {
       name: 'Previous Year Questions',
       icon: '❓',
       color: 'bg-red-500',
-      notes: [{ title: 'All 5th Sem CE PYQs', url: '#' }]
+      notes: []
     }
   ];
 

@@ -39,8 +39,7 @@ const FifthSemesterOpenElectives = () => {
     'CE-5th Semester',
     'ALL-5th Semester',
     'OE-I',
-    'Open Elective-I',
-  ]);
+    'Open Elective-I']);
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev => 
@@ -72,16 +71,14 @@ const FifthSemesterOpenElectives = () => {
         detailed: [
           { title: 'Business Ethics Playlist', url: 'https://youtube.com/playlist?list=PLsh2FvSr3n7ejgPDoJZW9Q22qJgXDB8IA&si=pDbk-4sUa5AdafNx', recommended: true },
           { title: 'Playlist -Only watch related topics', url: 'https://youtube.com/playlist?list=PLI8rtkxfMUYVuC_POmiWKTlRutAdGWfSq&si=KjP_lyImdrxB37mk' },
-          { title: 'Playlist -Only watch topics-wise', url: 'https://youtube.com/playlist?list=PLeUIXA68NobWnEOojETHpolPkR6qXszU2&si=AoNt743N0d1I3_A7', recommended: true },
-        ],
+          { title: 'Playlist -Only watch topics-wise', url: 'https://youtube.com/playlist?list=PLeUIXA68NobWnEOojETHpolPkR6qXszU2&si=AoNt743N0d1I3_A7', recommended: true }],
         oneshot: [
           { title: 'Business Ethics', url: 'https://youtu.be/ltW7KVYJ1go?si=VNMtqFzwF6Ge7wq3' },
           { title: 'Ethical Decision Making', url: 'https://youtu.be/73MnDxDPv6w?si=Q9EnJRn2xxf-vpSw' },
           { title: 'Corporate Social Responsibility', url: 'https://youtu.be/BWQ56WOMTT4?si=GoS-gd2AdrgKY5a2' },
           { title: 'Marketing Ethics', url: 'https://youtu.be/rfAWVcORC_M?si=pDupNteELaSY3L3P' },
           { title: 'Corporate Governance', url: 'https://youtu.be/hVOkmReERiE?si=CihY_vL13DjYlj14' },
-          { title: 'Theories of Corporate Governance', url: 'https://youtu.be/SZAHAXYxX34?si=OEhJaTeZ3Y_a8I4k' },
-        ]
+          { title: 'Theories of Corporate Governance', url: 'https://youtu.be/SZAHAXYxX34?si=OEhJaTeZ3Y_a8I4k' }]
       },
       notes: [
         { title: 'Syllabus', url: 'https://drive.google.com/uc?export=download&id=1Q7abTYsAJ14M2VgXaKWKYWYKZ1VHzR7O' },
@@ -98,8 +95,7 @@ const FifthSemesterOpenElectives = () => {
         { title: 'Unit-3 Part-4', url: 'https://drive.google.com/uc?export=download&id=12alClJeKBTeE_1XIRJvJPkQ-Un9tS4X4' },
         { title: 'Unit-4 Part-1', url: 'https://drive.google.com/uc?export=download&id=1I_1P84wI9Ke8bUuptcCsQq7iSXprJEzT' },
         { title: 'Unit-4 Part-2', url: 'https://drive.google.com/uc?export=download&id=1tHs6ovfZ8dFwsV516_gGRvu4rvtAz899' },
-        { title: 'Unit-5 Corporate Governance', url: 'https://drive.google.com/file/d/1h8x6Md6_4X2jn35_W07yCrBpOEfy-OM5/view?usp=drivesdk' },
-      ]
+        { title: 'Unit-5 Corporate Governance', url: 'https://drive.google.com/file/d/1h8x6Md6_4X2jn35_W07yCrBpOEfy-OM5/view?usp=drivesdk' }]
     },
     {
       id: 'soft-skills',
@@ -107,15 +103,14 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Soft Skills & Personality Development (Open Elective)',
       icon: '🎯',
       color: 'bg-pink-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Unit-1 Notes', url: 'https://drive.google.com/file/d/1_SQXLSyKAfmLYXkcYDlR40jldU39WCw2/view?usp=drivesdk' },
         { title: 'Unit-2 Notes', url: 'https://drive.google.com/file/d/1OW8xUrc3rNGGwJj-Xnlhem4tXjimSw1y/view?usp=drivesdk' },
         { title: 'Unit-3 Notes', url: 'https://drive.google.com/file/d/1GyQCW3ExIqvL9GwrRT0T0itfb0VTeGmI/view?usp=drivesdk' },
         { title: 'Unit-4 Notes', url: 'https://drive.google.com/file/d/1BLPEIzV4rmxd-y8QlFcPW9oNMJe-FtAt/view?usp=drivesdk' },
         { title: 'Unit-5 HR Interview Notes', url: 'https://www.indiabix.com/hr-interview/questions-and-answers/' },
-        { title: 'Soft Skill PYQ\'s(2025-26)', url: 'https://drive.google.com/file/d/16rXmTcUFOuBLqO1Gf_Nzg_xo7I2UthMS/view?usp=drivesdk' },
-      ]
+        { title: 'Soft Skill PYQ\'s(2025-26)', url: 'https://drive.google.com/file/d/16rXmTcUFOuBLqO1Gf_Nzg_xo7I2UthMS/view?usp=drivesdk' }]
     },
     {
       id: 'critical-thinking',
@@ -123,15 +118,14 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Critical & Logical Thinking (Open Elective)',
       icon: '🧠',
       color: 'bg-cyan-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Syllabus (2025-26)', url: 'https://drive.google.com/file/d/1uqzNRJ0DCr6KHeFGFRDr554S-9NqgNC6/view?usp=drivesdk' },
         { title: 'unit-1 Notes', url: 'https://drive.google.com/file/d/1lUmDZWGrB3fcGQZiW4pcBhZsdbe---mB/view?usp=drivesdk' },
         { title: 'Unit-2 Notes', url: 'https://drive.google.com/file/d/1BfRMHIibGiWu3D-QUTo6FedJf4QJp11r/view?usp=drivesdk' },
         { title: 'Unit-3 Notes', url: 'https://drive.google.com/file/d/14fH-6bnIUW5-YXjCp7pW-fL9I1-KG3Ty/view?usp=drivesdk' },
         { title: 'Unit-4 Notes', url: 'https://drive.google.com/file/d/1qsCpiTxYAqg8p2zkMnqSl0IcszHUYZYv/view?usp=drivesdk' },
-        { title: 'Unit-5 Notes', url: 'https://drive.google.com/file/d/1zmi0qVacaSHXZYALEbIyXAzLL_ZnLGnU/view?usp=drivesdk' },
-      ]
+        { title: 'Unit-5 Notes', url: 'https://drive.google.com/file/d/1zmi0qVacaSHXZYALEbIyXAzLL_ZnLGnU/view?usp=drivesdk' }]
     },
     {
       id: 'solar-energy',
@@ -139,7 +133,7 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Solar Energy (Open Elective)',
       icon: '☀️',
       color: 'bg-yellow-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Solar Energy Syallbus', url: 'https://drive.google.com/file/d/1BJe0qZi7wRoM8W10zhAeVkdsct2638cK/view?usp=drivesdk' },
         { title: 'Unit-2 FPC Notes', url: 'https://drive.google.com/file/d/19v7kKUZbLeCXdzL2GHEUMlEYTcmP--vs/view?usp=drivesdk' },
@@ -153,8 +147,7 @@ const FifthSemesterOpenElectives = () => {
         { title: 'PN Junction Characteristics Notes', url: 'https://drive.google.com/file/d/1swQYtgNu0ZQ9huSkO_xchLNDprm7n6y_/view?usp=drivesdk' },
         { title: 'Central Receiver System Notes', url: 'https://drive.google.com/file/d/1ua4vQxqB0ZbkTB-bDTYelEMurSjmTmBI/view?usp=drivesdk' },
         { title: 'Comparision of analysis of collectors Notes', url: 'https://drive.google.com/file/d/1WIwb0YH1wwvG7g2xm3abQ9lYmgQDSiC-/view?usp=drivesdk' },
-        { title: 'All Year - PYQS', url: 'https://drive.google.com/file/d/1QOAVF7JMHNMx98oWkrWkgnZSlGJoAq72/view?usp=drivesdk' },
-      ]
+        { title: 'All Year - PYQS', url: 'https://drive.google.com/file/d/1QOAVF7JMHNMx98oWkrWkgnZSlGJoAq72/view?usp=drivesdk' }]
     },
     {
       id: 'env-ecology',
@@ -162,11 +155,10 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Environment & Ecology (Open Elective)',
       icon: '🌿',
       color: 'bg-emerald-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Env. & Ecology Lecture Notes', url: 'https://drive.google.com/file/d/1taWO5of2LSvA1MTtIvI6AdSf3t-ZrVJ-/view?usp=drivesdk' },
-        { title: 'Env. & Ecology Notes', url: 'https://drive.google.com/file/d/12LxbDeBxI4bUNx6lKqct5YCHzuQueCe4/view?usp=drivesdk' },
-      ]
+        { title: 'Env. & Ecology Notes', url: 'https://drive.google.com/file/d/12LxbDeBxI4bUNx6lKqct5YCHzuQueCe4/view?usp=drivesdk' }]
     },
     {
       id: 'discrete-maths',
@@ -174,11 +166,10 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Discrete Mathematics (Open Elective)',
       icon: '🔢',
       color: 'bg-violet-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Discrete Math Book', url: 'https://drive.google.com/file/d/1qrF_EAftAlDNmb-5AIfTcqxEK1YYqouW/view?usp=drivesdk' },
-        { title: 'Discrete Math Handwritten Notes', url: 'https://drive.google.com/file/d/1s07BRK08It_XdHn3FgNnWpru_DCwYe8Z/view?usp=drivesdk' },
-      ]
+        { title: 'Discrete Math Handwritten Notes', url: 'https://drive.google.com/file/d/1s07BRK08It_XdHn3FgNnWpru_DCwYe8Z/view?usp=drivesdk' }]
     },
     {
       id: 'non-conventional-energy',
@@ -186,8 +177,8 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Non-Conventional Energy Resources (Open Elective)',
       icon: '⚡',
       color: 'bg-amber-500',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
-      notes: [{ title: 'Notes Coming Soon', url: '#' }]
+      playlists: { detailed: [], oneshot: [] },
+      notes: []
     },
     {
       id: 'cybersecurity',
@@ -195,7 +186,7 @@ const FifthSemesterOpenElectives = () => {
       fullName: 'Cybersecurity (Open Elective)',
       icon: '🛡️',
       color: 'bg-emerald-600',
-      playlists: { detailed: [{ title: 'Playlist Coming Soon', url: '#' }], oneshot: [] },
+      playlists: { detailed: [], oneshot: [] },
       notes: [
         { title: 'Unit-1 Notes', url: 'https://drive.google.com/file/d/1oNWzpXuUmjELKiVOSAHcvXsTADyUn11G/view?usp=drivesdk' },
         { title: 'Unit-2 (Part-1) Notes', url: 'https://drive.google.com/file/d/1YJ6W2GfwFpMDDjQjsQqg8V3E29XasmJ8/view?usp=drivesdk' },
@@ -203,10 +194,8 @@ const FifthSemesterOpenElectives = () => {
         { title: 'Unit-3 Handwritten Notes', url: 'https://drive.google.com/file/d/1c7yvLj4dYqITIYyJHUTx8Frz_yafJdrp/view?usp=drivesdk' },
         { title: 'Unit-3 PDF Notes', url: 'https://drive.google.com/file/d/1O1hjaLsf9lzZTFJdXLSYNKWk9jiVYB1z/view?usp=drivesdk', recommended: true },
         { title: 'Unit-4 Handwritten Notes', url: 'https://drive.google.com/file/d/1Ce1_Tya22YvBdM37x-XZCpHBtBQF5ZnM/view?usp=drivesdk' },
-        { title: 'Unit-4 PDF Notes', url: 'https://drive.google.com/file/d/1gL1q_J5VEc9FGocwOTRHLOxMicagHXTx/view?usp=drivesdk', recommended: true },
-      ]
-    },
-  ];
+        { title: 'Unit-4 PDF Notes', url: 'https://drive.google.com/file/d/1gL1q_J5VEc9FGocwOTRHLOxMicagHXTx/view?usp=drivesdk', recommended: true }]
+    }];
 
   const subjects = attachDynamicPlaylists(
     staticSubjects.map(s => ({

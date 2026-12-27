@@ -72,35 +72,35 @@ const FifthSemesterMENotes = () => {
       name: 'Engineering Mathematics-IV',
       icon: '📐',
       color: 'bg-purple-500',
-      notes: [{ title: 'EM-IV Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'heat-transfer',
       name: 'Heat Transfer',
       icon: '🔥',
       color: 'bg-orange-500',
-      notes: [{ title: 'Heat Transfer Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'machine-design',
       name: 'Machine Design',
       icon: '⚙️',
       color: 'bg-emerald-500',
-      notes: [{ title: 'Machine Design Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'theory-of-machines',
       name: 'Theory of Machines-II',
       icon: '🔧',
       color: 'bg-green-500',
-      notes: [{ title: 'Theory of Machines-II Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'iem',
       name: 'Industrial Engineering & Management',
       icon: '🏭',
       color: 'bg-teal-500',
-      notes: [{ title: 'IEM Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'assignments',
@@ -114,7 +114,7 @@ const FifthSemesterMENotes = () => {
       name: 'Previous Year Questions',
       icon: '❓',
       color: 'bg-red-500',
-      notes: [{ title: 'All 5th Sem ME PYQs', url: '#' }]
+      notes: []
     }
   ];
 

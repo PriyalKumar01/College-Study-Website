@@ -72,35 +72,35 @@ const FifthSemesterFTNotes = () => {
       name: 'Engineering Mathematics-IV',
       icon: '📐',
       color: 'bg-purple-500',
-      notes: [{ title: 'EM-IV Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'food-microbiology',
       name: 'Food Microbiology',
       icon: '🦠',
       color: 'bg-green-500',
-      notes: [{ title: 'Food Microbiology Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'food-engineering',
       name: 'Food Engineering',
       icon: '⚙️',
       color: 'bg-emerald-500',
-      notes: [{ title: 'Food Engineering Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'food-processing',
       name: 'Food Processing Technology-II',
       icon: '🏭',
       color: 'bg-orange-500',
-      notes: [{ title: 'Food Processing Tech-II Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'food-quality',
       name: 'Food Quality Control & Safety',
       icon: '✅',
       color: 'bg-teal-500',
-      notes: [{ title: 'Food Quality Control Notes', url: '#' }]
+      notes: []
     },
     {
       id: 'assignments',
@@ -141,7 +141,7 @@ const FifthSemesterFTNotes = () => {
       name: 'Previous Year Questions',
       icon: '❓',
       color: 'bg-red-500',
-      notes: [{ title: 'All 5th Sem FT PYQs', url: '#' }]
+      notes: []
     }
   ];
 
