@@ -186,8 +186,8 @@ const FourthSemesterMENotes = () => {
   };
 
   const syllabus = {
-    title: '4th Semester Syllabus',
-    url: 'https://drive.google.com/file/d/1mpACtmx9BF_gInlrOa8U-8ykmGHumQRk/view?usp=drive_link'
+    title: '4th Sem ME Syllabus',
+    url: '#'
   };
 
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
