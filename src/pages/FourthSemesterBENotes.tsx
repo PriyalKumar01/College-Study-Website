@@ -57,15 +57,12 @@ const FourthSemesterBENotes = () => {
   const subjectPlaylists: Record<string, { detailed: { title: string; url: string; recommended?: boolean }[]; oneshot: { title: string; url: string; recommended?: boolean }[] }> = {
     math3: {
       detailed: [
-        { title: 'Engineering Mathematics-III Complete', url: '#', recommended: true },
       ],
       oneshot: [
-        { title: 'Engineering Mathematics-III One Shot', url: '#' }
       ]
     },
     bme: {
       detailed: [
-        { title: 'Biomedical Equipment Complete', url: '#', recommended: true },
       ],
       oneshot: []
     }
@@ -94,7 +91,6 @@ const FourthSemesterBENotes = () => {
       icon: '📐',
       color: 'bg-purple-500',
       notes: [
-        { title: 'EM-III Complete Notes', url: '#' },
       ]
     },
     {
@@ -103,7 +99,6 @@ const FourthSemesterBENotes = () => {
       icon: '🏥',
       color: 'bg-red-500',
       notes: [
-        { title: 'BME Complete Notes', url: '#' },
       ]
     },
     {

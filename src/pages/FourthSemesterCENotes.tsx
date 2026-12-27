@@ -68,13 +68,11 @@ const FourthSemesterCENotes = () => {
     },
     sm: {
       detailed: [
-        { title: 'Strength of Materials Complete', url: '#', recommended: true },
       ],
       oneshot: []
     },
     survey: {
       detailed: [
-        { title: 'Surveying Complete', url: '#', recommended: true },
       ],
       oneshot: []
     }
@@ -121,7 +119,6 @@ const FourthSemesterCENotes = () => {
       icon: '🏗️',
       color: 'bg-emerald-500',
       notes: [
-        { title: 'SOM Complete Notes', url: '#' },
       ]
     },
     {
@@ -130,7 +127,6 @@ const FourthSemesterCENotes = () => {
       icon: '📏',
       color: 'bg-green-500',
       notes: [
-        { title: 'Surveying Complete Notes', url: '#' },
       ]
     },
     {

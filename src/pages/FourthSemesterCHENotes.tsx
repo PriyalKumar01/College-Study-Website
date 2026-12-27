@@ -57,28 +57,28 @@ const FourthSemesterCHENotes = () => {
   
   const subjectPlaylists = {
     cem: {
-      detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+      detailed: [],
+      oneshot: []
     },
     mat: {
-     detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+     detailed: [],
+      oneshot: []
     },
     cre: {
-      detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+      detailed: [],
+      oneshot: []
     },
     conm : {
-      detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+      detailed: [],
+      oneshot: []
     },
     pht : {
-      detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+      detailed: [],
+      oneshot: []
     },
     mto : {
-      detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
-      oneshot: [{ title: 'Playlist Coming Soon', url: '#' }]
+      detailed: [],
+      oneshot: []
     }
   };
 
@@ -111,13 +111,11 @@ const FourthSemesterCHENotes = () => {
       icon: '🧪',
       color: 'bg-green-500',
       playlists: {
-        detailed: [{ title: 'Playlist Coming Soon', url: '#' }],
+        detailed: [],
         oneshot: []
       },
       notes: [
-        { title: 'Notes Coming Soon', url: '#' },
-        { title: 'Chemistry Lab Notes', url: 'https://drive.google.com/file/d/12v99u53GrcMPG33oW6UMfOohjPeSYbfP/view?usp=drivesdk' },
-      ]
+        { title: 'Chemistry Lab Notes', url: 'https://drive.google.com/file/d/12v99u53GrcMPG33oW6UMfOohjPeSYbfP/view?usp=drivesdk' }]
     },
     {
       id: 'mat',
@@ -147,8 +145,7 @@ const FourthSemesterCHENotes = () => {
         { title: 'Polarography -DME/RPE Notes', url: 'https://drive.google.com/file/d/1-rAD72lQkObeS4K237E9UpzZJ2cugIWk/view?usp=drivesdk' },
         { title: 'Scanning Electron Microscope Notes', url: 'https://drive.google.com/file/d/1hul-DR8eoWJEowV2jMqLDvqhasnz-ImU/view?usp=drivesdk' },
         { title: 'TEM Notes (Part-1)', url: 'https://drive.google.com/file/d/1aq7Hc_i6RTgDP_acP8Cuf_8tAWC9v-wb/view?usp=drivesdk' },
-        { title: 'TEM Notes (Part-2)', url: 'https://drive.google.com/file/d/1njbs465mU1L2QVLznoqMYAlsETi9uMXe/view?usp=drivesdk' },
-      ]
+        { title: 'TEM Notes (Part-2)', url: 'https://drive.google.com/file/d/1njbs465mU1L2QVLznoqMYAlsETi9uMXe/view?usp=drivesdk' }]
     },
     {
       id: 'cre',
@@ -158,8 +155,7 @@ const FourthSemesterCHENotes = () => {
       color: 'bg-emerald-500',
       notes: [
         { title: 'CRE Notes (Part-1)', url: 'https://drive.google.com/file/d/1c7fQk_yJRZSXqGGCSc_QqC2stEnpbiBq/view?usp=drivesdk' },
-        { title: 'CRE Notes (Part-2)', url: 'https://drive.google.com/file/d/1HbnmK2R-ldt9h350knkPMQskvz5IKQtD/view?usp=drivesdk' },
-      ]
+        { title: 'CRE Notes (Part-2)', url: 'https://drive.google.com/file/d/1HbnmK2R-ldt9h350knkPMQskvz5IKQtD/view?usp=drivesdk' }]
     },
     {
       id: 'conm',
@@ -169,8 +165,7 @@ const FourthSemesterCHENotes = () => {
       color: 'bg-green-500',
       notes: [
         { title: 'CONM Notes (Part-1)', url: 'https://drive.google.com/file/d/12e_ozWRloNzQ1sJdaJkZgkY_LzR-2pC9/view?usp=drivesdk' },
-        { title: 'CONM Notes (Part-2)', url: 'https://drive.google.com/file/d/1bKvMQvMpZz5IotvJ3uteQaxhnSFP-6Zl/view?usp=drivesdk' },
-      ]
+        { title: 'CONM Notes (Part-2)', url: 'https://drive.google.com/file/d/1bKvMQvMpZz5IotvJ3uteQaxhnSFP-6Zl/view?usp=drivesdk' }]
     },
     {
       id: 'pht',
@@ -183,8 +178,7 @@ const FourthSemesterCHENotes = () => {
         { title: 'Conduction Notes', url: 'https://drive.google.com/file/d/1nNHHP_VwytaZ8BRfhqHzZWaIc_zsv5Pq/view?usp=drivesdk' },
         { title: 'Convection Notes', url: 'https://drive.google.com/file/d/1ovZoU-PzRqq1ZJ6WMra270wTZUTukg6j/view?usp=drivesdk' },
         { title: 'Radiation Notes', url: 'https://drive.google.com/file/d/1PmROELGO0Zkcw_H_oZEa6v7_qVRxXhVE/view?usp=drivesdk' },
-        { title: 'Unsteady State Notes', url: 'https://drive.google.com/file/d/14VcXZmBdLY42veDvQWo2RgsicB529Pw0/view?usp=drivesdk' },
-      ]
+        { title: 'Unsteady State Notes', url: 'https://drive.google.com/file/d/14VcXZmBdLY42veDvQWo2RgsicB529Pw0/view?usp=drivesdk' }]
     },
     {
       id: 'mto',
@@ -195,8 +189,7 @@ const FourthSemesterCHENotes = () => {
       notes: [
         { title: 'Unit-1 Class Notes', url: 'https://drive.google.com/file/d/1o_qt4Fxs49Sozjgme6oA60zTII-sgNc8/view?usp=drivesdk' },
         { title: 'Membranes & its Processes Fundamentals', url: 'https://drive.google.com/file/d/1JGXKFisxS4RgxZ0_5znlJQ8fpLgyTypr/view?usp=drivesdk' },
-        { title: 'Membrane Separation -Inro.', url: 'https://drive.google.com/file/d/1QqR4h6Q9Co9RdtWNa9tSEOCLwar1fsfc/view?usp=drivesdk' },
-      ]
+        { title: 'Membrane Separation -Inro.', url: 'https://drive.google.com/file/d/1QqR4h6Q9Co9RdtWNa9tSEOCLwar1fsfc/view?usp=drivesdk' }]
     },
     {
       id: 'pyqs',
@@ -209,10 +202,8 @@ const FourthSemesterCHENotes = () => {
         { title: 'Mid Sem-2 PYQs (2023-24)', url: 'https://drive.google.com/file/d/1xnWaqUUM6dt6F-Vqb-b74Q8AQlarNRh2/view?usp=drivesdk' },
         { title: 'End Sem PYQS (2023-24)', url: 'https://drive.google.com/file/d/1ljA5It3SXbRsdeEHQLqnwIZMGtSqvgP1/view?usp=drivesdk' },
         { title: 'All Mid Sem PYQS (2022-23)', url: 'https://drive.google.com/file/d/1kCQYQhGvRwBCi9Ipo_kmfIF5BgI-kHlk/view?usp=drivesdk' },
-        { title: 'End Sem PYQS (2022-23)', url: 'https://drive.google.com/file/d/1Y5AZMMpGoJkuuNTTCy5J9x3ZOQnlWEGj/view?usp=drivesdk' },
-      ]
-    },
-  ];
+        { title: 'End Sem PYQS (2022-23)', url: 'https://drive.google.com/file/d/1Y5AZMMpGoJkuuNTTCy5J9x3ZOQnlWEGj/view?usp=drivesdk' }]
+    }];
 
   const syllabus = {
     title: '4th Semester CHE Syllabus',

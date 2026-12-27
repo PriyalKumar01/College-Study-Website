@@ -214,7 +214,6 @@ const FourthSemesterEENotes = () => {
       icon: '💻',
       color: 'bg-teal-500',
       notes: [
-        { title: 'Complete Notes', url: '#' },
         ]
     },
      {
