@@ -779,14 +779,6 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
   const handleRequestDeleteSubject = () => {
     if (!isOwner || !subject || !canDeleteSelectedSubject) return;
-    if (selectedSubjectNotesCount > 0) {
-      toast({
-        title: "Cannot Delete Subject ⚠️",
-        description: `"${subject}" currently has ${selectedSubjectNotesCount} uploaded file(s). Only subjects with 0 files can be deleted.`,
-        variant: "destructive",
-      });
-      return;
-    }
     setIsAddingSubject(false);
     setIsRenamingSubject(false);
     setIsConfirmingDeleteSubject(true);
@@ -797,13 +789,19 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     setIsDeletingSubject(true);
     try {
       const targetSub = subject;
+      const hadNotes = selectedSubjectNotesCount > 0;
+      const scopeLabel = [category?.toUpperCase(), isFirstYear ? '1st Year' : branch, isFirstYear ? '' : semester]
+        .filter(Boolean)
+        .join(' • ');
       await deleteSubject(targetSub, category, semester, isFirstYear ? 'ALL' : branch, user);
       setSubject('');
       setIsConfirmingDeleteSubject(false);
       setCustomRefresh(c => c + 1);
       toast({
-        title: "Subject Deleted! 🗑️",
-        description: `"${targetSub}" has been removed from cards and all dropdowns.`,
+        title: hadNotes ? "Subject Removed from This Section" : "Subject Deleted! 🗑️",
+        description: hadNotes
+          ? `"${targetSub}" was removed from ${scopeLabel} page & dropdown only. Its notes were NOT deleted and other branches/semesters remain untouched.`
+          : `"${targetSub}" has been removed from ${scopeLabel} page & dropdown.`,
       });
     } catch (err: any) {
       toast({ title: "Delete Failed", description: err?.message || "Could not delete subject.", variant: "destructive" });
@@ -1704,10 +1702,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                             size="sm"
                             onClick={handleRequestDeleteSubject}
                             className="text-xs h-8 px-2.5 border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/15 font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
-                            title={selectedSubjectNotesCount > 0 ? `Cannot delete (${selectedSubjectNotesCount} files)` : 'Delete subject (0 files)'}
+                            title={
+                              selectedSubjectNotesCount > 0
+                                ? `Remove from this branch/semester only (${selectedSubjectNotesCount} file(s) kept safe)`
+                                : 'Remove subject from this branch/semester (0 files)'
+                            }
                           >
                             <Trash2 className="h-3.5 w-3.5 mr-1" />
-                            Delete
+                            {selectedSubjectNotesCount > 0 ? 'Remove' : 'Delete'}
                           </Button>
                         )}
                       </>
@@ -1716,20 +1718,54 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 )}
               </div>
 
-              {/* Owner: Confirm Delete Subject Box */}
+              {/* Owner: Confirm Delete / Remove Subject Box (Branch-Scoped Only) */}
               {isOwner && isConfirmingDeleteSubject && subject && (
-                <div className="p-4 rounded-xl border border-red-500/40 bg-red-500/10 space-y-3 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
-                      <Trash2 className="h-3.5 w-3.5" /> Confirm Subject Deletion
+                <div className={`p-4 rounded-xl border space-y-3 animate-in fade-in duration-200 ${
+                  selectedSubjectNotesCount > 0
+                    ? 'border-amber-500/50 bg-amber-500/10'
+                    : 'border-red-500/40 bg-red-500/10'
+                }`}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <p className={`text-xs font-bold flex items-center gap-1.5 ${
+                      selectedSubjectNotesCount > 0
+                        ? 'text-amber-700 dark:text-amber-300'
+                        : 'text-red-600 dark:text-red-400'
+                    }`}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                      {selectedSubjectNotesCount > 0
+                        ? 'Warning: Remove Subject from This Branch Only?'
+                        : 'Confirm Subject Removal'}
                     </p>
-                    <Badge variant="outline" className="text-[10px] border-red-500/40 text-red-600 dark:text-red-400">
-                      0 Files
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] ${
+                        selectedSubjectNotesCount > 0
+                          ? 'border-amber-500/50 text-amber-700 dark:text-amber-300'
+                          : 'border-red-500/40 text-red-600 dark:text-red-400'
+                      }`}
+                    >
+                      {selectedSubjectNotesCount} {selectedSubjectNotesCount === 1 ? 'File' : 'Files'}
                     </Badge>
                   </div>
-                  <p className="text-xs text-foreground leading-relaxed">
-                    Are you sure you want to delete <span className="font-bold underline">{subject}</span>? It will be permanently removed from subject cards, branch lists, and upload dropdowns.
-                  </p>
+                  {selectedSubjectNotesCount > 0 ? (
+                    <p className="text-xs text-foreground leading-relaxed">
+                      <span className="font-bold underline">{subject}</span> currently has{' '}
+                      <span className="font-bold">{selectedSubjectNotesCount} uploaded file(s)</span>.
+                      Are you sure you want to remove it from{' '}
+                      <span className="font-bold">
+                        {isFirstYear ? '1st Year' : `${branch || category?.toUpperCase()} • ${semester}`}
+                      </span>
+                      ? It will be hidden <span className="font-semibold">ONLY from this branch/semester page &amp; dropdown</span> — its notes will <span className="font-semibold">NOT</span> be deleted and other branches/semesters will remain untouched.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-foreground leading-relaxed">
+                      Are you sure you want to remove <span className="font-bold underline">{subject}</span> from{' '}
+                      <span className="font-bold">
+                        {isFirstYear ? '1st Year' : `${branch || category?.toUpperCase()} • ${semester}`}
+                      </span>
+                      ? It will be hidden only from this branch/semester page and dropdown.
+                    </p>
+                  )}
                   <div className="flex justify-end gap-2 pt-1">
                     <Button
                       type="button"
@@ -1746,10 +1782,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       size="sm"
                       onClick={handleConfirmDeleteSubject}
                       disabled={isDeletingSubject}
-                      className="h-8 text-xs bg-red-600 hover:bg-red-700 text-white font-semibold px-4"
+                      className={`h-8 text-xs text-white font-semibold px-4 ${
+                        selectedSubjectNotesCount > 0
+                          ? 'bg-amber-600 hover:bg-amber-700'
+                          : 'bg-red-600 hover:bg-red-700'
+                      }`}
                     >
                       {isDeletingSubject ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Trash2 className="h-3.5 w-3.5 mr-1" />}
-                      Confirm Delete
+                      {selectedSubjectNotesCount > 0 ? 'Yes, Remove from This Branch' : 'Confirm Remove'}
                     </Button>
                   </div>
                 </div>

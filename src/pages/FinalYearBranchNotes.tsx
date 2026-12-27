@@ -298,21 +298,12 @@ const FinalYearBranchNotes = () => {
     }
   };
 
-  // Handle Owner Delete Subject (Safety check: only if 0 notes)
+  // Handle Owner Delete / Remove Subject (branch-scoped only; warns if subject contains notes)
   const handleDeleteSubject = (subName: string, notesCount: number) => {
     if (!isOwner) return;
 
     if (subName === 'ALL MID & ESE PYQs' || subName === 'Assignments - All Subjects') {
       toast({ title: 'Cannot Delete', description: 'Core system sections cannot be deleted.', variant: 'destructive' });
-      return;
-    }
-
-    if (notesCount > 0) {
-      toast({
-        title: 'Cannot Delete Subject ⚠️',
-        description: `"${subName}" contains ${notesCount} note(s). Only subjects with 0 notes can be deleted to protect student resources.`,
-        variant: 'destructive',
-      });
       return;
     }
 
@@ -323,10 +314,13 @@ const FinalYearBranchNotes = () => {
     if (!isOwner || !confirmDeleteSubject) return;
     setDeletingSubject(confirmDeleteSubject.name);
     try {
+      const hadNotes = confirmDeleteSubject.notesCount > 0;
       await deleteSubject(confirmDeleteSubject.name, 'btech', semesterStr, branchParam, user);
       toast({
-        title: 'Subject Deleted! 🗑️',
-        description: `"${confirmDeleteSubject.name}" has been removed from ${branchParam} ${semesterStr} & all dropdowns.`,
+        title: hadNotes ? 'Subject Removed from This Branch' : 'Subject Deleted! 🗑️',
+        description: hadNotes
+          ? `"${confirmDeleteSubject.name}" was removed from ${branchParam} ${semesterStr} only. Its notes are kept safe and other branches remain unaffected.`
+          : `"${confirmDeleteSubject.name}" has been removed from ${branchParam} ${semesterStr} page & dropdown.`,
       });
       if (selectedSubject === confirmDeleteSubject.name) setSelectedSubject(null);
       setConfirmDeleteSubject(null);
@@ -729,14 +723,18 @@ const FinalYearBranchNotes = () => {
 
       </div>
 
-      {/* Owner: Confirm Delete Subject Modal */}
+      {/* Owner: Confirm Delete / Remove Subject Modal (Branch-Scoped) */}
       {isOwner && confirmDeleteSubject && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border border-red-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+          <div className={`bg-card border rounded-2xl max-w-md w-full p-6 shadow-2xl ${
+            confirmDeleteSubject.notesCount > 0 ? 'border-amber-500/40' : 'border-red-500/30'
+          }`}>
             <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
-              <h3 className="font-bold text-red-600 dark:text-red-400 text-base flex items-center gap-2">
+              <h3 className={`font-bold text-base flex items-center gap-2 ${
+                confirmDeleteSubject.notesCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'
+              }`}>
                 <AlertTriangle className="h-4 w-4" />
-                Delete Subject
+                {confirmDeleteSubject.notesCount > 0 ? 'Remove Subject from This Branch?' : 'Remove Subject'}
               </h3>
               <button
                 onClick={() => !deletingSubject && setConfirmDeleteSubject(null)}
@@ -747,11 +745,16 @@ const FinalYearBranchNotes = () => {
             </div>
             <div className="space-y-4">
               <p className="text-sm text-foreground leading-relaxed">
-                Are you sure you want to delete <span className="font-bold">{confirmDeleteSubject.name}</span>?
+                Are you sure you want to remove <span className="font-bold">{confirmDeleteSubject.name}</span> from{' '}
+                <span className="font-bold">{branchParam} {semesterStr}</span>?
               </p>
               <div className="p-3 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground space-y-1">
-                <p>• Current files: <span className="font-bold text-foreground">0 files</span></p>
-                <p>• This subject card will be removed from {branchParam} {semesterStr} and all dropdowns.</p>
+                <p>• Current files: <span className="font-bold text-foreground">{confirmDeleteSubject.notesCount} {confirmDeleteSubject.notesCount === 1 ? 'file' : 'files'}</span></p>
+                {confirmDeleteSubject.notesCount > 0 ? (
+                  <p>• <span className="font-semibold text-foreground">Notes are NOT deleted.</span> This subject will only be hidden from {branchParam} {semesterStr} page &amp; dropdown and stays visible in other branches/semesters.</p>
+                ) : (
+                  <p>• This subject will be removed from {branchParam} {semesterStr} page &amp; dropdown only.</p>
+                )}
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button
@@ -766,10 +769,12 @@ const FinalYearBranchNotes = () => {
                   type="button"
                   disabled={Boolean(deletingSubject)}
                   onClick={handleConfirmDeleteSubject}
-                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className={`px-4 py-2 rounded-lg text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                    confirmDeleteSubject.notesCount > 0 ? 'bg-amber-600 hover:bg-amber-500' : 'bg-red-600 hover:bg-red-500'
+                  }`}
                 >
                   {deletingSubject ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                  Confirm Delete
+                  {confirmDeleteSubject.notesCount > 0 ? 'Yes, Remove from This Branch' : 'Confirm Remove'}
                 </button>
               </div>
             </div>

@@ -538,12 +538,12 @@ export function isSubjectDeleted(
   const nameLower = subjectName.trim().toLowerCase();
   const baseLower = getSubjectBaseName(subjectName);
 
-  // Check remote Supabase subject_deleted tombstones first
+  // Check remote Supabase subject_deleted tombstones first (strictly scoped to this branch/semester query)
   if (Array.isArray(remoteDeletedRows) && remoteDeletedRows.length > 0) {
     const matchedRemote = remoteDeletedRows.some(row => {
       const rowSub = (row?.subject || '').trim().toLowerCase();
       const rowBase = getSubjectBaseName(row?.subject || '');
-      return rowSub === nameLower || (baseLower && rowBase === baseLower && rowSub === baseLower) || (rowSub === nameLower);
+      return rowSub === nameLower || (Boolean(baseLower) && Boolean(rowBase) && rowBase === baseLower);
     });
     if (matchedRemote) return true;
   }
