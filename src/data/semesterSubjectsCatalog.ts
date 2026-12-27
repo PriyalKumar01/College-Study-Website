@@ -2456,13 +2456,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "BE"
       ],
-      "notes": [
-        {
-          "title": "BME Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -2479,24 +2473,13 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       ],
       "notes": [
         {
-          "title": "Notes Coming Soon",
-          "url": "#",
-          "recommended": false
-        },
-        {
           "title": "Chemistry Lab Notes",
           "url": "https://drive.google.com/file/d/12v99u53GrcMPG33oW6UMfOohjPeSYbfP/view?usp=drivesdk",
           "recommended": false
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -2628,20 +2611,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -2703,20 +2674,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -2924,13 +2883,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "EE"
       ],
-      "notes": [
-        {
-          "title": "Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -3173,11 +3126,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "ME"
       ],
       "notes": [
-        {
-          "title": "EM-III Complete Notes",
-          "url": "#",
-          "recommended": false
-        },
         {
           "title": "Complete Math-III Notes(Unit 1-5)",
           "url": "https://drive.google.com/file/d/1UNq-P8jCu1R0ucy2zXh1OID5ExaQcUL5/view?usp=drivesdk",
@@ -3477,20 +3425,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -3790,20 +3726,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -3848,20 +3772,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -4352,13 +4264,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "SOM Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -4373,13 +4279,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Surveying Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -4509,13 +4409,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Oil Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -4859,13 +4753,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Concrete Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5191,13 +5079,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "FT",
         "ME"
       ],
-      "notes": [
-        {
-          "title": "EM-IV Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5290,13 +5172,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Environmental Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5341,13 +5217,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Food Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5362,13 +5232,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Food Microbiology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5383,13 +5247,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Food Processing Tech-II Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5404,13 +5262,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Food Quality Control Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5425,13 +5277,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Foundation Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5461,13 +5307,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "Heat Transfer Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5497,13 +5337,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "IEM Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5563,13 +5397,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "Machine Design Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5782,13 +5610,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Structural Analysis-II Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5803,21 +5625,9 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Notes Coming Soon",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -5830,21 +5640,9 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Notes Coming Soon",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -5857,21 +5655,9 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Notes Coming Soon",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -5884,21 +5670,9 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Notes Coming Soon",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
-        "detailed": [
-          {
-            "title": "Playlist Coming Soon",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -5911,13 +5685,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "XYZ Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -5992,13 +5760,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "Theory of Machines-II Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6261,20 +6023,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "AI Complete Playlist",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "AI One Shot",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -6301,13 +6051,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "BE"
       ],
-      "notes": [
-        {
-          "title": "Bio-Instrumentation Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6322,13 +6066,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Biochemical Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6358,13 +6096,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "BE"
       ],
-      "notes": [
-        {
-          "title": "Biomass Energy Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6380,13 +6112,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "BE",
         "BT"
       ],
-      "notes": [
-        {
-          "title": "Bioprocess Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6401,13 +6127,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "LFT"
       ],
-      "notes": [
-        {
-          "title": "Cereal Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6688,13 +6408,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "CIM Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6709,13 +6423,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ET"
       ],
-      "notes": [
-        {
-          "title": "CN Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6730,13 +6438,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "EE"
       ],
-      "notes": [
-        {
-          "title": "Control Systems Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6751,13 +6453,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Corrosion Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6772,13 +6468,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "LFT"
       ],
-      "notes": [
-        {
-          "title": "Dairy Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6816,20 +6506,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "DIP Complete Playlist",
-            "url": "#",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "DIP One Shot",
-            "url": "#",
-            "recommended": false
-          }
-        ]
+        "detailed": [],
+        "oneshot": []
       }
     },
     {
@@ -6842,13 +6520,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "EE",
         "ET"
       ],
-      "notes": [
-        {
-          "title": "DSP Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6863,13 +6535,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "EE"
       ],
-      "notes": [
-        {
-          "title": "Electrical Machines-II Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -6905,11 +6571,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         {
           "title": "Imp. Numerical PDF",
           "url": "https://drive.google.com/file/d/1X2GW3TcZiIp1RLpB_HECRerQQTBGFWIb/view?usp=drivesdk",
-          "recommended": false
-        },
-        {
-          "title": "Entrepreneurship Notes",
-          "url": "#",
           "recommended": false
         }
       ],
@@ -6953,11 +6614,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
           {
             "title": "Working Capital Management -Numericals",
             "url": "https://youtu.be/8cB2NI3NkgU?si=59kVTIl96ee1YDs2",
-            "recommended": false
-          },
-          {
-            "title": "Entrepreneurship Playlist",
-            "url": "#",
             "recommended": false
           }
         ],
@@ -7015,13 +6671,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "CE",
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Environmental Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7036,13 +6686,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "BE"
       ],
-      "notes": [
-        {
-          "title": "Enzyme Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7057,13 +6701,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "LFT"
       ],
-      "notes": [
-        {
-          "title": "Food Packaging Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7078,13 +6716,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "LFT"
       ],
-      "notes": [
-        {
-          "title": "Food Preservation Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7099,13 +6731,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Footwear Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7121,13 +6747,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         "BE",
         "BT"
       ],
-      "notes": [
-        {
-          "title": "Genetic Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7142,13 +6762,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Geotechnical Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7163,13 +6777,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "HMT Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7184,13 +6792,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Heat Exchanger Design Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7220,13 +6822,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Industrial Instrumentation Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7272,13 +6868,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Leather Chemicals Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7293,13 +6883,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Leather Export Management Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7314,13 +6898,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Leather Finishing Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7335,13 +6913,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "FT"
       ],
-      "notes": [
-        {
-          "title": "Leather Processing Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7356,13 +6928,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "Machine Design Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7377,13 +6943,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Mass Transfer Operations Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7398,13 +6958,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "LFT"
       ],
-      "notes": [
-        {
-          "title": "Meat & Poultry Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7419,13 +6973,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ET"
       ],
-      "notes": [
-        {
-          "title": "MWE Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7498,13 +7046,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         }
       ],
       "playlists": {
-        "detailed": [
-          {
-            "title": "OOPS Playlist",
-            "url": "#",
-            "recommended": false
-          }
-        ],
+        "detailed": [],
         "oneshot": []
       }
     },
@@ -7517,13 +7059,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Oil & Gas Technology Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7560,13 +7096,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "OT"
       ],
-      "notes": [
-        {
-          "title": "Petroleum Refinery Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7581,13 +7111,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Petroleum Refining Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7632,13 +7156,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "EE"
       ],
-      "notes": [
-        {
-          "title": "Power Electronics Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7653,13 +7171,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "EE"
       ],
-      "notes": [
-        {
-          "title": "Power System Analysis Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7674,13 +7186,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CHE"
       ],
-      "notes": [
-        {
-          "title": "Process Dynamics Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7695,13 +7201,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "RCD Complete Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7776,13 +7276,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Transportation Engineering Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7797,13 +7291,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "ME"
       ],
-      "notes": [
-        {
-          "title": "Turbo Machinery Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
@@ -7818,13 +7306,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "branches": [
         "CE"
       ],
-      "notes": [
-        {
-          "title": "Water Resources Notes",
-          "url": "#",
-          "recommended": false
-        }
-      ],
+      "notes": [],
       "playlists": {
         "detailed": [],
         "oneshot": []
