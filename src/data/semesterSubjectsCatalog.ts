@@ -2535,10 +2535,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "name": "Computer Organisation",
       "icon": "🖥️",
       "color": "bg-green-500",
-      "branches": [
-        "FT",
-        "ME"
-      ],
+      "branches": [],
       "notes": [
         {
           "title": "CO Notes",
@@ -2729,9 +2726,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "💻",
       "color": "bg-blue-500",
       "branches": [
-        "ET",
-        "FT",
-        "ME"
+        "ET"
       ],
       "notes": [
         {
@@ -2809,9 +2804,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "🔢",
       "color": "bg-teal-500",
       "branches": [
-        "EE",
-        "FT",
-        "ME"
+        "EE"
       ],
       "notes": [
         {
@@ -3506,10 +3499,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "name": "Intro to Emerging Technologies in ICT",
       "icon": "🌐",
       "color": "bg-purple-500",
-      "branches": [
-        "FT",
-        "ME"
-      ],
+      "branches": [],
       "notes": [
         {
           "title": "IoT Introduction PDF",
@@ -4165,10 +4155,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "name": "Python Programming",
       "icon": "🐍",
       "color": "bg-orange-500",
-      "branches": [
-        "FT",
-        "ME"
-      ],
+      "branches": [],
       "notes": [
         {
           "title": "PP Notes",
