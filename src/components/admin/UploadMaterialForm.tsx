@@ -815,10 +815,79 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     return true;
   }, [subject, isOeSelected]);
 
-  const selectedSubjectNotesCount = useMemo(() => {
+  const [staticSubjectNotesCount, setStaticSubjectNotesCount] = useState(0);
+  const [staticSubjectUrls, setStaticSubjectUrls] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!subject || !semester) {
+      setStaticSubjectNotesCount(0);
+      setStaticSubjectUrls([]);
+      return;
+    }
+    let cancelled = false;
+    const semNumMatch = String(semester).match(/(\d+)/);
+    const semNum = semNumMatch ? semNumMatch[1] : '';
+    if (!semNum || category !== 'btech') {
+      setStaticSubjectNotesCount(0);
+      setStaticSubjectUrls([]);
+      return;
+    }
+    import('@/data/semesterSubjectsCatalog')
+      .then((mod) => {
+        if (cancelled) return;
+        const catalog = mod.SEMESTER_SUBJECTS_CATALOG?.[semNum] || [];
+        const branchUpper = (branch || '').trim().toUpperCase();
+        const branchMatches = (branches: string[]) => {
+          if (!branchUpper || !Array.isArray(branches) || branches.length === 0) return true;
+          return branches.some((b) => {
+            const bu = b.toUpperCase();
+            if (bu === branchUpper) return true;
+            if (bu === 'CSE/IT' && (branchUpper === 'CSE' || branchUpper === 'IT' || branchUpper === 'CSE-AIML')) return true;
+            return false;
+          });
+        };
+
+        const matchedEntries = catalog.filter(
+          (entry) =>
+            branchMatches(entry.branches) &&
+            matchesSubject(entry.name, subject, entry.id)
+        );
+
+        const urlSet = new Set<string>();
+        matchedEntries.forEach((entry) => {
+          (entry.notes || []).forEach((n) => {
+            const url = (n?.url || '').trim();
+            if (url && url !== '#') urlSet.add(url);
+          });
+        });
+
+        const urls = Array.from(urlSet);
+        setStaticSubjectUrls(urls);
+        setStaticSubjectNotesCount(urls.length);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStaticSubjectNotesCount(0);
+          setStaticSubjectUrls([]);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [category, semester, branch, subject]);
+
+  const uploadedSubjectNotesCount = useMemo(() => {
     if (!subject) return 0;
     return remoteApprovedRows.filter(row => matchesSubject(row.subject, subject)).length;
   }, [subject, remoteApprovedRows]);
+
+  const selectedSubjectNotesCount = useMemo(() => {
+    if (!subject) return 0;
+    const uploadedRows = remoteApprovedRows.filter(row => matchesSubject(row.subject, subject));
+    const uploadedUrls = new Set(uploadedRows.map(r => (r.file_url || '').trim()).filter(Boolean));
+    const uniqueStaticCount = staticSubjectUrls.filter(u => !uploadedUrls.has(u)).length;
+    return uploadedRows.length + uniqueStaticCount;
+  }, [subject, remoteApprovedRows, staticSubjectUrls]);
 
   const handleRequestDeleteSubject = () => {
     if (!isOwner || !subject || !canDeleteSelectedSubject) return;
@@ -1793,7 +1862,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   {selectedSubjectNotesCount > 0 ? (
                     <p className="text-xs text-foreground leading-relaxed">
                       <span className="font-bold underline">{subject}</span> currently has{' '}
-                      <span className="font-bold">{selectedSubjectNotesCount} uploaded file(s)</span>.
+                      <span className="font-bold">
+                        {selectedSubjectNotesCount} {selectedSubjectNotesCount === 1 ? 'file' : 'files'}
+                        {staticSubjectNotesCount > 0 && uploadedSubjectNotesCount > 0
+                          ? ` (${staticSubjectNotesCount} curated + ${uploadedSubjectNotesCount} uploaded)`
+                          : staticSubjectNotesCount > 0
+                            ? ' (curated)'
+                            : ' (uploaded)'}
+                      </span>.
                       Are you sure you want to remove it from{' '}
                       <span className="font-bold">
                         {isFirstYear ? '1st Year' : `${branch || category?.toUpperCase()} • ${semester}`}
