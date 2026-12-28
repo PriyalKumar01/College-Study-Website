@@ -16,6 +16,7 @@ import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { attachDynamicPlaylists, isPyqMaterial, sortNotesBeforePyqs } from '@/lib/customSubjects';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import {
   OE_I_DB_SEMESTERS,
@@ -163,8 +164,6 @@ const SixthSemesterOpenElectives = () => {
     const staticSyllabusNote = (subject.notes || []).find(
       n => n.url && n.url !== '#' && (n.title || '').toLowerCase().includes('syllabus')
     );
-    const primarySyllabusUrl = subjectSyllabi[0]?.file_url || staticSyllabusNote?.url;
-    const primarySyllabusTitle = subjectSyllabi[0]?.title || `${subject.name} Syllabus`;
 
     return (
       <OpenElectivePageShell>
@@ -188,16 +187,6 @@ const SixthSemesterOpenElectives = () => {
               </div>
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">{subject.name}</h1>
             </div>
-
-            {primarySyllabusUrl && (
-              <button
-                onClick={() => viewInBrowser(primarySyllabusUrl, primarySyllabusTitle)}
-                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
-              >
-                <FileText className="h-4 w-4" />
-                <span>View Syllabus</span>
-              </button>
-            )}
           </div>
         </OpenElectiveHero>
 
@@ -240,74 +229,70 @@ const SixthSemesterOpenElectives = () => {
             }
 
             return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {allNotes.map((note: any, index: number) => {
+              <SortableNotesSection
+                scopeKey={`btech::OE-I::${subject.id}`}
+                notes={allNotes}
+                gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+                renderCard={(note: any) => {
                   const isPyq = isPyqMaterial(note);
                   const isAssign = note.materialType === 'assignments' || note.materialType === 'assignment';
                   return (
-                    <motion.div
-                      key={note.id || `${note.title}-${index}`}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.04, duration: 0.28 }}
-                    >
-                      <div className={OE_NOTE_CARD_CLASS}>
-                        <OpenElectiveCardAccent />
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors shrink-0">
-                              <FileText className="h-4 w-4" />
-                            </div>
-                            {isAssign ? (
-                              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                                Assignment
-                              </span>
-                            ) : !isPyq ? (
-                              <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-muted-foreground">
-                                PDF
-                              </span>
-                            ) : null}
-                            {note.isCommunity && (
-                              <span className="text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/25">
-                                Verified Upload
-                              </span>
-                            )}
+                    <div className={OE_NOTE_CARD_CLASS}>
+                      <OpenElectiveCardAccent />
+                      <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors shrink-0">
+                            <FileText className="h-4 w-4" />
                           </div>
-                          <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
-                            {isPyq && (
-                              <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
-                                PYQs
-                              </span>
-                            )}
-                            <RecommendationBadge note={note} inline />
-                          </div>
+                          {isAssign ? (
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                              Assignment
+                            </span>
+                          ) : !isPyq ? (
+                            <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-muted-foreground">
+                              PDF
+                            </span>
+                          ) : null}
+                          {note.isCommunity && (
+                            <span className="text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/25">
+                              Verified Upload
+                            </span>
+                          )}
                         </div>
-                        <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-2">{note.title}</h3>
-                        {note.uploadedBy && (
-                          <p className="text-[11px] text-muted-foreground mb-3">By {note.uploadedBy}</p>
-                        )}
-                        <div className="flex gap-2 mt-auto">
-                          <button
-                            onClick={() => viewInBrowser(note.url)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                            disabled={note.url === '#'}
-                          >
-                            <Eye className="h-3.5 w-3.5" /> View
-                          </button>
-                          <button
-                            onClick={() => handleDownload(note.url, note.title)}
-                            className="inline-flex items-center justify-center p-2 rounded-lg border border-foreground/20 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer"
-                            disabled={note.url === '#'}
-                            title="Download PDF"
-                          >
-                            <Download className="h-3.5 w-3.5 text-foreground" />
-                          </button>
+                        <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                          {isPyq && (
+                            <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                              PYQs
+                            </span>
+                          )}
+                          <RecommendationBadge note={note} inline />
                         </div>
                       </div>
-                    </motion.div>
+                      <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-2">{note.title}</h3>
+                      {note.uploadedBy && (
+                        <p className="text-[11px] text-muted-foreground mb-3">By {note.uploadedBy}</p>
+                      )}
+                      <div className="flex gap-2 mt-auto">
+                        <button
+                          onClick={() => viewInBrowser(note.url)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                          disabled={note.url === '#'}
+                        >
+                          <Eye className="h-3.5 w-3.5" /> View
+                        </button>
+                        <button
+                          onClick={() => handleDownload(note.url, note.title)}
+                          className="inline-flex items-center justify-center p-2 rounded-lg border border-foreground/20 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer"
+                          disabled={note.url === '#'}
+                          title="Download PDF"
+                        >
+                          <Download className="h-3.5 w-3.5 text-foreground" />
+                        </button>
+                      </div>
+                    </div>
                   );
-                })}
-              </div>
+                }}
+              />
             );
           })()}
         </div>
