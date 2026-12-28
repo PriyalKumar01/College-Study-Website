@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 3rd Semester Plastic Technology course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // Syllabus: plastic technology third semester curriculum
@@ -28,6 +27,7 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser, isGoogleDriveUrl } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const ThirdSemesterPLNotes = () => {
   const navigate = useNavigate();
@@ -368,15 +368,13 @@ interface Note {
               <p className="text-xs text-muted-foreground">Contributions from students are welcome!</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::PL-3rd Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
@@ -418,9 +416,8 @@ interface Note {
                       </button>
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
@@ -463,16 +460,9 @@ interface Note {
                 year="2nd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
-        {/* Instructions */}
-        <CollapsibleInstructionsBox title="📚 PL 3rd Semester — Important Instructions">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 PL 3rd Semester — Important Instructions</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 PL 3rd Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi Plastics Juniors!</strong> A few pointers for your 3rd semester — read carefully.</p>
             <p>• <strong className="text-foreground">Polymer Science:</strong> Spend time understanding polymer structures, molecular weights, and polymerization kinetics. This is fundamental to all subsequent plastic technology courses.</p>
@@ -481,7 +471,15 @@ interface Note {
             <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Exam presentations should be systematic. Draw clear, labeled diagrams of industrial processing machinery and explain polymer reactions step-by-step.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
 
         <BranchSyllabusCard
           title={syllabus.title}
