@@ -22,7 +22,7 @@ import { BranchInstructionsButton } from '@/components/BranchInstructionsButton'
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
-import { getSubjectsOnly, OPEN_ELECTIVE_II_SUBJECTS } from '@/data/courseStructure';
+import { getSubjectsOnly, OPEN_ELECTIVE_II_SUBJECTS, OPEN_ELECTIVE_III_SUBJECTS } from '@/data/courseStructure';
 import {
   extractDynamicSubjects,
   attachDynamicPlaylists,
@@ -160,13 +160,27 @@ const FinalYearBranchNotes = () => {
     });
   }, [relevantNotes, staticSubjects, relevantPlaceholders, semesterStr, branchParam, remoteDeletedSubjects, refreshKey]);
 
-  // Merge subjects and add OE-II + PYQs + Assignments
+  // Merge subjects and add OE-II / OE-III + PYQs + Assignments
   const allSubjects = useMemo(() => {
     const map = new Map<string, any>();
 
-    // Add static subjects (excluding duplicate OE entries so only 1 OE card renders)
+    // Add static subjects (excluding duplicate OE entries so only 1 card per OE level renders)
     staticSubjects.forEach(s => {
       const lower = s.name.toLowerCase();
+      if (lower.includes('open elective-iii') || lower === 'oe-iii' || lower === 'oe3') {
+        if (!map.has('open elective-iii')) {
+          map.set('open elective-iii', {
+            ...s,
+            id: 'oe-iii',
+            name: 'Open Elective-III',
+            fullName: `Open Elective-III (${OPEN_ELECTIVE_III_SUBJECTS.length} Courses)`,
+            icon: 'OE-III',
+            isOe: true,
+            oeLevel: 3,
+          });
+        }
+        return;
+      }
       if (lower.includes('open elective') || lower === 'oe-ii' || lower === 'oe2') {
         if (!map.has('open elective-ii')) {
           map.set('open elective-ii', {
@@ -174,8 +188,9 @@ const FinalYearBranchNotes = () => {
             id: 'oe-ii',
             name: 'Open Elective-II',
             fullName: `Open Elective-II (${OPEN_ELECTIVE_II_SUBJECTS.length} Courses)`,
-            icon: '🌟',
+            icon: 'OE-II',
             isOe: true,
+            oeLevel: 2,
           });
         }
         return;
@@ -187,20 +202,34 @@ const FinalYearBranchNotes = () => {
     dynamicSubjects.forEach(s => {
       const lower = s.name.toLowerCase();
       if (isOpenElectiveEntry({ subject: s.name, description: s.fullName })) return;
-      if (lower.includes('open elective') || lower === 'oe-ii' || lower === 'oe2') return;
+      if (lower.includes('open elective') || lower === 'oe-ii' || lower === 'oe2' || lower === 'oe-iii' || lower === 'oe3') return;
       if (!map.has(lower)) {
         map.set(lower, s);
       }
     });
 
-    // Ensure Open Elective-II is included for 7th Semester (and 8th sem if in staticSubjects)
+    // Ensure Open Elective-II is included for 7th Semester
     if (semParam === '7' && !map.has('open elective-ii')) {
       map.set('open elective-ii', {
         id: 'oe-ii',
         name: 'Open Elective-II',
         fullName: `Open Elective-II (${OPEN_ELECTIVE_II_SUBJECTS.length} Courses)`,
-        icon: '🌟',
+        icon: 'OE-II',
         isOe: true,
+        oeLevel: 2,
+        isCustom: false,
+      });
+    }
+
+    // Ensure Open Elective-III is ALWAYS included for ALL branches in 8th Semester
+    if (semParam === '8' && !map.has('open elective-iii')) {
+      map.set('open elective-iii', {
+        id: 'oe-iii',
+        name: 'Open Elective-III',
+        fullName: `Open Elective-III (${OPEN_ELECTIVE_III_SUBJECTS.length} Courses)`,
+        icon: 'OE-III',
+        isOe: true,
+        oeLevel: 3,
         isCustom: false,
       });
     }
@@ -234,11 +263,12 @@ const FinalYearBranchNotes = () => {
         const assignNotes = relevantNotes.filter(n => n.material_type === 'assignments' || (n.subject && n.subject.toLowerCase().includes('assignment')));
         return { ...sub, notes: assignNotes };
       }
-      if (sub.isOe || sub.id === 'oe-ii') {
+      if (sub.isOe || sub.id === 'oe-ii' || sub.id === 'oe-iii') {
         const oeNotes = relevantNotes.filter(n =>
           isOpenElectiveEntry(n) ||
           (n.subject || '').toLowerCase().includes('open elective') ||
-          (n.subject || '').toLowerCase().includes('oe-ii')
+          (n.subject || '').toLowerCase().includes('oe-ii') ||
+          (n.subject || '').toLowerCase().includes('oe-iii')
         );
         return { ...sub, notes: oeNotes };
       }
@@ -590,7 +620,8 @@ const FinalYearBranchNotes = () => {
         {/* Subjects Grid (Responsive 4 in a row on desktop) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredSubjects.map((subject, index) => {
-            const isOe = subject.id === 'oe-ii' || subject.name.toLowerCase().includes('open elective');
+            const isOe3 = subject.id === 'oe-iii' || subject.oeLevel === 3;
+            const isOe = isOe3 || subject.id === 'oe-ii' || subject.name.toLowerCase().includes('open elective');
             const isPyq = subject.id === 'pyqs';
             const isAssign = subject.id === 'assignments';
             const notesCount = subject.notes?.length || 0;
@@ -606,7 +637,7 @@ const FinalYearBranchNotes = () => {
                 <div
                   className={`group border rounded-xl p-4 transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between ${
                     isOe
-                      ? 'border-teal-500/40 bg-teal-500/5 hover:border-teal-500 hover:bg-teal-500/10'
+                      ? 'border-2 border-teal-500/45 bg-teal-500/5 hover:border-teal-500 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/35'
                       : isPyq
                       ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500 hover:bg-rose-500/10'
                       : isAssign
@@ -617,7 +648,13 @@ const FinalYearBranchNotes = () => {
                   <div>
                     {/* Card Header: Icon + Badges + Share + Owner Delete */}
                     <div className="flex items-start justify-between gap-2 mb-2.5">
-                      <span className="text-xl p-1.5 rounded-lg bg-muted/60">{subject.icon}</span>
+                      {isOe ? (
+                        <span className="inline-flex items-center justify-center h-8 px-2.5 rounded-lg font-mono text-[11px] font-extrabold tracking-wider uppercase bg-teal-600/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+                          {isOe3 ? 'OE-III' : 'OE-II'}
+                        </span>
+                      ) : (
+                        <span className="text-xl p-1.5 rounded-lg bg-muted/60">{subject.icon}</span>
+                      )}
                       <div className="flex items-center gap-1.5 flex-wrap justify-end">
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${
@@ -631,7 +668,7 @@ const FinalYearBranchNotes = () => {
                           }`}
                         >
                           {isOe
-                            ? `${OPEN_ELECTIVE_II_SUBJECTS.length} subjects`
+                            ? `${isOe3 ? OPEN_ELECTIVE_III_SUBJECTS.length : OPEN_ELECTIVE_II_SUBJECTS.length} subjects`
                             : `${notesCount} ${notesCount === 1 ? 'file' : 'files'}`}
                         </span>
 
@@ -695,7 +732,13 @@ const FinalYearBranchNotes = () => {
                     <div className="pt-3 border-t border-border mt-3">
                       {isOe ? (
                         <button
-                          onClick={() => navigate(`/seventh-semester-open-electives?source=${branchParam}&sem=${semParam}`)}
+                          onClick={() =>
+                            navigate(
+                              isOe3
+                                ? `/eighth-semester-open-electives?source=${branchParam}&sem=${semParam}`
+                                : `/seventh-semester-open-electives?source=${branchParam}&sem=${semParam}`
+                            )
+                          }
                           className="w-full text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-teal-600 group-hover:bg-teal-500 text-white transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
                         >
                           <Sparkles className="w-3.5 h-3.5" />

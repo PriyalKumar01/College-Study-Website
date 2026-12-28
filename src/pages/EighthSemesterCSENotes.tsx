@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Eye } from 'lucide-react';
+import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Eye, Sparkles } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
@@ -21,7 +21,8 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { mergeSubjectsWithDynamic, isOpenElectiveEntry } from '@/lib/customSubjects';
+import { OPEN_ELECTIVE_III_SUBJECTS } from '@/data/courseStructure';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
 
@@ -106,17 +107,6 @@ const EighthSemesterCSENotes = () => {
       notes: []
     },
     {
-      id: 'open_elective_8',
-      name: 'Open Elective',
-      icon: '🌐',
-      color: 'bg-indigo-500',
-      playlists: {
-        detailed: [],
-        oneshot: []
-      },
-      notes: []
-    },
-    {
       id: 'major_project',
       name: 'Major Project / Seminar',
       icon: '🏗️',
@@ -157,7 +147,12 @@ const EighthSemesterCSENotes = () => {
   };
 
   const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-8th Semester', 'IT-8th Semester', 'CSE-AIML-8th Semester']);
-  const subjects = mergeSubjectsWithDynamic(staticSubjects, communityNotes, remoteCustomSubjects, {
+  const filteredCommunityNotes = (communityNotes || []).filter((cn: any) => !isOpenElectiveEntry(cn));
+  const filteredPlaceholders = (remoteCustomSubjects || []).filter((cp: any) => {
+    const s = (cp.subject || '').toLowerCase();
+    return !s.includes('open elective') && !s.includes('oe-iii') && !s.includes('oe-ii');
+  });
+  const subjects = mergeSubjectsWithDynamic(staticSubjects, filteredCommunityNotes, filteredPlaceholders, {
     category: 'btech',
     semester: '8th Semester',
     branch: 'CSE',
@@ -355,6 +350,39 @@ const EighthSemesterCSENotes = () => {
                 </div>
               </motion.div>
             ))}
+
+            {/* Special Highlighted Open Elective-III (OE-III) Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: subjects.length * 0.06, duration: 0.4 }}
+            >
+              <div className="group border-2 border-teal-500/45 hover:border-teal-500 bg-gradient-to-br from-teal-500/10 via-emerald-500/5 to-transparent dark:from-teal-900/25 dark:to-emerald-950/20 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 rounded-xl p-5 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-4">
+                    <span className="inline-flex items-center justify-center h-9 px-2.5 rounded-lg font-mono text-xs font-extrabold tracking-wider uppercase bg-teal-600/15 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+                      OE-III
+                    </span>
+                    <span className="text-[10px] font-bold tracking-wider uppercase text-white bg-teal-600 px-2.5 py-0.5 rounded-full">
+                      {OPEN_ELECTIVE_III_SUBJECTS.length} Courses
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-foreground text-sm leading-snug mb-1.5">Open Elective-III</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+                    Inter-departmental electives across 15 departments — OCS492, OME404, OMA402, OHS402 (BI), OHS404 (HRM) &amp; more.
+                  </p>
+                </div>
+                <div className="mt-auto">
+                  <button
+                    onClick={() => navigate('/eighth-semester-open-electives?source=cse&sem=8')}
+                    className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>View Open Electives</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>
