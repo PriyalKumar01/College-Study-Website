@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { SessionPyqAccordion } from '@/components/SessionPyqAccordion';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
@@ -449,85 +450,82 @@ const FinalYearBranchNotes = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {subjectNotes.map((note: any, idx: number) => {
+            <SortableNotesSection
+              scopeKey={`btech::${branchParam}-${semesterStr}::${activeSubjectItem.id}`}
+              notes={subjectNotes}
+              separatePyqs={!(activeSubjectItem.id === 'pyqs' || activeSubjectItem.name?.toLowerCase().includes('previous year') || activeSubjectItem.name?.toLowerCase().includes('pyq'))}
+              gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              renderCard={(note: any) => {
                 const noteUrl = note.file_url || note.url || '#';
                 const noteTitle = note.title || 'Untitled Document';
                 return (
-                  <motion.div
-                    key={note.id || idx}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.04, duration: 0.25 }}
-                  >
-                    <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
-                      <div className="flex items-start justify-between gap-2 min-h-[24px]">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
-                            {note.material_type === 'book'
-                              ? 'Book'
-                              : note.material_type === 'assignments'
-                              ? 'Assignment'
-                              : note.material_type === 'practical_file'
-                              ? 'Practical'
-                              : 'Community'}
+                  <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
+                    <div className="flex items-start justify-between gap-2 min-h-[24px]">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
+                          {note.material_type === 'book'
+                            ? 'Book'
+                            : note.material_type === 'assignments'
+                            ? 'Assignment'
+                            : note.material_type === 'practical_file'
+                            ? 'Practical'
+                            : 'Community'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
+                        {isPyqMaterial(note) && (
+                          <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                            PYQs
                           </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
-                          {isPyqMaterial(note) && (
-                            <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
-                              PYQs
-                            </span>
-                          )}
-                          <RecommendationBadge
-                            note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
-                            isOwner={isOwner}
-                            inline
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground leading-snug">{noteTitle}</p>
-                        {note.description && (
-                          <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
-                            {note.description}
-                          </p>
                         )}
-                        <p className="text-[10px] text-muted-foreground/75 font-mono mt-1.5">
-                          Uploaded: {new Date(note.uploaded_at || note.created_at || Date.now()).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="flex gap-2 pt-2 border-t border-border mt-auto">
-                        <button
-                          onClick={() => viewInBrowser(noteUrl, noteTitle)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                          disabled={noteUrl === '#'}
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
-                        <button
-                          onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
-                          className="inline-flex items-center justify-center p-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer text-foreground"
-                          title="Download PDF"
-                          disabled={noteUrl === '#'}
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                        </button>
-                        {isOwner && note.id && (
-                          <button
-                            onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
-                            className="inline-flex items-center justify-center py-2 px-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs cursor-pointer"
-                            title="Delete Material"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
+                        <RecommendationBadge
+                          note={{ id: note.id, url: noteUrl, title: noteTitle, fileName: note.file_name, recommended: note.recommended }}
+                          isOwner={isOwner}
+                          inline
+                        />
                       </div>
                     </div>
-                  </motion.div>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground leading-snug">{noteTitle}</p>
+                      {note.description && (
+                        <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                          {note.description}
+                        </p>
+                      )}
+                      <p className="text-[10px] text-muted-foreground/75 font-mono mt-1.5">
+                        Uploaded: {new Date(note.uploaded_at || note.created_at || Date.now()).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex gap-2 pt-2 border-t border-border mt-auto">
+                      <button
+                        onClick={() => viewInBrowser(noteUrl, noteTitle)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                        disabled={noteUrl === '#'}
+                      >
+                        <Eye className="h-3.5 w-3.5" /> View
+                      </button>
+                      <button
+                        onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
+                        className="inline-flex items-center justify-center p-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer text-foreground"
+                        title="Download PDF"
+                        disabled={noteUrl === '#'}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </button>
+                      {isOwner && note.id && (
+                        <button
+                          onClick={() => handleDeleteCommunityNote(note.id, note.file_name)}
+                          className="inline-flex items-center justify-center py-2 px-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs cursor-pointer"
+                          title="Delete Material"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 );
-              })}
-            </div>
+              }}
+            />
           )}
         </div>
         <Footer />
