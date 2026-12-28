@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 4th Semester Paint Technology course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // 4th semester Paint Technology notes
@@ -28,6 +27,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const FourthSemesterPTNotes = () => {
   const navigate = useNavigate();
@@ -298,15 +298,13 @@ const FourthSemesterPTNotes = () => {
               <p className="text-xs text-muted-foreground">Contributions from students are welcome!</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::PT-4th Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
@@ -370,9 +368,8 @@ const FourthSemesterPTNotes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
@@ -415,16 +412,9 @@ const FourthSemesterPTNotes = () => {
                 year="2nd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
-        {/* Instruction Block */}
-        <CollapsibleInstructionsBox title="📚 Paint Tech 4th Semester — Important Instructions">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 Paint Tech 4th Semester — Important Instructions</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 Paint Tech 4th Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi Paint Tech Juniors!</strong> Key guidance for 4th semester Paint Technology:</p>
             <p>• <strong className="text-foreground">Maintain CGPA:</strong> Keep your CGPA above <strong className="text-foreground">7.5+</strong> for core chemical and paint company cutoffs.</p>
@@ -433,7 +423,15 @@ const FourthSemesterPTNotes = () => {
             <p>• <strong className="text-foreground">Presentation in Exams:</strong> Draw neat diagrams, use proper key headings, and underline key terms.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
 
         <BranchSyllabusCard
           title={syllabus.title}
