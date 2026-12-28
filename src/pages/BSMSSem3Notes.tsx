@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** BS-MS 3rd Semester scientific curriculum notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // Syllabus: third semester science curriculum subject modules
@@ -25,6 +24,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const BSMSSem3Notes = () => {
   const navigate = useNavigate();
@@ -318,15 +318,13 @@ const BSMSSem3Notes = () => {
               <p className="text-xs text-muted-foreground">Contributions from students are welcome!</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::BSMSSem3Notes::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
@@ -387,9 +385,8 @@ const BSMSSem3Notes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
@@ -432,16 +429,9 @@ const BSMSSem3Notes = () => {
                 year="2nd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
-        {/* Instructions */}
-        <CollapsibleInstructionsBox title="📚 BS-MS 3rd Semester Instruction:">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 BS-MS 3rd Semester Instruction:</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 BS-MS 3rd Semester Instruction:</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong>✨ For BS-MS students:</strong> From 2nd year onwards, your curriculum diverges from B.Tech with specially curated resources for your syllabus.</p>
             <p>• <strong>Engg. Maths-II:</strong> Curated notes, PYQs, playlists & complete study material available.</p>
@@ -453,7 +443,15 @@ const BSMSSem3Notes = () => {
             <p className="text-red-600 dark:text-red-400">⚠️ <strong>Important:</strong> Always maintain good presentation in exams — use 2 pens, underline important keywords, keep proper spacing after answers, and write sufficiently explained answers for better scoring. Cover every topic from the syllabus using playlists, notes, PYQs, YouTube, Google AI Mode, or any resource possible. Once every topic is understood properly, exams automatically become much easier.</p>
             <p>✨ Best Wishes — <strong>Priyal Kumar</strong></p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
 
         <BranchSyllabusCard
           title={syllabus.title}
