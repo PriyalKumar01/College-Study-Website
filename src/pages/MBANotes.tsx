@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
@@ -286,14 +287,16 @@ const MBANotes = () => {
                       <h4 className="text-xs font-bold tracking-wider uppercase text-muted-foreground flex items-center gap-1.5">
                         <FileText className="h-4 w-4 text-primary" /> Study Notes
                       </h4>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {subject.notes.map((note: any, idx: number) => (
+                      <SortableNotesSection
+                        scopeKey={`mba::${subject.id}`}
+                        notes={subject.notes}
+                        gridClassName="grid gap-2 sm:grid-cols-2"
+                        renderCard={(note: any) => (
                           <a
-                            key={idx}
                             href={note.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group"
+                            className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group h-full"
                           >
                             <span className="text-xs font-medium text-foreground line-clamp-1 flex-1">{note.title}</span>
                             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -304,8 +307,8 @@ const MBANotes = () => {
                               </div>
                             </div>
                           </a>
-                        ))}
-                      </div>
+                        )}
+                      />
                     </div>
                   )}
                 </div>
