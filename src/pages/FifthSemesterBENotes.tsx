@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 5th Semester Biochemical Engineering course notes */
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // 5th semester Biochemical Engineering notes
@@ -28,6 +27,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const FifthSemesterBENotes = () => {
   const navigate = useNavigate();
@@ -255,15 +255,13 @@ const FifthSemesterBENotes = () => {
               <p className="text-xs text-muted-foreground">Contributions from students are welcome!</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::BE-5th Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
@@ -327,9 +325,8 @@ const FifthSemesterBENotes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
@@ -372,16 +369,9 @@ const FifthSemesterBENotes = () => {
                 year="3rd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
-        {/* Instructions */}
-        <CollapsibleInstructionsBox title="📚 Biochemical Engg 5th Semester — Important Instructions">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 Biochemical Engg 5th Semester — Important Instructions</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 Biochemical Engg 5th Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi BE Juniors!</strong> Here are a few important points for your 5th semester — read carefully.</p>
             <p>• <strong className="text-foreground">Core Focus:</strong> Focus heavily on core Biochemical engineering subjects. Build strong theoretical concepts and clear your doubts early.</p>
@@ -390,7 +380,15 @@ const FifthSemesterBENotes = () => {
             <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Present your answers clearly in exams, use headings and diagrams, and practice previous years' questions.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
 
         <BranchSyllabusCard
           title={syllabus.title}
