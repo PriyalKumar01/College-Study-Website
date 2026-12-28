@@ -52,7 +52,7 @@ export const BranchInstructionsButton = ({
   const [points, setPoints] = useState<InstructionPoint[]>([{ heading: '', text: '' }]);
   const [submitting, setSubmitting] = useState(false);
 
-  const totalCount = uploadedInstructions.length;
+  const totalCount = uploadedInstructions.length + (staticInstructions ? 1 : 0);
 
   const handleSaveInstructions = async (e: React.FormEvent) => {
     e.preventDefault();
