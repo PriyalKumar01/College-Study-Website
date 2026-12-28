@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
@@ -538,87 +539,83 @@ const BBANotes = () => {
               </button>
             </div>
           ) : activeSubjectItem.notes && activeSubjectItem.notes.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {activeSubjectItem.notes.map((note: any, index: number) => {
+            <SortableNotesSection
+              scopeKey={`bba::${selectedSemester}::${activeSubjectItem.id}`}
+              notes={activeSubjectItem.notes}
+              separatePyqs={!(activeSubjectItem.id === 'pyqs' || activeSubjectItem.name?.toLowerCase().includes('previous year') || activeSubjectItem.name?.toLowerCase().includes('pyq'))}
+              gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              renderCard={(note: any) => {
                 const noteUrl = note.file_url || note.url || '#';
                 const noteTitle = note.title || 'Untitled Document';
-
                 return (
-                  <motion.div
-                    key={note.id || index}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.02, duration: 0.25 }}
-                  >
-                    <div className="group border border-border bg-card hover:border-primary/60 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between h-full relative">
-                      {/* Top Badges & Recommendation Star */}
-                      <RecommendationBadge note={note} />
+                  <div className="group border border-border bg-card hover:border-primary/60 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between h-full relative">
+                    {/* Top Badges & Recommendation Star */}
+                    <RecommendationBadge note={note} />
 
-                      <div>
-                        <div className="flex items-center gap-2 mb-3 flex-wrap pr-16">
-                          <PdfCardBadge />
-                          {note.isCommunity && (
-                            <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">
-                              Community
-                            </span>
-                          )}
-                          {note.material_type && (
-                            <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
-                              {note.material_type === 'pyqs' ? 'PYQ ❓' : note.material_type === 'book' ? 'Book 📚' : 'Notes 📖'}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Title */}
-                        <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-2">
-                          {noteTitle}
-                        </h3>
-
-                        {note.user_name && (
-                          <p className="text-[10px] text-muted-foreground mb-3">
-                            Uploaded by: {note.user_name}
-                          </p>
+                    <div>
+                      <div className="flex items-center gap-2 mb-3 flex-wrap pr-16">
+                        <PdfCardBadge />
+                        {note.isCommunity && (
+                          <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">
+                            Community
+                          </span>
+                        )}
+                        {note.material_type && (
+                          <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
+                            {note.material_type === 'pyqs' ? 'PYQ ❓' : note.material_type === 'book' ? 'Book 📚' : 'Notes 📖'}
+                          </span>
                         )}
                       </div>
 
-                      {/* Action Buttons: VIEW (Wide) + DOWNLOAD (Side) */}
-                      <div className="flex gap-2 pt-3 border-t border-border mt-3">
-                        <button
-                          onClick={() => viewInBrowser(noteUrl, noteTitle)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                          disabled={noteUrl === '#'}
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
+                      {/* Title */}
+                      <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-2">
+                        {noteTitle}
+                      </h3>
 
-                        <button
-                          onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
-                          className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
-                          disabled={noteUrl === '#'}
-                          title="Download PDF"
-                        >
-                          <Download className="h-3.5 w-3.5 text-foreground" />
-                        </button>
-
-                        {isOwner && (note.isCommunity || note.isLegacy) && (
-                          <button
-                            onClick={() =>
-                              note.isLegacy
-                                ? handleDeleteLegacyNote(note)
-                                : handleDeleteCommunityNote(note.id, note.file_name)
-                            }
-                            className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                            title="Delete Material"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
+                      {note.user_name && (
+                        <p className="text-[10px] text-muted-foreground mb-3">
+                          Uploaded by: {note.user_name}
+                        </p>
+                      )}
                     </div>
-                  </motion.div>
+
+                    {/* Action Buttons: VIEW (Wide) + DOWNLOAD (Side) */}
+                    <div className="flex gap-2 pt-3 border-t border-border mt-3">
+                      <button
+                        onClick={() => viewInBrowser(noteUrl, noteTitle)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
+                        disabled={noteUrl === '#'}
+                      >
+                        <Eye className="h-3.5 w-3.5" /> View
+                      </button>
+
+                      <button
+                        onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
+                        className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
+                        disabled={noteUrl === '#'}
+                        title="Download PDF"
+                      >
+                        <Download className="h-3.5 w-3.5 text-foreground" />
+                      </button>
+
+                      {isOwner && (note.isCommunity || note.isLegacy) && (
+                        <button
+                          onClick={() =>
+                            note.isLegacy
+                              ? handleDeleteLegacyNote(note)
+                              : handleDeleteCommunityNote(note.id, note.file_name)
+                          }
+                          className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
+                          title="Delete Material"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 );
-              })}
-            </div>
+              }}
+            />
           ) : (
             <div className="text-center py-16 px-6 border-2 border-dashed border-border rounded-2xl bg-card">
               <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-40" />
