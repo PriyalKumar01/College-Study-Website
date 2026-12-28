@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 // 5th semester Electronics Engineering notes
 import { useState } from 'react';
@@ -27,6 +26,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const FifthSemesterETNotes = () => {
   const navigate = useNavigate();
@@ -223,15 +223,13 @@ const FifthSemesterETNotes = () => {
               <p className="text-xs text-muted-foreground">Contributions from students are welcome!</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::ET-5th Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <RecommendationBadge note={note} />
                     {note.isCommunity && isOwner && (
                       <button
@@ -295,9 +293,8 @@ const FifthSemesterETNotes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
@@ -340,16 +337,9 @@ const FifthSemesterETNotes = () => {
                 year="3rd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
-        {/* Instruction Block */}
-        <CollapsibleInstructionsBox title="📚 Important Branch Information">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 Important Branch Information</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 Important Branch Information</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong>✨ Only for ET students:</strong> These notes are specifically designed for Electronics Engineering students.</p>
             <p>• <strong>DSP:</strong> Focus on DFT/FFT and Z-transform. Practice numerical problems from standard textbooks.</p>
@@ -357,7 +347,15 @@ const FifthSemesterETNotes = () => {
             <p>• <strong>Control Systems:</strong> Practice block diagram reduction, root locus, and Bode plots.</p>
             <p>• <strong>Assignments:</strong> Follow your professors' instructions and review assignments before exams.</p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1 w-full mb-12">
 
         <BranchSyllabusCard
           title={syllabus.title}
