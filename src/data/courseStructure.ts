@@ -158,6 +158,25 @@ export const OPEN_ELECTIVE_II_SUBJECTS: OeSubjectItem[] = [
   { id: 'ohs403', name: 'Human Resource Management (OHS403)', fullName: 'Humanities & Social Sciences — Human Resource Management (OHS403)' },
 ];
 
+export const OPEN_ELECTIVE_III_SUBJECTS: OeSubjectItem[] = [
+  { id: 'obe402', name: 'Bioresource Technology (OBE402)', fullName: 'Biochemical Engineering — Bioresource Technology (OBE402)' },
+  { id: 'och402', name: 'Process Utilities (OCH402)', fullName: 'Chemical Engineering — Process Utilities (OCH402)' },
+  { id: 'oce404', name: 'Introduction to Infrastructure Engineering (OCE404)', fullName: 'Civil Engineering — Introduction to Infrastructure Engineering (OCE404)' },
+  { id: 'ocs492', name: 'Machine Learning (OCS492)', fullName: 'Computer Science & Engineering — Machine Learning (OCS492)' },
+  { id: 'oee402', name: 'Industrial Measurements (OEE402)', fullName: 'Electrical Engineering — Industrial Measurements (OEE402)' },
+  { id: 'oet406', name: 'Network Science (OET406)', fullName: 'Electronics Engineering — Network Science (OET406)' },
+  { id: 'oft402', name: 'Fundamentals of Quality & Packaging of Foods (OFT402)', fullName: 'Food Technology — Fundamentals of Quality & Packaging of Foods (OFT402)' },
+  { id: 'olt402', name: 'Leather Machinery (OLT402)', fullName: 'Leather Technology — Leather Machinery (OLT402)' },
+  { id: 'ome402', name: 'Total Quality Management (OME402)', fullName: 'Mechanical Engineering — Total Quality Management (OME402)' },
+  { id: 'ome404', name: '3-D Printing (OME404)', fullName: 'Mechanical Engineering — 3-D Printing (OME404)' },
+  { id: 'oot402', name: 'Technology of Surface-Active Agents (OOT402)', fullName: 'Oil Technology — Technology of Surface-Active Agents (OOT402)' },
+  { id: 'opt402', name: 'Testing of Raw Materials and Paints (OPT402)', fullName: 'Paint Technology — Testing of Raw Materials and Paints (OPT402)' },
+  { id: 'opl402', name: 'Testing of Polymers (OPL402)', fullName: 'Plastic Technology — Testing of Polymers (OPL402)' },
+  { id: 'oma402', name: 'Soft Computing (OMA402)', fullName: 'Mathematics — Soft Computing (OMA402)' },
+  { id: 'ohs402', name: 'Business Intelligence (OHS402)', fullName: 'Humanities & Social Sciences — Business Intelligence (OHS402)' },
+  { id: 'ohs404', name: 'Human Resource Management (OHS404)', fullName: 'Humanities & Social Sciences — Human Resource Management (OHS404)' },
+];
+
 export const BTECH_BRANCHES = [
   { code: 'CSE', fullName: 'Computer Science & Engineering' },
   { code: 'IT', fullName: 'Information Technology' },
@@ -741,31 +760,75 @@ export const SUBJECTS: Record<string, SubjectInfo[]> = {
   ],
 
   // ════════════════════════════════════════════════════════════════
-  // 8th Semester (Technology Branches with Open Elective-II)
+  // 8th Semester (All Branches with Open Elective-III)
   // ════════════════════════════════════════════════════════════════
+  'CSE-8th Semester': [
+    { name: 'Deep Learning & Artificial Intelligence', fullName: 'Deep Learning & Artificial Intelligence' },
+    { name: 'Big Data Analytics', fullName: 'Big Data Analytics' },
+    { name: 'Cyber Security & Laws', fullName: 'Cyber Security & Laws' },
+    { name: 'Departmental Elective', fullName: 'Departmental Elective' },
+    { name: 'Major Project / Seminar', fullName: 'Major Project / Seminar' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'IT-8th Semester': [
+    { name: 'Deep Learning & Artificial Intelligence', fullName: 'Deep Learning & Artificial Intelligence' },
+    { name: 'Big Data Analytics', fullName: 'Big Data Analytics' },
+    { name: 'Cyber Security & Laws', fullName: 'Cyber Security & Laws' },
+    { name: 'Departmental Elective', fullName: 'Departmental Elective' },
+    { name: 'Major Project / Seminar', fullName: 'Major Project / Seminar' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'CSE-AIML-8th Semester': [
+    { name: 'Deep Learning & Artificial Intelligence', fullName: 'Deep Learning & Artificial Intelligence' },
+    { name: 'Big Data Analytics', fullName: 'Big Data Analytics' },
+    { name: 'Cyber Security & Laws', fullName: 'Cyber Security & Laws' },
+    { name: 'Departmental Elective', fullName: 'Departmental Elective' },
+    { name: 'Major Project / Seminar', fullName: 'Major Project / Seminar' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'ET-8th Semester': [
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'EE-8th Semester': [
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'ME-8th Semester': [
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
+  'CE-8th Semester': [
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
+  ],
   'CHE-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'BE-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'LFT-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'PT-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'PL-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'FT-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'OT-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
   'BT-8th Semester': [
     { name: 'Open Elective-II', fullName: 'Open Elective-II (OE-II)' },
+    { name: 'Open Elective-III', fullName: 'Open Elective-III (OE-III)' },
   ],
 
   // ════════════════════════════════════════════════════════════════

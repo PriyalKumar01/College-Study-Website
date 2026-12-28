@@ -22,7 +22,7 @@ import { deleteFileFromR2 } from '@/lib/r2Sync';
 import {
   CATEGORIES, BTECH_YEARS, BBA_YEARS, BSMS_YEARS, BPHARMA_YEARS, MBA_YEARS, BTECH_BRANCHES, BTECH_FIRST_YEAR_SUBJECTS,
   getSubjects, getSemesters, getAllCatalogSubjectEntries, SubjectInfo,
-  OPEN_ELECTIVE_I_ENGG_SUBJECTS, OPEN_ELECTIVE_I_TECH_SUBJECTS, ALL_OPEN_ELECTIVE_I_SUBJECTS, OPEN_ELECTIVE_II_SUBJECTS,
+  OPEN_ELECTIVE_I_ENGG_SUBJECTS, OPEN_ELECTIVE_I_TECH_SUBJECTS, ALL_OPEN_ELECTIVE_I_SUBJECTS, OPEN_ELECTIVE_II_SUBJECTS, OPEN_ELECTIVE_III_SUBJECTS,
   isTechnologyBranch
 } from '@/data/courseStructure';
 import {
@@ -194,8 +194,38 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [activeStep, setActiveStep] = useState<number>(1);
 
   // Open Elective detection
-  const isOeIISelected = useMemo(() => {
+  const isOeIIISelected = useMemo(() => {
     if (!subject) return false;
+    const s = subject.trim().toLowerCase();
+    if (
+      s === 'oe-iii' ||
+      s === 'oe3' ||
+      s === 'oe iii' ||
+      s === 'oe-3' ||
+      s === 'open elective-iii' ||
+      s === 'open elective iii' ||
+      s.includes('oe-iii') ||
+      s.includes('oe3') ||
+      s.includes('elective-iii') ||
+      s.includes('elective iii')
+    ) {
+      return true;
+    }
+    if (
+      semester === '8th Semester' &&
+      (s.includes('open elective') || s.includes('oe')) &&
+      !s.includes('oe-ii') &&
+      !s.includes('oe2') &&
+      !s.includes('elective-ii') &&
+      !s.includes('elective ii')
+    ) {
+      return true;
+    }
+    return false;
+  }, [subject, semester]);
+
+  const isOeIISelected = useMemo(() => {
+    if (!subject || isOeIIISelected) return false;
     const s = subject.trim().toLowerCase();
     if (
       s === 'oe-ii' ||
@@ -215,10 +245,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       return true;
     }
     return false;
-  }, [subject, semester]);
+  }, [subject, semester, isOeIIISelected]);
 
   const isOeISelected = useMemo(() => {
-    if (!subject || isOeIISelected) return false;
+    if (!subject || isOeIISelected || isOeIIISelected) return false;
     const s = subject.trim().toLowerCase();
     return (
       s === 'open elective-i' ||
@@ -234,11 +264,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       s.includes('elective i') ||
       ((semester === '5th Semester' || semester === '6th Semester') && (s.includes('open elective') || s.includes('oe')))
     );
-  }, [subject, isOeIISelected, semester]);
+  }, [subject, isOeIISelected, isOeIIISelected, semester]);
 
-  const isOeSelected = isOeISelected || isOeIISelected;
+  const isOeSelected = isOeISelected || isOeIISelected || isOeIIISelected;
 
   const availableOeSubjects = useMemo(() => {
+    if (isOeIIISelected) {
+      return OPEN_ELECTIVE_III_SUBJECTS;
+    }
     if (isOeIISelected) {
       return OPEN_ELECTIVE_II_SUBJECTS;
     }
@@ -249,7 +282,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       return OPEN_ELECTIVE_I_ENGG_SUBJECTS;
     }
     return [];
-  }, [isOeISelected, isOeIISelected, branch, semester]);
+  }, [isOeISelected, isOeIISelected, isOeIIISelected, branch, semester]);
 
   // PYQ Smart Title Builder state
   const PYQ_EXAM_TYPES = [
@@ -591,6 +624,16 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     if (!val) return false;
     const s = val.trim().toLowerCase();
     return (
+      s === 'oe-iii' ||
+      s === 'oe3' ||
+      s === 'oe iii' ||
+      s === 'oe-3' ||
+      s === 'open elective-iii' ||
+      s === 'open elective iii' ||
+      s.includes('oe-iii') ||
+      s.includes('oe3') ||
+      s.includes('elective-iii') ||
+      s.includes('elective iii') ||
       s === 'oe-ii' ||
       s === 'oe2' ||
       s === 'oe ii' ||
@@ -1199,7 +1242,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           const cleanUrl = playlistUrl.trim();
           const finalPlaylistTitle = title.trim();
           const targetSubject = isOeSelected && oeSubject ? oeSubject : (subject || category);
-          const oeDesc = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+          const oeDesc = isOeSelected ? `Open Elective: ${oeSubject} (${isOeIIISelected ? 'OE-III' : isOeIISelected ? 'OE-II' : 'OE-I'})` : null;
           const playlistDesc = [
             `playlist_type:${playlistType}`,
             description.trim(),
@@ -1271,7 +1314,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     // Non-blocking sequential PDF upload queue: enqueue immediately and clear per-file fields!
     const selectedFile = file!;
     const finalTitle = effectiveTitle.trim();
-    const oeDescription = isOeSelected ? `Open Elective: ${oeSubject} (${isOeISelected ? 'OE-I' : 'OE-II'})` : null;
+    const oeDescription = isOeSelected ? `Open Elective: ${oeSubject} (${isOeIIISelected ? 'OE-III' : isOeIISelected ? 'OE-II' : 'OE-I'})` : null;
     const finalDescription = description.trim()
       ? (oeDescription ? `${description.trim()} | ${oeDescription}` : description.trim())
       : oeDescription;
@@ -2195,7 +2238,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                 </div>
               )}
 
-              {/* Secondary dropdown when Open Elective-I or Open Elective-II is selected */}
+              {/* Secondary dropdown when Open Elective-I, II, or III is selected */}
               {isOeSelected && (
                 <div className="mt-4 p-4 sm:p-5 rounded-lg border-2 border-primary/40 bg-primary/5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="flex items-center justify-between flex-wrap gap-2">
@@ -2203,18 +2246,18 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                       <span className="w-6 h-6 bg-primary text-primary-foreground rounded-md flex items-center justify-center text-xs font-bold shadow-xs">
                         ★
                       </span>
-                      {isOeIISelected ? 'Choose your O.E-II Subject' : 'Choose your O.E-I Subject'}
+                      {isOeIIISelected ? 'Choose your O.E-III Subject' : isOeIISelected ? 'Choose your O.E-II Subject' : 'Choose your O.E-I Subject'}
                     </Label>
                     <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider bg-background border-primary/30 text-primary rounded-md">
-                      {isOeIISelected ? 'Open Elective-II' : 'Open Elective-I'}
+                      {isOeIIISelected ? 'Open Elective-III' : isOeIISelected ? 'Open Elective-II' : 'Open Elective-I'}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Select which specific {isOeIISelected ? 'O.E-II' : 'O.E-I'} elective subject you want to upload study notes or PYQs for:
+                    Select which specific {isOeIIISelected ? 'O.E-III' : isOeIISelected ? 'O.E-II' : 'O.E-I'} elective subject you want to upload study notes or PYQs for:
                   </p>
                   <Select value={oeSubject} onValueChange={handleOeSubjectChange}>
                     <SelectTrigger className="h-10 sm:h-11 bg-background border-primary/50 text-foreground font-semibold shadow-xs text-xs sm:text-sm">
-                      <SelectValue placeholder={isOeIISelected ? "Choose your O.E-II Subject (15 Courses)" : "Choose your O.E-I Subject"} />
+                      <SelectValue placeholder={isOeIIISelected ? "Choose your O.E-III Subject (16 Courses)" : isOeIISelected ? "Choose your O.E-II Subject (15 Courses)" : "Choose your O.E-I Subject"} />
                     </SelectTrigger>
                     <SelectContent className="bg-card border-border text-foreground max-h-64 z-[9999]">
                       {availableOeSubjects.map(oe => {

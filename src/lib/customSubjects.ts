@@ -4,6 +4,7 @@ import {
   SubjectInfo,
   ALL_OPEN_ELECTIVE_I_SUBJECTS,
   OPEN_ELECTIVE_II_SUBJECTS,
+  OPEN_ELECTIVE_III_SUBJECTS,
 } from '@/data/courseStructure';
 import { supabase } from '@/integrations/supabase/client';
 import { clearCachePrefix } from '@/lib/cacheUtils';
@@ -868,9 +869,9 @@ export async function saveCustomSubject(
 const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions', 'playlist', 'subject_deleted']);
 
 const ALL_OE_COURSE_NAMES = new Set(
-  [...ALL_OPEN_ELECTIVE_I_SUBJECTS, ...OPEN_ELECTIVE_II_SUBJECTS].map((oe) => oe.name.trim().toLowerCase())
+  [...ALL_OPEN_ELECTIVE_I_SUBJECTS, ...OPEN_ELECTIVE_II_SUBJECTS, ...OPEN_ELECTIVE_III_SUBJECTS].map((oe) => oe.name.trim().toLowerCase())
 );
-const ALL_OE_CODES = OPEN_ELECTIVE_II_SUBJECTS.map((oe) => oe.id.toLowerCase());
+const ALL_OE_CODES = [...OPEN_ELECTIVE_II_SUBJECTS, ...OPEN_ELECTIVE_III_SUBJECTS].map((oe) => oe.id.toLowerCase());
 
 export function isOpenElectiveEntry(row: { subject?: string | null; description?: string | null; title?: string | null }): boolean {
   const sub = (row?.subject || '').trim().toLowerCase();
