@@ -294,7 +294,7 @@ const SixthSemesterPLNotes = () => {
                     </div>
                     <h3 className="font-semibold text-foreground text-sm leading-snug mb-2">{subject.name}</h3>
                     <p className="text-xs text-muted-foreground mb-4 flex-1">Open electives portal for 6th semester.</p>
-                    <button onClick={() => navigate('/sixth-semester-open-electives')} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-primary/30 group-hover:bg-primary group-hover:text-white hover:bg-primary hover:text-white transition-all duration-200 cursor-pointer">View Open Electives</button>
+                    <button onClick={() => navigate('/sixth-semester-open-electives?source=pl')} className="w-full text-xs font-bold tracking-wider uppercase py-2.5 px-4 rounded-lg border border-primary/30 group-hover:bg-primary group-hover:text-white hover:bg-primary hover:text-white transition-all duration-200 cursor-pointer">View Open Electives</button>
                   </div>
                 </motion.div>
               );
