@@ -24,6 +24,7 @@ import { BranchInstructionsButton } from '@/components/BranchInstructionsButton'
 import { mergeSubjectsWithDynamic, isOpenElectiveEntry, isPyqMaterial, saveRenamedSubject, deleteSubject } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 interface SubjectItem {
   id: string;
@@ -420,15 +421,13 @@ const SeventhSemesterCSENotes = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05, duration: 0.3 }}
-                >
-                  <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
+            <SortableNotesSection
+            scopeKey={`btech::CSE-7th Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            renderCard={(note: any, index: number) => (
+              <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
                     <div className="flex items-start justify-between gap-2 min-h-[24px]">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {(note as any).isCommunity && (
@@ -474,9 +473,8 @@ const SeventhSemesterCSENotes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
