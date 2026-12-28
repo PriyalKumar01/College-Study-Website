@@ -38,7 +38,7 @@ import { fetchAllReportedIssues, markIssueAsFixed, deleteReportedIssue, Reported
 import { fetchAllContactRequests, markContactRequestResolved, deleteContactRequest, ContactRequest } from '@/lib/contactRequestsService';
 import CloudflareSyncModal from '@/components/admin/CloudflareSyncModal';
 import { getPendingR2SyncNotes } from '@/lib/r2Sync';
-import { deleteNoteCompletely } from '@/lib/noteDeletion';
+import { deleteNoteCompletely, rejectNoteAndPurgeStorage, isPurgedFileUrl } from '@/lib/noteDeletion';
 
 import { BRANCH_SHORT_CODES, normalizeBranchShortCode } from '@/utils/branchNormalizer';
 
@@ -2745,35 +2745,76 @@ const OwnerDashboard = () => {
 
   const handleApproval = async (noteId: string, newStatus: 'approved' | 'rejected') => {
     try {
+      const targetNote = pendingMaterials.find(m => m.id === noteId) || allMaterials.find(m => m.id === noteId);
+
+      if (newStatus === 'rejected') {
+        if (!confirm('Reject this material? Its uploaded file will be permanently deleted from Cloudflare R2 / storage so no unused files remain. (The rejection record will stay visible in My Submissions.)')) {
+          return;
+        }
+
+        const rejectRes = await rejectNoteAndPurgeStorage({
+          id: noteId,
+          fileUrl: targetNote?.file_url,
+          fileName: targetNote?.file_name,
+        });
+
+        if (rejectRes.storageWarning) {
+          toast({
+            title: 'Rejected (Storage Cleanup Warning)',
+            description: `Marked as rejected, but file could not be deleted automatically: ${rejectRes.storageWarning}`,
+            variant: 'destructive',
+          });
+        } else {
+          toast({
+            title: 'Material rejected & cleaned up ❌',
+            description: rejectRes.deletedFromR2
+              ? 'Rejected and permanently deleted from Cloudflare R2.'
+              : rejectRes.deletedFromSupabaseStorage
+                ? 'Rejected and permanently deleted from Supabase Storage.'
+                : 'The material has been rejected.',
+          });
+        }
+
+        fetchPendingMaterials();
+        fetchAllMaterials();
+        return;
+      }
+
+      if (isPurgedFileUrl(targetNote?.file_url)) {
+        toast({
+          title: 'Cannot approve purged file',
+          description: 'This rejected note’s file was already deleted from storage. Please ask the admin to re-upload it.',
+          variant: 'destructive',
+        });
+        return;
+      }
+
       const { error } = await supabase
         .from('notes')
         .update({
-          status: newStatus,
-          approved: newStatus === 'approved',
-          approved_at: newStatus === 'approved' ? new Date().toISOString() : null,
-          approved_by: newStatus === 'approved' ? user?.id : null,
+          status: 'approved',
+          approved: true,
+          approved_at: new Date().toISOString(),
+          approved_by: user?.id,
         })
         .eq('id', noteId);
 
       if (error) throw error;
 
       // Auto-increment contributor coin count or add new contributor on approval
-      if (newStatus === 'approved') {
-        const approvedNote = pendingMaterials.find(m => m.id === noteId) || allMaterials.find(m => m.id === noteId);
-        if (approvedNote) {
-          const syncRes = await syncContributorCount({
-            name: approvedNote.user_name || approvedNote.uploaded_by,
-            email: approvedNote.user_email,
-            count: 1,
-            branch: approvedNote.semester?.split('-')[0] || 'Engineering',
-            batch: approvedNote.year || '28',
+      if (targetNote) {
+        const syncRes = await syncContributorCount({
+          name: targetNote.user_name || targetNote.uploaded_by,
+          email: targetNote.user_email,
+          count: 1,
+          branch: targetNote.semester?.split('-')[0] || 'Engineering',
+          batch: targetNote.year || '28',
+        });
+        if (syncRes?.isNew) {
+          toast({
+            title: `🎉 Welcome ${syncRes.name} to Contributors!`,
+            description: `Added to Wall of Contributors with 1 PDF contribution!`
           });
-          if (syncRes?.isNew) {
-            toast({
-              title: `🎉 Welcome ${syncRes.name} to Contributors!`,
-              description: `Added to Wall of Contributors with 1 PDF contribution!`
-            });
-          }
         }
       }
 
@@ -2783,10 +2824,8 @@ const OwnerDashboard = () => {
       }
 
       toast({
-        title: newStatus === 'approved' ? 'Material approved ✅' : 'Material rejected ❌',
-        description: newStatus === 'approved'
-          ? 'The material is now visible on the public website.'
-          : 'The material has been rejected.',
+        title: 'Material approved ✅',
+        description: 'The material is now visible on the public website.',
       });
 
       fetchPendingMaterials();
@@ -2805,12 +2844,22 @@ const OwnerDashboard = () => {
         fileUrl: target?.file_url,
         fileName: target?.file_name,
       });
-      toast({
-        title: 'Deleted',
-        description: res.deletedFromR2
-          ? 'Material deleted from Cloudflare R2, database & all dashboards. Contributor count unchanged.'
-          : 'Material removed from database & all dashboards. Contributor count unchanged.',
-      });
+      if (res.storageWarning) {
+        toast({
+          title: 'Deleted from DB (Storage Warning)',
+          description: `Removed from database, but ${res.storageWarning}`,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Deleted',
+          description: res.deletedFromR2
+            ? 'Material deleted from Cloudflare R2, database & all dashboards. Contributor count unchanged.'
+            : res.deletedFromSupabaseStorage
+              ? 'Material deleted from Supabase Storage, database & all dashboards. Contributor count unchanged.'
+              : 'Material removed from database & all dashboards. Contributor count unchanged.',
+        });
+      }
       setAllMaterials(prev => prev.filter(m => m.id !== noteId));
       setPendingMaterials(prev => prev.filter(m => m.id !== noteId));
       fetchAllMaterials();
@@ -4789,14 +4838,16 @@ const OwnerDashboard = () => {
                             )}
 
                             <div className="flex flex-wrap items-center gap-2 pt-1">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-[11px] font-semibold h-8 px-3 gap-1"
-                                onClick={(e) => { e.stopPropagation(); window.open(material.file_url, '_blank'); }}
-                              >
-                                <Eye className="h-3.5 w-3.5" /> Preview
-                              </Button>
+                              {!isPurgedFileUrl(material.file_url) && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-[11px] font-semibold h-8 px-3 gap-1"
+                                  onClick={(e) => { e.stopPropagation(); window.open(material.file_url, '_blank'); }}
+                                >
+                                  <Eye className="h-3.5 w-3.5" /> Preview
+                                </Button>
+                              )}
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -4805,14 +4856,16 @@ const OwnerDashboard = () => {
                               >
                                 <Pencil className="h-3.5 w-3.5" /> Edit
                               </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-[11px] font-semibold h-8 px-3 gap-1"
-                                onClick={(e) => { e.stopPropagation(); handleDownload(material.file_url); }}
-                              >
-                                <Download className="h-3.5 w-3.5" /> Save
-                              </Button>
+                              {!isPurgedFileUrl(material.file_url) && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-[11px] font-semibold h-8 px-3 gap-1"
+                                  onClick={(e) => { e.stopPropagation(); handleDownload(material.file_url); }}
+                                >
+                                  <Download className="h-3.5 w-3.5" /> Save
+                                </Button>
+                              )}
 
                               {material.status === 'pending' && (
                                 <>
@@ -4834,7 +4887,7 @@ const OwnerDashboard = () => {
                                 </>
                               )}
 
-                              {material.status === 'rejected' && (
+                              {material.status === 'rejected' && !isPurgedFileUrl(material.file_url) && (
                                 <Button
                                   size="sm"
                                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] h-8 px-3 gap-1"
@@ -4842,6 +4895,12 @@ const OwnerDashboard = () => {
                                 >
                                   <RotateCcw className="h-3.5 w-3.5" /> Restore
                                 </Button>
+                              )}
+
+                              {material.status === 'rejected' && isPurgedFileUrl(material.file_url) && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                                  File deleted from storage
+                                </span>
                               )}
 
                               <Button

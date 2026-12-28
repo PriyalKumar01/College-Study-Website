@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import Navbar from '@/components/Navbar';
 import { smartDownload } from '@/lib/downloadUtils';
+import { rejectNoteAndPurgeStorage } from '@/lib/noteDeletion';
 
 const AdminDashboard = () => {
   const { user, isOwner } = useAuth();
@@ -99,21 +100,43 @@ const AdminDashboard = () => {
       return;
     }
     try {
+      if (!approved) {
+        const targetNote = pendingNotes.find(n => n.id === noteId);
+        const res = await rejectNoteAndPurgeStorage({
+          id: noteId,
+          fileUrl: targetNote?.file_url,
+          fileName: targetNote?.file_name,
+        });
+        toast({
+          title: res.storageWarning ? 'Rejected (Storage Warning)' : 'Note rejected & cleaned up',
+          description: res.storageWarning
+            ? `Marked rejected, but ${res.storageWarning}`
+            : res.deletedFromR2
+              ? 'Note rejected and deleted from Cloudflare R2.'
+              : res.deletedFromSupabaseStorage
+                ? 'Note rejected and deleted from Supabase Storage.'
+                : 'The note has been rejected.',
+          variant: res.storageWarning ? 'destructive' : 'default',
+        });
+        fetchPendingNotes();
+        return;
+      }
+
       const { error } = await supabase
         .from('notes')
-        .update({ 
-          status: approved ? 'approved' : 'rejected',
-          approved,
-          approved_at: approved ? new Date().toISOString() : null,
-          approved_by: approved ? user?.id : null
+        .update({
+          status: 'approved',
+          approved: true,
+          approved_at: new Date().toISOString(),
+          approved_by: user?.id
         })
         .eq('id', noteId);
 
       if (error) throw error;
 
       toast({
-        title: approved ? 'Note approved' : 'Note rejected',
-        description: approved ? 'The note has been approved and is now visible to users.' : 'The note has been rejected.',
+        title: 'Note approved',
+        description: 'The note has been approved and is now visible to users.',
       });
 
       fetchPendingNotes();
