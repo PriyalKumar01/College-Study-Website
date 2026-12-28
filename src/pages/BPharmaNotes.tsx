@@ -26,6 +26,7 @@ import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { Badge } from '@/components/ui/badge';
 import { getSubjectsOnly } from '@/data/courseStructure';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const SEMESTERS = [
   '1st Semester', '2nd Semester', '3rd Semester', '4th Semester',
@@ -265,15 +266,13 @@ const BPharmaNotes = () => {
               defaultExpanded={false}
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {subject.notes.map((note: any, index: number) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04, duration: 0.25 }}
-                >
-                  <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
+            <SortableNotesSection
+            scopeKey={`bpharma::BPharmaNotes::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
                     <div className="flex items-start justify-between gap-2 mb-3 min-h-[26px]">
                       <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                         {note.isCommunity && isOwner && (
@@ -319,9 +318,8 @@ const BPharmaNotes = () => {
                       </button>
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
