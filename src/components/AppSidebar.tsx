@@ -151,12 +151,6 @@ const AppSidebar = ({ className }: AppSidebarProps) => {
   // Structured Sections (Codolio Professional Architecture)
   const navSections: NavSection[] = [
     {
-      title: 'Overview',
-      items: [
-        { icon: <Home className="h-4 w-4" />, label: 'Home', href: '/' },
-      ],
-    },
-    {
       title: 'Academics',
       items: [
         {
@@ -175,7 +169,7 @@ const AppSidebar = ({ className }: AppSidebarProps) => {
         },
         {
           icon: <Trophy className="h-4 w-4 text-emerald-400" />,
-          label: 'Gate Study',
+          label: 'GATE Study',
           href: '/gate-study',
           badge: { text: 'NEW', className: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25' },
         },
