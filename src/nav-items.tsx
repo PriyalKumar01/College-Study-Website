@@ -100,6 +100,7 @@ const FourthSemesterPLNotes = lazyWithRetry(() => import("./pages/FourthSemester
 const SeventhSemesterCSENotes = lazyWithRetry(() => import("./pages/SeventhSemesterCSENotes"));
 const SeventhSemesterOpenElectives = lazyWithRetry(() => import("./pages/SeventhSemesterOpenElectives"));
 const EighthSemesterCSENotes = lazyWithRetry(() => import("./pages/EighthSemesterCSENotes"));
+const EighthSemesterOpenElectives = lazyWithRetry(() => import("./pages/EighthSemesterOpenElectives"));
 const FinalYearBranchNotes = lazyWithRetry(() => import("./pages/FinalYearBranchNotes"));
 const RoadmapGuide = lazyWithRetry(() => import("./pages/RoadmapGuide"));
 const GateStudy = lazyWithRetry(() => import("./pages/GateStudy"));
@@ -220,6 +221,7 @@ export const navItems = [
   { to: "/seventh-semester-cse", page: <SeventhSemesterCSENotes /> },
   { to: "/seventh-semester-open-electives", page: <SeventhSemesterOpenElectives /> },
   { to: "/eighth-semester-cse", page: <EighthSemesterCSENotes /> },
+  { to: "/eighth-semester-open-electives", page: <EighthSemesterOpenElectives /> },
   { to: "/final-year-notes", page: <FinalYearBranchNotes /> },
   { to: "/roadmaps/fresher-job-guide", page: <RoadmapGuide /> },
   { to: "*", page: <NotFound /> },
