@@ -1,6 +1,5 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** 3rd Semester Paint Technology course notes */
 // Syllabus: paint technology third semester curriculum
 // 3rd semester Paint Technology notes
@@ -27,6 +26,7 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const ThirdSemesterPTNotes = () => {
   const navigate = useNavigate();
@@ -388,15 +388,13 @@ const ThirdSemesterPTNotes = () => {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {subject.notes.map((note, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05, duration: 0.35 }}
-              >
-                <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
+          <SortableNotesSection
+            scopeKey={`btech::PT-3rd Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            renderCard={(note: any, index: number) => (
+              <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
                   <div>
                     <RecommendationBadge note={note} />
                     {(note as any).isCommunity && (
@@ -421,9 +419,8 @@ const ThirdSemesterPTNotes = () => {
                     )}
                   </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+            )}
+          />
         </div>
         <Footer />
       </div>
@@ -466,16 +463,9 @@ const ThirdSemesterPTNotes = () => {
                 year="2nd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10">
-        {/* Instructions */}
-        <CollapsibleInstructionsBox title="📚 Paint Tech 3rd Semester — Important Instructions">
-          <h3 className="text-base font-bold text-foreground mb-3">📚 Paint Tech 3rd Semester — Important Instructions</h3>
+                staticInstructions={(
+                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
+                    <h3 className="text-base font-bold text-foreground mb-3">📚 Paint Tech 3rd Semester — Important Instructions</h3>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p><strong className="text-foreground">✨ Hi PT Juniors!</strong> A few important things to keep in mind as you progress through 3rd semester — read carefully, this will genuinely help you.</p>
             <p>• <strong className="text-foreground">Chemical Process Calculations (CPC):</strong> Practice numericals daily. This forms the analytical core of chemical and oil process calculations.</p>
@@ -486,7 +476,15 @@ const ThirdSemesterPTNotes = () => {
             <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Always maintain good presentation in exams — use 2 pens, underline important keywords, keep proper spacing after answers, and write sufficiently explained answers for better scoring. Cover every topic from the syllabus using playlists, notes, PYQs, YouTube, Google AI Mode, or any resource possible. Once every topic is understood properly, exams automatically become much easier.</p>
             <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
           </div>
-        </CollapsibleInstructionsBox>
+                  </div>
+                )}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 space-y-10">
 
         <BranchSyllabusCard
           title={syllabus.title}
