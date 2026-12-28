@@ -52,18 +52,15 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
   // Uniform grouped navigation items for mobile drawer
   const exploreItems: DrawerNavItem[] = isApproved
     ? [
-        { href: '/', label: 'Home', icon: Home },
-        { href: '/gate-study', label: 'GATE Study & Quizzes', icon: Trophy },
-        { href: '/useful-websites', label: 'Useful Websites', icon: Globe },
+        { href: '/gate-study', label: 'GATE Study', icon: Trophy },
         { href: '/cgpa-calculator', label: 'CGPA Calculator', icon: Calculator },
         { href: '/scholarship-portal', label: 'Scholarships', icon: Award },
         { href: '/premium-content', label: 'Premium Content', icon: Lock, badge: 'PRO' },
       ]
     : [
-        { href: '/', label: 'Home', icon: Home },
         { href: '/notes', label: 'Curated Notes & PYQs', icon: BookOpen },
         { href: '/coding-calendar', label: 'Coding Calendar', icon: Calendar },
-        { href: '/gate-study', label: 'GATE Study & Quizzes', icon: Trophy },
+        { href: '/gate-study', label: 'GATE Study', icon: Trophy },
         { href: '/cgpa-calculator', label: 'CGPA Calculator', icon: Calculator },
         { href: '/opportunities', label: 'Jobs & Opportunities', icon: Briefcase },
         { href: '/scholarship-portal', label: 'Scholarships', icon: Award },
@@ -100,7 +97,7 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
         key={item.href}
         to={item.href}
         onClick={() => setIsOpen(false)}
-        className={`relative flex items-center gap-3 h-11 px-3 rounded-lg text-[13px] transition-colors border ${
+        className={`relative flex items-center gap-3 h-10 px-3 rounded-lg text-[13px] transition-colors border ${
           active
             ? 'bg-slate-800 border-slate-700 text-white font-semibold'
             : 'bg-transparent border-transparent text-slate-300 hover:bg-slate-900 hover:text-white font-medium'
@@ -332,13 +329,13 @@ const Navbar = ({ onOpenAuth }: NavbarProps) => {
                       </SheetHeader>
 
                       {/* Scrollable Navigation Body */}
-                      <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5 bg-slate-950">
+                      <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-3 bg-slate-950">
                         {/* Profile Card (Signed-in Users) */}
                         {user && (
                           <Link
                             to="/profile"
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center gap-3 p-3 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 transition-colors"
+                            className="flex items-center gap-3 p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 transition-colors"
                           >
                             <Avatar className="h-9 w-9 shrink-0 border border-slate-700">
                               <AvatarImage src={resolvedAvatar} referrerPolicy="no-referrer" className="object-cover" />
