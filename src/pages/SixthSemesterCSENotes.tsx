@@ -26,6 +26,7 @@ import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const SixthSemesterCSENotes = () => {
   const navigate = useNavigate();
@@ -346,10 +347,13 @@ const SixthSemesterCSENotes = () => {
               <p className="text-sm">Notes for this subject will be added soon.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {subject.notes.map((note, index) => (
-                <motion.div key={index} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
-                  <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
+            <SortableNotesSection
+            scopeKey={`btech::CSE-6th Semester::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            renderCard={(note: any, index: number) => (
+              <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
                     <div>
                       <RecommendationBadge note={note} />
                       {(note as any).isCommunity && (
@@ -374,9 +378,8 @@ const SixthSemesterCSENotes = () => {
                       )}
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
