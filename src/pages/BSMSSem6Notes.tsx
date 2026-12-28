@@ -24,6 +24,7 @@ import { RecommendationBadge } from '@/components/RecommendationBadge';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const BSMSSem6Notes = () => {
   const navigate = useNavigate();
@@ -207,10 +208,13 @@ const BSMSSem6Notes = () => {
               />
             </div>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {subject.notes.map((note, index) => (
-              <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1, duration: 0.5 }} whileHover={{ scale: 1.02 }}>
-                <Card className="relative feature-card h-full border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl transition-all duration-300">
+          <SortableNotesSection
+            scopeKey={`btech::BSMSSem6Notes::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            renderCard={(note: any, index: number) => (
+              <Card className="relative feature-card h-full border-2 border-transparent hover:border-primary/20 shadow-lg hover:shadow-xl transition-all duration-300">
                   <RecommendationBadge note={note} isOwner={isOwner} />
                   <CardHeader className="pr-20">
                     <div className="flex items-center gap-3 mb-2">
@@ -234,9 +238,8 @@ const BSMSSem6Notes = () => {
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
-            ))}
-          </div>
+            )}
+          />
         </div>
       </div>
     );
