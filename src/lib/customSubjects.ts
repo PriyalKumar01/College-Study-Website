@@ -9,6 +9,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { clearCachePrefix } from '@/lib/cacheUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
+import { smartSortNotes } from '@/lib/noteOrder';
 
 const CUSTOM_SUBJECTS_STORAGE_KEY = 'studyhub_custom_subjects_v1';
 const RENAMED_SUBJECTS_STORAGE_KEY = 'studyhub_renamed_subjects_v1';
@@ -1083,21 +1084,13 @@ export function isPyqMaterial(
 }
 
 /**
- * Stably groups regular study notes/materials first and PYQs together afterwards.
+ * Stably groups regular study notes/materials first (naturally ordered by unit number),
+ * followed by Assignments, File-tagged materials, and PYQs together afterwards.
  */
 export function sortNotesBeforePyqs<
   T extends { materialType?: string; material_type?: string; title?: string }
 >(items: T[]): T[] {
-  const nonPyqs: T[] = [];
-  const pyqs: T[] = [];
-  for (const item of items) {
-    if (isPyqMaterial(item)) {
-      pyqs.push(item);
-    } else {
-      nonPyqs.push(item);
-    }
-  }
-  return [...nonPyqs, ...pyqs];
+  return smartSortNotes(items);
 }
 
 /**
