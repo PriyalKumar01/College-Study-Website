@@ -1,4 +1,5 @@
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
+import { SortableNotesSection } from '@/components/SortableNotesSection';
 /** First Year general engineering foundation subjects portal */
 // Curated: first year physics and chemistry cycle syllabus grouping
 // 1st year foundational engineering notes
@@ -1198,15 +1199,13 @@ const FirstYearNotes = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {subject.notes.map((note, index) => (
-                <motion.div
-                  key={note.id || index}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.02, duration: 0.25 }}
-                >
-                  <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col justify-between gap-3 h-full relative">
+            <SortableNotesSection
+            scopeKey={`btech::FirstYearNotes::${subject.id}`}
+            notes={subject.notes}
+            separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
+            gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            renderCard={(note: any, index: number) => (
+              <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col justify-between gap-3 h-full relative">
                     <div className="flex-1 flex flex-col">
                       <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
                         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
@@ -1272,9 +1271,8 @@ const FirstYearNotes = () => {
                       </div>
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+            )}
+          />
           )}
         </div>
         <Footer />
