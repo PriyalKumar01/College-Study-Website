@@ -2309,6 +2309,9 @@ const OwnerDashboard = () => {
       .eq('status', 'pending')
       .neq('material_type', 'subject_placeholder')
       .neq('material_type', 'subject_deleted')
+      .neq('material_type', 'subject_renamed')
+      .neq('material_type', 'static_note_deleted')
+      .neq('material_type', 'static_syllabus_deleted')
       .order('uploaded_at', { ascending: false });
     if (!error) setPendingMaterials(data || []);
   };
@@ -2319,6 +2322,9 @@ const OwnerDashboard = () => {
       .select('*')
       .neq('material_type', 'subject_placeholder')
       .neq('material_type', 'subject_deleted')
+      .neq('material_type', 'subject_renamed')
+      .neq('material_type', 'static_note_deleted')
+      .neq('material_type', 'static_syllabus_deleted')
       .order('uploaded_at', { ascending: false });
     if (!error) setAllMaterials(data || []);
   };
