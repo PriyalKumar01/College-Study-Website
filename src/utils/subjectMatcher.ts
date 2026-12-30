@@ -51,7 +51,11 @@ const KNOWN_MAP: Record<string, string> = {
   'emd': 'electrical machine design',
   'uet': 'utilization of electrical energy and traction',
   'cs': 'control systems',
+  'linear system theory': 'control systems',
+  'linear system theory control system': 'control systems',
   'dsp': 'digital signal processing',
+  'environmental and ecological sustainability': 'environmental science and engineering',
+  'ees': 'environmental and ecological sustainability',
   'mpmc': 'microprocessors and microcontrollers',
   'vlsi': 'very large scale integration',
 
@@ -69,12 +73,39 @@ const KNOWN_MAP: Record<string, string> = {
   'cre': 'chemical reaction engineering',
   'nct': 'chemical reaction engineering',
   'chemical reaction engg': 'chemical reaction engineering',
+  'conm': 'computer oriented numerical methods',
+  'mat': 'modern analytical techniques',
+  'hto': 'heat transfer operations',
+  'pht': 'heat transfer operations',
+  'process heat transfer': 'heat transfer operations',
+  'cet': 'chemical engineering thermodynamics',
   'ht': 'heat transfer',
   'mt': 'mass transfer',
   'mto': 'mass transfer operations',
   'mass transfer operation': 'mass transfer operations',
   'td': 'thermodynamics',
 };
+
+// Equivalent cross-branch HBTU course codes for the exact same shared subject
+const EQUIVALENT_CODE_GROUPS: string[][] = [
+  ['nct202', 'nct206'], // Heat Transfer Operations (PT/PL/OT/BE/CHE vs LFT)
+];
+
+function codesAreCompatible(codesA: string[], codesB: string[]): boolean {
+  if (codesA.some((code) => codesB.includes(code))) return true;
+  return EQUIVALENT_CODE_GROUPS.some(
+    (group) =>
+      codesA.some((c) => group.includes(c)) &&
+      codesB.some((c) => group.includes(c))
+  );
+}
+
+function singularizeWord(w: string): string {
+  if (w.length >= 5 && w.endsWith('s') && !w.endsWith('ss')) {
+    return w.slice(0, -1);
+  }
+  return w;
+}
 
 function isPyqSubject(str: string): boolean {
   const c = cleanStr(str);
@@ -183,11 +214,11 @@ export function matchesSubject(
   }
 
   // 4. Strict Guard: Distinct course codes or elective tiers (e.g. PE-II vs PE-III, OHS401 vs OHS403) must NEVER match
+  // (Except explicit cross-branch equivalent codes like NCT 202 / NCT 206 for HTO)
   const cnCodes = extractCourseCodes(cleanCn);
   const subCodes = extractCourseCodes(`${cleanName} ${cleanId}`);
   if (cnCodes.length > 0 && subCodes.length > 0) {
-    const sharesCode = cnCodes.some(code => subCodes.includes(code));
-    if (!sharesCode) {
+    if (!codesAreCompatible(cnCodes, subCodes)) {
       return false;
     }
   }
@@ -267,28 +298,47 @@ export function matchesSubject(
     return '';
   };
 
-  const cnTokenCount = baseCn.split(' ').filter(Boolean).length;
-  const nameTokenCount = baseName.split(' ').filter(Boolean).length;
+  const stripFillerForAcronym = (s: string) =>
+    s
+      .replace(/\b(notes|note|pdf|pdfs|material|materials)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const acrBaseCn = stripFillerForAcronym(baseCn);
+  const acrBaseName = stripFillerForAcronym(baseName);
+
+  const cnTokenCount = acrBaseCn.split(' ').filter(Boolean).length;
+  const nameTokenCount = acrBaseName.split(' ').filter(Boolean).length;
   const acrCn = getMultiWordAcronym(baseCn);
   const acrName = getMultiWordAcronym(baseName);
 
-  if (cnTokenCount === 1 && baseCn.length >= 2 && ((acrName && acrName === baseCn) || containsWholeWords(baseName, baseCn))) {
+  if (cnTokenCount === 1 && acrBaseCn.length >= 2 && ((acrName && acrName === acrBaseCn) || containsWholeWords(baseName, acrBaseCn))) {
     return true;
   }
-  if (nameTokenCount === 1 && baseName.length >= 2 && ((acrCn && acrCn === baseName) || containsWholeWords(baseCn, baseName))) {
+  if (nameTokenCount === 1 && acrBaseName.length >= 2 && ((acrCn && acrCn === acrBaseName) || containsWholeWords(baseCn, acrBaseName))) {
     return true;
   }
   if (cleanId && !cleanId.includes(' ') && acrCn && acrCn === cleanId) {
     return true;
   }
 
+  // Also check KNOWN_MAP on filler-stripped single token (e.g., "CONM Notes" -> "conm")
+  if (KNOWN_MAP[acrBaseCn]) {
+    const expanded = KNOWN_MAP[acrBaseCn];
+    if (baseName === expanded || containsWholeWords(baseName, expanded)) return true;
+  }
+  if (KNOWN_MAP[acrBaseName]) {
+    const expanded = KNOWN_MAP[acrBaseName];
+    if (baseCn === expanded || containsWholeWords(baseCn, expanded)) return true;
+  }
+
   // 8. Whole-word substring inclusion (require >= 2 meaningful words to avoid single-word collisions)
   const stopWords = new Set([
     'and', 'the', 'for', 'intro', 'introduction', 'lab', 'file', 'practical',
-    'engineering', 'science', 'technology', 'notes', 'all', 'subjects', 'basics', 'of'
+    'engineering', 'science', 'technology', 'notes', 'note', 'all', 'subjects', 'basics', 'of'
   ]);
-  const cnWords = baseCn.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
-  const nameWords = baseName.split(' ').filter(w => w.length >= 3 && !stopWords.has(w));
+  const cnWords = baseCn.split(' ').filter(w => w.length >= 3 && !stopWords.has(w)).map(singularizeWord);
+  const nameWords = baseName.split(' ').filter(w => w.length >= 3 && !stopWords.has(w)).map(singularizeWord);
 
   if (baseCn.length >= 4 && baseName.length >= 4 && cnWords.length >= 2 && nameWords.length >= 2) {
     if (containsWholeWords(baseName, baseCn) || containsWholeWords(baseCn, baseName)) {
@@ -296,13 +346,15 @@ export function matchesSubject(
     }
   }
 
-  // 9. Significant word overlap (must cover all meaningful words of the shorter name and at least 60% of the longer)
+  // 9. Significant word overlap (singularized; must cover all meaningful words of the shorter name and at least 60% of the longer)
   if (cnWords.length > 0 && nameWords.length > 0) {
-    const commonWords = cnWords.filter(w => nameWords.includes(w));
-    const minLen = Math.min(cnWords.length, nameWords.length);
-    const maxLen = Math.max(cnWords.length, nameWords.length);
+    const uniqueCn = Array.from(new Set(cnWords));
+    const uniqueName = Array.from(new Set(nameWords));
+    const commonWords = uniqueCn.filter(w => uniqueName.includes(w));
+    const minLen = Math.min(uniqueCn.length, uniqueName.length);
+    const maxLen = Math.max(uniqueCn.length, uniqueName.length);
     if (minLen === 1) {
-      return cnWords.length === 1 && nameWords.length === 1 && cnWords[0] === nameWords[0];
+      return uniqueCn.length === 1 && uniqueName.length === 1 && uniqueCn[0] === uniqueName[0];
     }
     if (commonWords.length === minLen && commonWords.length / maxLen >= 0.6) {
       return true;
