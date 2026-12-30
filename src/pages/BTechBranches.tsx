@@ -37,7 +37,7 @@ import {
 } from "@/data/semesterSubjectsCatalog";
 import { useCommunityNotes } from "@/hooks/useCommunityNotes";
 import { matchesSubject } from "@/utils/subjectMatcher";
-import { attachDynamicPlaylists, isSubjectDeleted, getRenamedSubjectsMap } from "@/lib/customSubjects";
+import { attachDynamicPlaylists, buildMergedRenamedMap, isSubjectDeleted, resolveRenamedSubject } from "@/lib/customSubjects";
 
 import cseItAimlImg from "@/assets/cse-it-aiml-thumbnail-new.png";
 import meImg from "@/assets/me-thumbnail-new.png";
@@ -198,7 +198,7 @@ const BTechBranches = () => {
     return codes.map(c => `${c}-${semLabel}`);
   }, [semesterOrd]);
 
-  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders, deletedSubjects: semDeletedSubjects, playlists: semPlaylists, refetch: refreshSemNotes } = useCommunityNotes('btech', semesterTagsForQuery);
+  const { data: semCommunityNotes, customSubjects: semCustomPlaceholders, deletedSubjects: semDeletedSubjects, renamedSubjects: semRenamedSubjects, playlists: semPlaylists, refetch: refreshSemNotes } = useCommunityNotes('btech', semesterTagsForQuery);
 
   const [subjectCatalogTick, setSubjectCatalogTick] = useState(0);
   useEffect(() => {
@@ -208,7 +208,7 @@ const BTechBranches = () => {
   }, []);
 
   const allSemesterSubjects = useMemo(() => {
-    const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
+    const renamedMap = buildMergedRenamedMap(semRenamedSubjects);
     const semLabel = `${semesterOrd} Semester`;
 
     const isSubDeletedInBranch = (subName: string, branchesList: string[]) => {
@@ -222,7 +222,7 @@ const BTechBranches = () => {
     const base = getSemesterSubjects(semesterNum)
       .filter(item => !isSubDeletedInBranch(item.name, item.branches))
       .map(item => {
-        const resolvedName = renamedMap[item.name] || item.name;
+        const resolvedName = resolveRenamedSubject(item.name, renamedMap);
         return {
           ...item,
           name: resolvedName,
@@ -245,8 +245,8 @@ const BTechBranches = () => {
     allDynamicRows.forEach((row: any) => {
       const rawSub = (row.subject || '').trim();
       if (!rawSub || reserved.has(rawSub.toLowerCase())) return;
-      if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'subject_deleted') return;
-      const resolvedName = renamedMap[rawSub] || rawSub;
+      if (row.material_type === 'syllabus' || row.material_type === 'instructions' || row.material_type === 'subject_deleted' || row.material_type === 'subject_renamed') return;
+      const resolvedName = resolveRenamedSubject(rawSub, renamedMap);
       const branchCode = extractBranchCode(row.semester);
       const checkBranch = branchCode === 'CSE/IT' ? 'CSE' : branchCode;
       if (isSubjectDeleted(resolvedName, 'btech', semLabel, checkBranch, semDeletedSubjects)) return;
@@ -281,7 +281,7 @@ const BTechBranches = () => {
     });
 
     return attachDynamicPlaylists(base, semPlaylists);
-  }, [semesterNum, semesterOrd, semCommunityNotes, semCustomPlaceholders, semDeletedSubjects, semPlaylists, subjectCatalogTick]);
+  }, [semesterNum, semesterOrd, semCommunityNotes, semCustomPlaceholders, semDeletedSubjects, semRenamedSubjects, semPlaylists, subjectCatalogTick]);
 
   // Persisted selected subjects in browser localStorage
   const storageKey = `csh_selected_subjects_sem_${semesterNum}`;
