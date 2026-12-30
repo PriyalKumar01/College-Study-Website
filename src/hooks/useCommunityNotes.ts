@@ -13,6 +13,7 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     if (
       note.material_type === 'subject_placeholder' ||
       note.material_type === 'subject_deleted' ||
+      note.material_type === 'subject_renamed' ||
       note.material_type === 'static_syllabus_deleted' ||
       note.material_type === 'static_note_deleted' ||
       note.material_type === 'syllabus' ||
@@ -44,6 +45,10 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     (note) => note && note.material_type === 'subject_deleted' && note.subject
   );
 
+  const renamedSubjects = safeRows.filter(
+    (note) => note && note.material_type === 'subject_renamed' && note.subject && note.description
+  );
+
   const deletedStaticItems = safeRows.filter(
     (note) =>
       note &&
@@ -51,7 +56,8 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
       note.file_url
   );
 
-  // Expose playlists and deletedSubjects on data array non-enumerably so mergeSubjectsWithDynamic can consume them automatically
+  // Expose playlists, deletedSubjects, renamedSubjects, and deletedStaticItems non-enumerably
+  // so mergeSubjectsWithDynamic / buildBranchSubjects can consume them automatically
   try {
     Object.defineProperty(data, '__playlists', {
       value: playlists,
@@ -60,6 +66,16 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     });
     Object.defineProperty(data, '__deletedSubjects', {
       value: deletedSubjects,
+      enumerable: false,
+      configurable: true,
+    });
+    Object.defineProperty(data, '__renamedSubjects', {
+      value: renamedSubjects,
+      enumerable: false,
+      configurable: true,
+    });
+    Object.defineProperty(data, '__deletedStaticItems', {
+      value: deletedStaticItems,
       enumerable: false,
       configurable: true,
     });
@@ -80,7 +96,7 @@ function partitionApprovedRows(rows: any[] | null | undefined) {
     .filter((note) => note && note.material_type === 'instructions')
     .sort((a, b) => new Date(b.uploaded_at || 0).getTime() - new Date(a.uploaded_at || 0).getTime());
 
-  return { data, customSubjects, deletedSubjects, deletedStaticItems, syllabi, instructions, playlists };
+  return { data, customSubjects, deletedSubjects, renamedSubjects, deletedStaticItems, syllabi, instructions, playlists };
 }
 
 export function useCommunityNotes(category: string, semester?: string | string[]) {
@@ -163,7 +179,9 @@ export function useCommunityNotes(category: string, semester?: string | string[]
             .in('semester', peerSemesters)
             .neq('material_type', 'subject_placeholder')
             .neq('material_type', 'subject_deleted')
-            .neq('material_type', 'syllabus')
+            .neq('material_type', 'subject_renamed')
+            .neq('material_type', 'static_syllabus_deleted')
+            .neq('material_type', 'static_note_deleted')
             .neq('material_type', 'instructions')
             .limit(1000);
 
@@ -218,6 +236,7 @@ export function useCommunityNotes(category: string, semester?: string | string[]
     data: partitioned.data,
     customSubjects: partitioned.customSubjects,
     deletedSubjects: partitioned.deletedSubjects,
+    renamedSubjects: partitioned.renamedSubjects,
     deletedStaticItems: partitioned.deletedStaticItems,
     syllabi: partitioned.syllabi,
     instructions: partitioned.instructions,
