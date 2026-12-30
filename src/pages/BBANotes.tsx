@@ -14,9 +14,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
-import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
@@ -28,6 +27,8 @@ import {
   attachDynamicPlaylists,
   extractDynamicSubjects,
   saveRenamedSubject,
+  buildMergedRenamedMap,
+  resolveRenamedSubject,
   deleteSubject,
   parseSubjectNameAndCode,
   formatSubjectWithCode,
@@ -201,6 +202,7 @@ const BBANotes = () => {
   const {
     data: communityNotes,
     customSubjects: remoteCustomSubjects,
+    renamedSubjects: remoteRenamedSubjects,
     deletedStaticItems,
     syllabi,
     instructions,
@@ -212,19 +214,22 @@ const BBANotes = () => {
   // Extract static subjects for the active semester
   const staticSubjects = useMemo(() => {
     if (!selectedSemester) return [];
+    const bbaDbSem = selectedSemester.startsWith('BBA-') ? selectedSemester : `BBA-${selectedSemester}`;
+    const renamedMap = buildMergedRenamedMap(remoteRenamedSubjects || []);
     const list = getSubjectsOnly('bba', selectedSemester);
     return list.map(s => {
-      const parsed = parseSubjectNameAndCode(s.name);
+      const resolvedName = resolveRenamedSubject(s.name, renamedMap, 'bba', bbaDbSem);
+      const parsed = parseSubjectNameAndCode(resolvedName);
       return {
         id: s.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-        name: s.name,
+        name: resolvedName,
         code: parsed.code,
-        fullName: s.fullName || s.name,
+        fullName: s.fullName || resolvedName,
         icon: '📊',
         isCustom: false,
       };
     });
-  }, [selectedSemester, refreshKey]);
+  }, [selectedSemester, remoteRenamedSubjects, refreshKey]);
 
   // Filter notes relevant to the active semester
   const relevantNotes = useMemo(() => {
@@ -265,9 +270,11 @@ const BBANotes = () => {
   // Extract dynamic subjects added by Owner
   const dynamicSubjects = useMemo(() => {
     if (!selectedSemester) return [];
+    const bbaDbSem = selectedSemester.startsWith('BBA-') ? selectedSemester : `BBA-${selectedSemester}`;
     return extractDynamicSubjects(relevantNotes, staticSubjects, relevantPlaceholders, {
       category: 'bba',
-      semester: selectedSemester,
+      semester: bbaDbSem,
+      renamedSubjects: remoteRenamedSubjects,
     }).map(sub => {
       const parsed = parseSubjectNameAndCode(sub.name);
       return {
@@ -309,8 +316,11 @@ const BBANotes = () => {
             legacy = [...legacy, ...LEGACY_BBA_NOTES[key]];
           }
         });
+        const bbaDbSem = selectedSemester.startsWith('BBA-') ? selectedSemester : `BBA-${selectedSemester}`;
         const filteredLegacy = legacy.filter(
-          l => !isStaticItemDeleted('note', selectedSemester, l.url, deletedStaticItems)
+          l =>
+            !isStaticItemDeleted('note', bbaDbSem, l.url, deletedStaticItems) &&
+            !isStaticItemDeleted('note', selectedSemester, l.url, deletedStaticItems)
         );
         const community = relevantNotes.filter(n => matchesSubject(n.subject, sub.name, sub.id));
         const mergedNotes = [
@@ -371,7 +381,14 @@ const BBANotes = () => {
 
     setIsSubmittingRename(true);
     try {
-      await saveRenamedSubject(editingSubject, nextSubjectName);
+      const bbaDbSem = selectedSemester
+        ? (selectedSemester.startsWith('BBA-') ? selectedSemester : `BBA-${selectedSemester}`)
+        : 'bba';
+      await saveRenamedSubject(editingSubject, nextSubjectName, {
+        category: 'bba',
+        semester: bbaDbSem,
+        user,
+      });
       toast({
         title: 'Subject Updated! ✏️',
         description: `Updated to "${nextSubjectName}".`,
@@ -445,9 +462,10 @@ const BBANotes = () => {
     if (!window.confirm(`Remove pre-existing study material "${note.title}"?`)) return;
 
     try {
+      const bbaDbSem = selectedSemester.startsWith('BBA-') ? selectedSemester : `BBA-${selectedSemester}`;
       await deleteStaticItem(
         'note',
-        selectedSemester,
+        bbaDbSem,
         note.file_url || note.url,
         note.title,
         activeSubjectItem?.name,
@@ -548,71 +566,21 @@ const BBANotes = () => {
                 const noteUrl = note.file_url || note.url || '#';
                 const noteTitle = note.title || 'Untitled Document';
                 return (
-                  <div className="group border border-border bg-card hover:border-primary/60 rounded-xl p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between h-full relative">
-                    {/* Top Badges & Recommendation Star */}
-                    <RecommendationBadge note={note} />
-
-                    <div>
-                      <div className="flex items-center gap-2 mb-3 flex-wrap pr-16">
-                        <PdfCardBadge />
-                        {note.isCommunity && (
-                          <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">
-                            Community
-                          </span>
-                        )}
-                        {note.material_type && (
-                          <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded border border-amber-500/20">
-                            {note.material_type === 'pyqs' ? 'PYQ ❓' : note.material_type === 'book' ? 'Book 📚' : 'Notes 📖'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Title */}
-                      <h3 className="font-semibold text-foreground text-sm leading-snug flex-1 mb-2">
-                        {noteTitle}
-                      </h3>
-
-                      {note.user_name && (
-                        <p className="text-[10px] text-muted-foreground mb-3">
-                          Uploaded by: {note.user_name}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Action Buttons: VIEW (Wide) + DOWNLOAD (Side) */}
-                    <div className="flex gap-2 pt-3 border-t border-border mt-3">
-                      <button
-                        onClick={() => viewInBrowser(noteUrl, noteTitle)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                        disabled={noteUrl === '#'}
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
-
-                      <button
-                        onClick={() => smartDownload(noteUrl, `${noteTitle}.pdf`)}
-                        className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
-                        disabled={noteUrl === '#'}
-                        title="Download PDF"
-                      >
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
-
-                      {isOwner && (note.isCommunity || note.isLegacy) && (
-                        <button
-                          onClick={() =>
-                            note.isLegacy
-                              ? handleDeleteLegacyNote(note)
-                              : handleDeleteCommunityNote(note.id, note.file_name)
-                          }
-                          className="inline-flex items-center justify-center p-2 rounded-lg border border-red-200 dark:border-red-900/40 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                          title="Delete Material"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                  <NoteResourceCard
+                    note={{
+                      id: note.id,
+                      title: noteTitle,
+                      url: noteUrl,
+                      isCommunity: Boolean(note.isCommunity),
+                      recommended: note.recommended,
+                      fileName: note.file_name,
+                      userName: note.user_name,
+                      materialType: note.material_type,
+                    }}
+                    isOwner={isOwner}
+                    onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName)}
+                    onDeleteStatic={() => handleDeleteLegacyNote(note)}
+                  />
                 );
               }}
             />
