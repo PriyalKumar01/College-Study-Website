@@ -2158,11 +2158,12 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
     },
     {
       "id": "som",
-      "key": "strengthofmaterial",
-      "name": "Strength of Material",
-      "icon": "🐍",
-      "color": "bg-orange-500",
+      "key": "strengthofmaterials",
+      "name": "Strength of Materials",
+      "icon": "💪",
+      "color": "bg-green-500",
       "branches": [
+        "CE",
         "ME"
       ],
       "notes": [
@@ -2194,52 +2195,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
         {
           "title": "SOM BOOK By- R.K.Bansal",
           "url": "https://drive.google.com/file/d/15ahuMSoS3b6XeNwK7WVxOQ93pk9ukMwx/view?usp=drivesdk",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
-      "id": "som",
-      "key": "strengthofmaterials",
-      "name": "Strength of Materials",
-      "icon": "💪",
-      "color": "bg-green-500",
-      "branches": [
-        "CE"
-      ],
-      "notes": [
-        {
-          "title": "SOM Book-by RK Bansal",
-          "url": "https://drive.google.com/uc?export=download&id=15ahuMSoS3b6XeNwK7WVxOQ93pk9ukMwx",
-          "recommended": false
-        },
-        {
-          "title": "SOM lab Ques.",
-          "url": "https://drive.google.com/uc?export=download&id=15aa0NBdtwFBJUaaK1tMdMM8GTxsDvlcL",
-          "recommended": false
-        },
-        {
-          "title": "Unit-1, 2 & 3 Handwritten Notes",
-          "url": "https://drive.google.com/uc?export=download&id=17blfHAcJBn3xuR72YyZEos8HpX4gah50",
-          "recommended": false
-        },
-        {
-          "title": "Unit-4 Notes",
-          "url": "https://drive.google.com/uc?export=download&id=1oKnyxO-KzRUuu2qFl21zgxyulHTxFZ0S",
-          "recommended": false
-        },
-        {
-          "title": "Unit-5 Notes",
-          "url": "https://drive.google.com/uc?export=download&id=1fJZ2clBRsX8t6hZoA_Sue85IueQzL25e",
-          "recommended": false
-        },
-        {
-          "title": "Unit-1 pdf Notes",
-          "url": "https://drive.google.com/uc?export=download&id=19bTcoGiDiYm6rtoXGe8IJvhgbCTc48h5",
           "recommended": false
         }
       ],
@@ -2490,6 +2445,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "🖥️",
       "color": "bg-green-500",
       "branches": [
+        "BE",
         "LFT",
         "OT",
         "PL",
@@ -2513,84 +2469,17 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       }
     },
     {
-      "id": "co",
-      "key": "computerorganisation",
-      "name": "Computer Organisation",
-      "icon": "🖥️",
-      "color": "bg-green-500",
-      "branches": [],
-      "notes": [
-        {
-          "title": "CO Notes",
-          "url": "https://drive.google.com/file/d/1_BSSWlVYgFZrNF2tmNEBhMDATUmCj73B/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "CO Unit 3 & 4 Notes",
-          "url": "https://drive.google.com/file/d/1nmTLVoJw-JmThfro0vm5Wk-taA1jDHBn/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "CO Unit 3 Handwritten Notes",
-          "url": "https://drive.google.com/file/d/1nt9Llpt9gmc2SlQb0fqwVzcEfAYjZkGD/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Full CO Playlist SS Notes",
-          "url": "https://drive.google.com/file/d/1565sCtaXE8cUAYyQ9t6hlShUkteSK8di/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Control Unit & Design Notes",
-          "url": "https://drive.google.com/file/d/1o3kF8AMJDkFcIFVaaxiB2i8HNejd-GTk/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Full Important CO Material - ESE",
-          "url": "https://drive.google.com/file/d/15Ah5duaHgJSNDRD2chR68rUc1dozjcYW/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "RISC Vs CISC PDF",
-          "url": "https://drive.google.com/file/d/1nuRiot85uZwMmsH_4vizdT92BNGGdPEJ/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "CO Mid Sem 2 Numericals - Last Minute Revision PDF",
-          "url": "https://drive.google.com/file/d/1o4JJ7-guZ4ttvNNitQd0Vh4aDeoNogRe/view?usp=drive_link",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [
-          {
-            "title": "Computer Organization Complete",
-            "url": "https://youtube.com/playlist?list=PLxCzCOWd7aiHMonh3G6QNKq53C6oNXGrX&si=DIFQTSm2C9CeKCSW",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Computer Organization One Shot 1",
-            "url": "https://youtu.be/DsK35f8wyUw?si=txkw3jBfvMrPRHI9",
-            "recommended": false
-          },
-          {
-            "title": "Computer Organization One Shot 2",
-            "url": "https://youtu.be/nezosHntjPg?si=b07dVQUqLYcwXAak",
-            "recommended": false
-          }
-        ]
-      }
-    },
-    {
       "id": "conm",
       "key": "computerorientednumericalmethods",
-      "name": "Computer Oriented Numerical Methods",
+      "name": "Computer Oriented Numerical Methods (NMA 204)",
       "icon": "📊",
       "color": "bg-green-500",
       "branches": [
+        "BE",
         "CHE",
+        "LFT",
+        "OT",
+        "PL",
         "PT"
       ],
       "notes": [
@@ -2604,43 +2493,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
           "url": "https://drive.google.com/file/d/1bKvMQvMpZz5IotvJ3uteQaxhnSFP-6Zl/view?usp=drivesdk",
           "recommended": false
         },
-        {
-          "title": "CONM Notes(unit 1-5)",
-          "url": "https://drive.google.com/file/d/18lnFb5NV00LsRkdAqk1MyBHyinOf19n7/view?usp=drivesdk",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
-      "id": "conm",
-      "key": "computerorientednumericalsmethod",
-      "name": "Computer Oriented Numericals Method",
-      "icon": "🐍",
-      "color": "bg-orange-500",
-      "branches": [
-        "OT"
-      ],
-      "notes": [],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
-      "id": "conm",
-      "key": "conm",
-      "name": "CONM Notes",
-      "icon": "🌀",
-      "color": "bg-blue-500",
-      "branches": [
-        "LFT",
-        "PL"
-      ],
-      "notes": [
         {
           "title": "CONM Notes(unit 1-5)",
           "url": "https://drive.google.com/file/d/18lnFb5NV00LsRkdAqk1MyBHyinOf19n7/view?usp=drivesdk",
@@ -2957,72 +2809,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       }
     },
     {
-      "id": "math3",
-      "key": "enggmath",
-      "name": "Engg Math\\",
-      "icon": "📐",
-      "color": "bg-purple-500",
-      "branches": [
-        "CE"
-      ],
-      "notes": [
-        {
-          "title": "Complete Math-III Notes(Unit 1-5)",
-          "url": "https://drive.google.com/file/d/1UNq-P8jCu1R0ucy2zXh1OID5ExaQcUL5/view?usp=drivesdk",
-          "recommended": false
-        },
-        {
-          "title": "BS Gerewal Math Book",
-          "url": "https://drive.google.com/file/d/1WO6VBRte2_4ZdXbwuwLoA4PfjgSFdabL/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "HK Das Math Book",
-          "url": "https://drive.google.com/file/d/1WO_2jHYoYX_T9PoZHVVvts4WssiWRqPK/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Complete Unit-1,2 & 3 Notes",
-          "url": "https://drive.google.com/file/d/1CE9GVSQI9YCq6iEZ25ASudXDyLHEL5tJ/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 4 (Moment) Notes",
-          "url": "https://drive.google.com/file/d/1R0KO9NqX0WFnSbuFqZMTxyol1KmIrC5T/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 5 Notes",
-          "url": "https://drive.google.com/file/d/1R0nue1eUT7kZXKeQnXJiZ6mZuijVoQ07/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 4 Curve Fitting Notes",
-          "url": "https://drive.google.com/file/d/1CEcIG1FTaeZdqRn53Fy-O8at9SGbmXX2/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Z-Transform Notes",
-          "url": "https://drive.google.com/file/d/1_QbIn7C9i3M8E6HD_J3hNwgMORjrMEaj/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "EM-III Residue Notes",
-          "url": "https://drive.google.com/file/d/1_PeEnniPP66dRbwGRJiPzyjLTEs00jbX/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Harmonic Function Prove Notes",
-          "url": "https://drive.google.com/file/d/1_PeEnniPP66dRbwGRJiPzyjLTEs00jbX/view?usp=drive_link",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
       "id": "em",
       "key": "economicsmanagement",
       "name": "Engg. Economics & Management (E & M)",
@@ -3119,6 +2905,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "color": "bg-purple-500",
       "branches": [
         "BE",
+        "CE",
         "CSE/IT",
         "EE",
         "ET",
@@ -3371,8 +3158,10 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "⚗️",
       "color": "bg-purple-500",
       "branches": [
+        "BE",
         "CHE",
         "LFT",
+        "ME",
         "OT",
         "PL",
         "PT"
@@ -3427,111 +3216,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "playlists": {
         "detailed": [],
         "oneshot": []
-      }
-    },
-    {
-      "id": "itetiict",
-      "key": "introtoemergingtechnologiesinict",
-      "name": "Intro to Emerging Technologies in ICT",
-      "icon": "🌐",
-      "color": "bg-purple-500",
-      "branches": [],
-      "notes": [
-        {
-          "title": "IoT Introduction PDF",
-          "url": "https://drive.google.com/file/d/1_RxHI-c9kG75CDeqvMaq6ZF7kfpcASfr/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Cryptocurrency Notes",
-          "url": "https://drive.google.com/file/d/1nXHy2Yc2Sj9Dbnk5sc8b40WRdR5FEYt-/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "IoT Smart City PDF",
-          "url": "https://drive.google.com/file/d/1_Ptg9E0I-o6t8yu_dx3tEEZ1SdF3mk7M/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "OSI Model PDF",
-          "url": "https://drive.google.com/file/d/1_UGWKcSl3PlJoPFnh7doApswuIxVDoxA/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Blockchain Notes",
-          "url": "https://drive.google.com/file/d/1naxhYNRX8Jh3F761QKSXgz1GSPvEWQPI/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Mid Sem 2 (Unit 3 & 4 Revision Notes)",
-          "url": "https://drive.google.com/file/d/1o66wwin_5zxme7XQZtLxzrfDfRndVaIN/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Blockchain Reference Book",
-          "url": "https://drive.google.com/file/d/1n31Nl9JGvvB9gu2IcYnHxA_f-_f81Abd/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 3 Topic Smart Contract PDF",
-          "url": "https://drive.google.com/file/d/1ncpHnKX8YdQb0S-qYPjZpy0raJSG6xCx/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "AWS, Azure & Cloud Difference - Most Important PDF",
-          "url": "https://drive.google.com/file/d/1_5MPY5RNWggsfMMZ8OfNYwv25cTe5o1J/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Artificial Intelligence Notes",
-          "url": "https://drive.google.com/file/d/1nQMQcUnAiWtmGsA7I8O5uhkGCJfVpumY/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "10 Use Cases of Blockchain PDF",
-          "url": "https://drive.google.com/file/d/1nWBxdm1CXBihI_yI8BLan6lKeWkshEus/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 1 Short Notes",
-          "url": "https://drive.google.com/file/d/1Yx6KtWPOFZo9r0Gkzz4wB63xGlzcRD7E/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 2 Short Notes",
-          "url": "https://drive.google.com/file/d/1Z75dUAIGpD9BjO6XbTmrC5PLR3hbu4H6/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 3 Short Notes",
-          "url": "https://drive.google.com/file/d/1Z7DnmJZGdh9FvJf-9uzGWb2X0wlAi2ep/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Unit 5 Short Notes",
-          "url": "https://drive.google.com/file/d/1ZIdEag2hUDiDcS0oMMD6_0AYzucWll0n/view?usp=drive_link",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [],
-        "oneshot": [
-          {
-            "title": "ICT Introduction Video 1",
-            "url": "https://youtu.be/6ptZr9VRxPs?si=IRMWuVFfR4-Yj6rM",
-            "recommended": false
-          },
-          {
-            "title": "ICT Introduction Video 2",
-            "url": "https://youtu.be/Pg_9kXV1lXg?si=Z-jfUI57nI_c8_2w",
-            "recommended": false
-          },
-          {
-            "title": "ICT Introduction Video 3",
-            "url": "https://youtu.be/mbdl-Fh5ALg?si=1JQlwxU9UroBsgL8",
-            "recommended": false
-          }
-        ]
       }
     },
     {
@@ -3607,6 +3291,7 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "📊",
       "color": "bg-green-500",
       "branches": [
+        "BE",
         "CHE",
         "LFT",
         "OT",
@@ -4059,57 +3744,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "playlists": {
         "detailed": [],
         "oneshot": []
-      }
-    },
-    {
-      "id": "python",
-      "key": "python",
-      "name": "Python Programming",
-      "icon": "🐍",
-      "color": "bg-orange-500",
-      "branches": [],
-      "notes": [
-        {
-          "title": "PP Notes",
-          "url": "https://drive.google.com/file/d/14MsO70g821_IZrtXEp8bezOKnte8Enak/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "PP Lab File",
-          "url": "https://drive.google.com/file/d/1-Vb1JsaRf3VnonTH80EtYzg2W53n5HV5/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "PP Best Quantum Notes",
-          "url": "https://drive.google.com/file/d/1ovVLnKwYM1vsYSeAk0UNEqcF-lU7otVH/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Important PP Programs for ESE",
-          "url": "https://drive.google.com/file/d/13viyP84UNb_1UfGWPUnqOapXUSq2jcMz/view?usp=drive_link",
-          "recommended": false
-        },
-        {
-          "title": "Python Full Handwritten Notes",
-          "url": "https://drive.google.com/file/d/1_VF2ORzst49Yu5BtYdhSkTbw16Wge2rE/view?usp=drive_link",
-          "recommended": false
-        }
-      ],
-      "playlists": {
-        "detailed": [
-          {
-            "title": "Python Programming Complete",
-            "url": "https://youtube.com/playlist?list=PLvu-LC7buiaVdESLhxGj0BDQMjSLIEiSL&si=_GpcglKz_pZ78pt_",
-            "recommended": false
-          }
-        ],
-        "oneshot": [
-          {
-            "title": "Python Programming One Shot",
-            "url": "https://youtube.com/playlist?list=PL49mRA0Y_C8vu2RWHdPsuRNRAcd89-eaz&si=dTvCvGhRbf7esBPJ",
-            "recommended": false
-          }
-        ]
       }
     },
     {
@@ -4766,7 +4400,8 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       "icon": "🎛️",
       "color": "bg-blue-500",
       "branches": [
-        "EE"
+        "EE",
+        "ET"
       ],
       "notes": [],
       "playlists": {
@@ -5374,21 +5009,6 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
       }
     },
     {
-      "id": "control-systems",
-      "key": "linearsystemtheory",
-      "name": "Linear System Theory (Control System)",
-      "icon": "🎛️",
-      "color": "bg-green-500",
-      "branches": [
-        "ET"
-      ],
-      "notes": [],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
       "id": "machine-design",
       "key": "machinedesign",
       "name": "Machine Design",
@@ -5405,26 +5025,12 @@ export const SEMESTER_SUBJECTS_CATALOG: Record<string, SemesterSubjectItem[]> = 
     },
     {
       "id": "mto",
-      "key": "masstransferoperation",
-      "name": "Mass Transfer Operation",
-      "icon": "🌊",
-      "color": "bg-teal-500",
-      "branches": [
-        "PL"
-      ],
-      "notes": [],
-      "playlists": {
-        "detailed": [],
-        "oneshot": []
-      }
-    },
-    {
-      "id": "mto",
       "key": "masstransferoperations",
       "name": "Mass Transfer Operations",
       "icon": "🌊",
       "color": "bg-teal-500",
       "branches": [
+        "PL",
         "PT"
       ],
       "notes": [],
