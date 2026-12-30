@@ -10,7 +10,7 @@ import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
+import { buildBranchSubjects, deleteStaticItem } from '@/lib/customSubjects';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Download, ArrowLeft, FileText, Play, ChevronDown, ChevronRight, Share2, Trash2, ExternalLink, Eye } from 'lucide-react';
@@ -25,7 +25,7 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { matchesSubject } from '@/utils/subjectMatcher';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const SixthSemesterCSENotes = () => {
@@ -242,38 +242,17 @@ const SixthSemesterCSENotes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-6th Semester', 'IT-6th Semester', 'CSE-AIML-6th Semester']);
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '6th Semester', branch: 'CSE' , deletedSubjects: remoteDeletedSubjects });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '6th Semester', 'CSE', remoteDeletedSubjects)), ...dynamicCustomSubjects];
-
-  const subjects: any[] = attachDynamicPlaylists(
-    allSubjectsWithDynamic.map((sub) => {
-      const basePl = (sub as any).playlists || { detailed: [], oneshot: [] };
-      return {
-    ...sub,
-    notes: [
-      ...sub.notes,
-      ...(communityNotes || [])
-        .filter((cn) => {
-          if ((sub as any).isSpecial) return false;
-          if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
-            if (isOpenElectiveEntry(cn)) return false;
-            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
-            return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          return matchesSubject(cn.subject, sub.name, sub.id);
-        })
-        .map((cn) => ({ id: cn.id, title: cn.title, url: cn.file_url, isCommunity: true, branchSemester: cn.semester, fileName: cn.file_name, uploadedBy: cn.uploaded_by, userName: cn.user_name }))],
-        playlists: {
-          detailed: [...(basePl.detailed || [])],
-          oneshot: [...(basePl.oneshot || [])],
-        },
-      };
-    }),
-    communityPlaylists
-  );
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, renamedSubjects: remoteRenamedSubjects, deletedStaticItems, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-6th Semester', 'IT-6th Semester', 'CSE-AIML-6th Semester']);
+  const subjects: any[] = buildBranchSubjects(staticSubjects, communityNotes, remoteCustomSubjects, {
+    category: 'btech',
+    semester: '6th Semester',
+    branch: 'CSE',
+    deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
+    deletedStaticItems,
+    playlists: communityPlaylists,
+    isSpecialSubject: (sub: any) => Boolean(sub?.isSpecial),
+  });
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -298,6 +277,18 @@ const SixthSemesterCSENotes = () => {
   const syllabus = {
     title: '6th Semester CSE Syllabus',
     url: 'https://drive.google.com/file/d/1mOL5meStuQfR61dX-g5LA2S-9V0BGTrb/view?usp=drivesdk'
+  };
+
+  const handleDeleteStaticNote = async (note: any, subjectName?: string) => {
+    if (!user || !isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', 'CSE-6th Semester', note.url, note.title, subjectName || 'Notes', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
+    }
   };
 
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
@@ -352,32 +343,13 @@ const SixthSemesterCSENotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-            renderCard={(note: any, index: number) => (
-              <div className="group relative border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-lg h-full flex flex-col justify-between">
-                    <div>
-                      <RecommendationBadge note={note} />
-                      {(note as any).isCommunity && (
-                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-blue-500 dark:text-emerald-400 mb-2 ml-2">Community</span>
-                      )}
-                      {(note as any).branchSemester?.startsWith('CSE-AIML') && (
-                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-purple-600 text-white px-2 py-0.5 rounded shadow-sm mb-2 ml-2">AI/ML</span>
-                      )}
-                      <p className="text-sm font-medium text-foreground leading-snug mt-1 mb-3 pr-24 sm:pr-28">{note.title}</p>
-                    </div>
-                    <div className="flex gap-2 pt-2 border-t border-border">
-                      <button onClick={() => viewInBrowser(note.url)} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer" disabled={(note as any).url === '#'}>
-                        <Eye className="h-3.5 w-3.5" /> {(note as any).url === '#' ? 'Coming Soon' : 'View'}
-                      </button>
-                      <button onClick={() => handleDownload(note.url, note.title)} className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer" disabled={(note as any).url === '#'} title="Download PDF">
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
-                      {(note as any).isCommunity && isOwner && (
-                        <button onClick={() => handleDeleteCommunityNote((note as any).id, (note as any).fileName)} className="inline-flex items-center justify-center py-2 px-3 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName)}
+                onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+              />
             )}
           />
           )}
