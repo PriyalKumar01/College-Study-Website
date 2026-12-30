@@ -24,7 +24,7 @@ import { BranchInstructionsButton } from '@/components/BranchInstructionsButton'
 import { mergeSubjectsWithDynamic, isOpenElectiveEntry } from '@/lib/customSubjects';
 import { OPEN_ELECTIVE_III_SUBJECTS } from '@/data/courseStructure';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const EighthSemesterCSENotes = () => {
@@ -144,10 +144,10 @@ const EighthSemesterCSENotes = () => {
 
   const syllabus = {
     title: '8th Semester CSE Syllabus',
-    url: '#'
+    url: ''
   };
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-8th Semester', 'IT-8th Semester', 'CSE-AIML-8th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, renamedSubjects: remoteRenamedSubjects, deletedStaticItems, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', ['CSE-8th Semester', 'IT-8th Semester', 'CSE-AIML-8th Semester']);
   const filteredCommunityNotes = (communityNotes || []).filter((cn: any) => !isOpenElectiveEntry(cn));
   const filteredPlaceholders = (remoteCustomSubjects || []).filter((cp: any) => {
     const s = (cp.subject || '').toLowerCase();
@@ -157,6 +157,9 @@ const EighthSemesterCSENotes = () => {
     category: 'btech',
     semester: '8th Semester',
     branch: 'CSE',
+    deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
+    deletedStaticItems,
   });
 
   useSubjectAutoScroll(subjects, (matched) => {
@@ -231,29 +234,12 @@ const EighthSemesterCSENotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-            renderCard={(note: any, index: number) => (
-              <div className="group relative flex flex-col h-full rounded-xl border border-border bg-card hover:border-foreground/30 transition-all duration-200 p-4 gap-3">
-                    <div>
-                      <RecommendationBadge note={note} />
-                      {(note as any).isCommunity && (
-                        <span className="inline-block text-[10px] font-bold tracking-widest uppercase text-blue-500 dark:text-blue-400 mb-2 ml-2">Community</span>
-                      )}
-                      <p className="text-sm font-medium text-foreground leading-snug mt-1 mb-3 pr-24 sm:pr-28">{note.title}</p>
-                    </div>
-                    <div className="flex gap-2 pt-2 border-t border-border mt-auto">
-                      <button onClick={() => viewInBrowser(note.url)} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer" disabled={(note as any).url === '#'}>
-                        <Eye className="h-3.5 w-3.5" /> {(note as any).url === '#' ? 'Coming Soon' : 'View'}
-                      </button>
-                      <button onClick={() => handleDownload(note.url, note.title)} className="inline-flex items-center justify-center p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer" disabled={(note as any).url === '#'} title="Download PDF">
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
-                      {(note as any).isCommunity && isOwner && (
-                        <button onClick={() => handleDeleteCommunityNote((note as any).id, (note as any).fileName)} className="inline-flex items-center justify-center py-2 px-3 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName)}
+              />
             )}
           />
           )}
