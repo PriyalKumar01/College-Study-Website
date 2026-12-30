@@ -35,8 +35,10 @@ import {
   isSubjectCrossCategoryMismatch,
   findSimilarSubjectsAcrossCatalog,
   findSharedCommonSubject,
+  buildMergedRenamedMap,
+  resolveRenamedSubject,
+  normalizeSubjectText,
   SimilarSubjectMatch,
-  getRenamedSubjectsMap,
   parseSubjectNameAndCode,
   formatSubjectWithCode
 } from '@/lib/customSubjects';
@@ -344,19 +346,22 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const [customRefresh, setCustomRefresh] = useState(0);
   const [remoteCustomSubjects, setRemoteCustomSubjects] = useState<SubjectInfo[]>([]);
   const [remoteDeletedSubjects, setRemoteDeletedSubjects] = useState<any[]>([]);
+  const [remoteRenamedSubjects, setRemoteRenamedSubjects] = useState<any[]>([]);
   const [remoteApprovedRows, setRemoteApprovedRows] = useState<any[]>([]);
 
-  // Fetch custom subjects & deleted tombstones from Supabase for the currently selected context so all devices stay synced
+  // Fetch custom subjects & deleted/renamed markers from Supabase for the currently selected context so all devices stay synced
   useEffect(() => {
     if (!category || (!semester && selectedCategory?.hasSemesters)) {
       setRemoteCustomSubjects([]);
       setRemoteDeletedSubjects([]);
+      setRemoteRenamedSubjects([]);
       setRemoteApprovedRows([]);
       return;
     }
     if (category === 'btech' && !isFirstYear && !branch) {
       setRemoteCustomSubjects([]);
       setRemoteDeletedSubjects([]);
+      setRemoteRenamedSubjects([]);
       setRemoteApprovedRows([]);
       return;
     }
@@ -386,7 +391,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         const { data, error } = await supabase
           .from('notes')
-          .select('subject, description, material_type, file_url')
+          .select('subject, description, material_type, file_url, uploaded_at')
           .in('semester', semList)
           .eq('status', 'approved')
           .limit(500);
@@ -406,11 +411,13 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         ]);
 
         const deletedRows = data.filter((row: any) => row?.material_type === 'subject_deleted' && row?.subject);
+        const renamedRows = data.filter((row: any) => row?.material_type === 'subject_renamed' && row?.subject && row?.description);
         const contentRows = data.filter(
           (row: any) =>
             row &&
             row.material_type !== 'subject_placeholder' &&
             row.material_type !== 'subject_deleted' &&
+            row.material_type !== 'subject_renamed' &&
             row.material_type !== 'static_syllabus_deleted' &&
             row.material_type !== 'static_note_deleted' &&
             row.material_type !== 'syllabus' &&
@@ -422,13 +429,14 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
         const seen = new Map<string, SubjectInfo>();
         data.forEach((row: any) => {
-          const rawSub = (row.subject || '').trim();
+          const rawSub = normalizeSubjectText(row.subject || '');
           if (!rawSub) return;
           if (
             row.material_type === 'syllabus' ||
             row.material_type === 'instructions' ||
             row.material_type === 'playlist' ||
             row.material_type === 'subject_deleted' ||
+            row.material_type === 'subject_renamed' ||
             row.material_type === 'static_syllabus_deleted' ||
             row.material_type === 'static_note_deleted'
           ) {
@@ -448,6 +456,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         if (!cancelled) {
           setRemoteCustomSubjects(Array.from(seen.values()));
           setRemoteDeletedSubjects(deletedRows);
+          setRemoteRenamedSubjects(renamedRows);
           setRemoteApprovedRows(contentRows);
         }
       } catch (err) {
@@ -493,12 +502,24 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     }
   }, [isAddingSubject, category, branch, isFirstYear]);
 
-  // Pre-detect shared common subject hint while typing
+  const activeDbSemester = useMemo(() => {
+    if (!category) return '';
+    return getDbSemester(category, semester, isFirstYear ? 'ALL' : branch);
+  }, [category, semester, branch, isFirstYear]);
+
+  // Pre-detect shared common subject hint while typing in Add Subject
   const detectedCommonSubject = useMemo(() => {
     const q = newSubjectName.trim() || newSubjectCode.trim();
     if (q.length < 3) return null;
-    return findSharedCommonSubject(q) || null;
-  }, [newSubjectName, newSubjectCode]);
+    return findSharedCommonSubject(q, activeDbSemester || undefined) || null;
+  }, [newSubjectName, newSubjectCode, activeDbSemester]);
+
+  // Detect if the currently SELECTED subject in the dropdown is shared across multiple branches
+  const activeSharedSubject = useMemo(() => {
+    const effectiveName = isOeSelected && oeSubject ? oeSubject : subject;
+    if (!effectiveName || isOeSelected) return null;
+    return findSharedCommonSubject(effectiveName, activeDbSemester || undefined) || null;
+  }, [subject, oeSubject, isOeSelected, activeDbSemester]);
 
   // Celebration modal state for 1st contribution / league upgrades
   const [celebrationData, setCelebrationData] = useState<{
@@ -522,29 +543,48 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
   const availableSemesters = category ? getSemesters(category, year) : [];
   const availableSubjects = useMemo(() => {
     const targetBranch = isFirstYear ? 'ALL' : branch;
-    const base = (
+    const renamedMap = buildMergedRenamedMap(remoteRenamedSubjects);
+    const rawBase = (
       isFirstYear
         ? getSubjects(category || 'btech', semester || 'ALL-First Year (All Subjects)', 'ALL')
         : (category && semester
             ? getSubjects(category, semester, branch)
             : [])
-    ).filter(s =>
-      !isSubjectDeleted(s.name, category, semester, targetBranch, remoteDeletedSubjects) &&
-      !isSubjectCrossCategoryMismatch(s.name, category)
-    );
+    )
+      .map(s => {
+        const resolved = resolveRenamedSubject(s.name, renamedMap);
+        return resolved !== s.name ? { ...s, name: resolved, fullName: resolved } : s;
+      })
+      .filter(s =>
+        !isSubjectDeleted(s.name, category, semester, targetBranch, remoteDeletedSubjects) &&
+        !isSubjectCrossCategoryMismatch(s.name, category)
+      );
 
-    if (base.length === 0 && remoteCustomSubjects.length === 0) return [];
+    // Deduplicate base subjects strictly (preferring entries with a course code)
+    const merged: SubjectInfo[] = [];
+    rawBase.forEach(item => {
+      const existingIdx = merged.findIndex(
+        m => m.name.toLowerCase() === item.name.toLowerCase() || (item.type !== 'pyqs' && item.type !== 'assignments' && m.type !== 'pyqs' && m.type !== 'assignments' && matchesSubject(item.name, m.name))
+      );
+      if (existingIdx === -1) {
+        merged.push(item);
+      } else {
+        const existingCode = parseSubjectNameAndCode(merged[existingIdx].name).code;
+        const nextCode = parseSubjectNameAndCode(item.name).code;
+        if (!existingCode && nextCode) {
+          merged[existingIdx] = item;
+        }
+      }
+    });
 
-    const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
-    const merged = [...base];
+    if (merged.length === 0 && remoteCustomSubjects.length === 0) return [];
 
-    // Insert remote custom subjects before special sections (PYQs / Assignments)
+    // Merge remote custom subjects (deduplicating via matchesSubject; prefer coded canonical name)
     const specialIdx = merged.findIndex(s => s.type === 'pyqs' || s.type === 'assignments');
-    const insertAt = specialIdx >= 0 ? specialIdx : merged.length;
     const toAdd: SubjectInfo[] = [];
 
     remoteCustomSubjects.forEach(rs => {
-      const resolved = renamedMap[rs.name] || rs.name;
+      const resolved = resolveRenamedSubject(rs.name, renamedMap);
       if (
         isSubjectDeleted(resolved, category, semester, targetBranch, remoteDeletedSubjects) ||
         isSubjectDeleted(rs.name, category, semester, targetBranch, remoteDeletedSubjects)
@@ -552,17 +592,33 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         return;
       }
       if (isSubjectCrossCategoryMismatch(resolved, category)) return;
-      const alreadyExists = merged.some(m => matchesSubject(resolved, m.name) || m.name.toLowerCase() === resolved.toLowerCase());
-      if (!alreadyExists && !toAdd.some(t => t.name.toLowerCase() === resolved.toLowerCase())) {
+      const mergedIdx = merged.findIndex(m => matchesSubject(resolved, m.name) || m.name.toLowerCase() === resolved.toLowerCase());
+      if (mergedIdx !== -1) {
+        const existingCode = parseSubjectNameAndCode(merged[mergedIdx].name).code;
+        const nextCode = parseSubjectNameAndCode(resolved).code;
+        if (!existingCode && nextCode && merged[mergedIdx].type !== 'pyqs' && merged[mergedIdx].type !== 'assignments') {
+          merged[mergedIdx] = { ...merged[mergedIdx], name: resolved, fullName: rs.fullName || resolved };
+        }
+        return;
+      }
+      const addIdx = toAdd.findIndex(t => matchesSubject(resolved, t.name) || t.name.toLowerCase() === resolved.toLowerCase());
+      if (addIdx === -1) {
         toAdd.push({ name: resolved, fullName: rs.fullName || resolved });
+      } else {
+        const existingCode = parseSubjectNameAndCode(toAdd[addIdx].name).code;
+        const nextCode = parseSubjectNameAndCode(resolved).code;
+        if (!existingCode && nextCode) {
+          toAdd[addIdx] = { name: resolved, fullName: rs.fullName || resolved };
+        }
       }
     });
 
     if (toAdd.length > 0) {
+      const insertAt = specialIdx >= 0 ? specialIdx : merged.length;
       merged.splice(insertAt, 0, ...toAdd);
     }
     return merged;
-  }, [isFirstYear, category, semester, branch, remoteCustomSubjects, remoteDeletedSubjects, customRefresh]);
+  }, [isFirstYear, category, semester, branch, remoteCustomSubjects, remoteDeletedSubjects, remoteRenamedSubjects, customRefresh]);
 
   const handleCategoryChange = (val: string) => {
     setCategory(val);
@@ -790,7 +846,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
       return;
     }
     const old = subject;
-    await saveRenamedSubject(old, finalSubjectName);
+    await saveRenamedSubject(old, finalSubjectName, {
+      category,
+      semester,
+      branch: isFirstYear ? undefined : branch,
+      user,
+    });
     setSubject(finalSubjectName);
     setIsRenamingSubject(false);
     setCustomRefresh(c => c + 1);
@@ -838,7 +899,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         const catalog = mod.SEMESTER_SUBJECTS_CATALOG?.[semNum] || [];
         const branchUpper = (branch || '').trim().toUpperCase();
         const branchMatches = (branches: string[]) => {
-          if (!branchUpper || !Array.isArray(branches) || branches.length === 0) return true;
+          if (!Array.isArray(branches) || branches.length === 0) return false;
+          if (!branchUpper) return true;
           return branches.some((b) => {
             const bu = b.toUpperCase();
             if (bu === branchUpper) return true;
@@ -847,10 +909,12 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
           });
         };
 
+        // Argument order MUST be matchesSubject(selectedSubject, entry.name, entry.id)
+        // so entry.id acronym is only compared against the selected subject, never entry.name itself!
         const matchedEntries = catalog.filter(
           (entry) =>
             branchMatches(entry.branches) &&
-            matchesSubject(entry.name, subject, entry.id)
+            matchesSubject(subject, entry.name, entry.id)
         );
 
         const urlSet = new Set<string>();
@@ -2248,6 +2312,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                   {availableSubjects.map(s => {
                     const parsed = parseSubjectNameAndCode(s.name, s.fullName);
                     const displayCode = parsed.code;
+                    const shared = findSharedCommonSubject(s.name, activeDbSemester || undefined);
                     return (
                       <SelectItem key={s.name} value={s.name} className="hover:bg-muted">
                         <span className="font-semibold text-foreground">{parsed.name || s.name}</span>
@@ -2256,11 +2321,46 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                         ) : s.name !== s.fullName && s.fullName ? (
                           <span className="text-muted-foreground/60 font-normal ml-1.5">-- {s.fullName}</span>
                         ) : null}
+                        {shared && (
+                          <span className="ml-2 inline-flex items-center text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">
+                            Common ({shared.branches.length})
+                          </span>
+                        )}
                       </SelectItem>
                     );
                   })}
                 </SelectContent>
               </Select>
+
+              {/* Auto-Linked Shared Common Subject Indicator (Step 6) */}
+              {activeSharedSubject && (
+                <div className="p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-start gap-2.5 text-xs animate-in fade-in duration-200">
+                  <Link2 className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-bold text-sky-900 dark:text-sky-200">
+                      Common Subject — Auto-Linked Across {activeSharedSubject.branches.length} Branches!
+                    </p>
+                    <p className="text-[11px] text-sky-800/90 dark:text-sky-300/90 leading-relaxed">
+                      Anything you upload here (Notes, Book, PYQ, Assignment, Lab File, Subject Syllabus, or Playlist) will <span className="font-bold">automatically appear in all {activeSharedSubject.branches.length} branches</span> — no need to upload separately:
+                    </p>
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {activeSharedSubject.branches.map((br) => (
+                        <span
+                          key={br}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            br === branch
+                              ? 'bg-sky-600 text-white border-sky-600'
+                              : 'bg-background text-sky-700 dark:text-sky-300 border-sky-500/40'
+                          }`}
+                        >
+                          {br === 'BSMS' ? 'BS-MS' : br}
+                          {br === branch ? ' (selected)' : ''}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Quick Branch-Level Actions: Syllabus & Point-wise Instructions */}
               {selectedCategory?.hasSemesters && (
@@ -2411,6 +2511,32 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
               </Button>
             </div>
           </div>
+
+          {/* Shared Common Subject Sync Notice (Step 7) */}
+          {activeSharedSubject && !isInstructionsMode && (
+            <div className="p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-start gap-2.5 text-xs">
+              <Link2 className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+              <div className="space-y-1 min-w-0">
+                <p className="font-bold text-sky-900 dark:text-sky-200">
+                  Uploading Once → Syncs to All {activeSharedSubject.branches.length} Common Branches
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {activeSharedSubject.branches.map((br) => (
+                    <span
+                      key={br}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        br === branch
+                          ? 'bg-sky-600 text-white border-sky-600'
+                          : 'bg-background text-sky-700 dark:text-sky-300 border-sky-500/40'
+                      }`}
+                    >
+                      {br === 'BSMS' ? 'BS-MS' : br}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Material Type Selection */}
           {(!derivedMaterialType || derivedMaterialType === 'syllabus' || derivedMaterialType === 'instructions') && (
