@@ -1,6 +1,6 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 // Syllabus: computer science seventh semester core curriculum
 // 7th semester CSE branch notes
 import { useState } from 'react';
@@ -164,10 +164,10 @@ const SeventhSemesterCSENotes = () => {
 
   const syllabus = {
     title: '7th Semester CSE Syllabus',
-    url: '#',
+    url: '',
   };
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', [
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, renamedSubjects: remoteRenamedSubjects, deletedStaticItems, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('btech', [
     'CSE-7th Semester',
     'IT-7th Semester',
     'CSE-AIML-7th Semester',
@@ -183,6 +183,8 @@ const SeventhSemesterCSENotes = () => {
     semester: '7th Semester',
     branch: 'CSE',
     deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
+    deletedStaticItems,
     isSpecialSubject: (s) => s.id === 'oe2',
     customMatcher: (cn, sub) => {
       const cnSub = (cn.subject || '').trim();
@@ -275,7 +277,12 @@ const SeventhSemesterCSENotes = () => {
 
     setIsSubmittingRename(true);
     try {
-      await saveRenamedSubject(editingSubject, trimmed);
+      await saveRenamedSubject(editingSubject, trimmed, {
+        category: 'btech',
+        semester: '7th Semester',
+        branch: 'CSE',
+        user,
+      });
       toast({
         title: 'Subject Renamed! ✏️',
         description: `Renamed "${editingSubject}" to "${trimmed}".`,
@@ -426,53 +433,12 @@ const SeventhSemesterCSENotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-            renderCard={(note: any, index: number) => (
-              <div className="group relative flex flex-col h-full rounded-2xl border border-border bg-card hover:border-emerald-500/40 transition-all duration-200 p-4 gap-3 shadow-xs hover:shadow-md">
-                    <div className="flex items-start justify-between gap-2 min-h-[24px]">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {(note as any).isCommunity && (
-                          <span className="inline-block text-[10px] font-bold tracking-widest uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
-                            Community
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
-                        {isPyqMaterial(note as any) && (
-                          <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
-                            PYQs
-                          </span>
-                        )}
-                        <RecommendationBadge note={note} isOwner={isOwner} inline />
-                      </div>
-                    </div>
-                    <p className="text-sm font-semibold text-foreground leading-snug">{note.title}</p>
-                    <div className="flex gap-2 pt-2 border-t border-border mt-auto">
-                      <button
-                        onClick={() => viewInBrowser(note.url)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-xl bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                        disabled={(note as any).url === '#'}
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
-                      <button
-                        onClick={() => handleDownload(note.url, note.title)}
-                        className="inline-flex items-center justify-center p-2 rounded-xl border border-border hover:bg-muted transition-colors cursor-pointer text-foreground"
-                        title="Download PDF"
-                        disabled={(note as any).url === '#'}
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                      </button>
-                      {(note as any).isCommunity && isOwner && (
-                        <button
-                          onClick={() => handleDeleteCommunityNote((note as any).id, (note as any).fileName)}
-                          className="inline-flex items-center justify-center py-2 px-3 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-xs cursor-pointer"
-                          title="Delete Note"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName)}
+              />
             )}
           />
           )}
