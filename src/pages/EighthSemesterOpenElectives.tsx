@@ -9,13 +9,13 @@ import Navbar from '@/components/Navbar';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import Footer from '@/components/Footer';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
-import { isOpenElectiveEntry, isPyqMaterial, sortNotesBeforePyqs } from '@/lib/customSubjects';
+import { isOpenElectiveEntry, isPyqMaterial, sortNotesBeforePyqs, deleteStaticItem, isStaticItemDeleted } from '@/lib/customSubjects';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { useAuth } from '@/contexts/AuthContext';
@@ -192,7 +192,7 @@ const EighthSemesterOpenElectives = () => {
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: communityNotes, syllabi, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', OE_III_DB_SEMESTERS);
+  const { data: communityNotes, deletedStaticItems, syllabi, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', OE_III_DB_SEMESTERS);
 
   const toggleSubjectExpansion = (subjectId: string) => {
     setExpandedSubjects(prev =>
@@ -239,7 +239,10 @@ const EighthSemesterOpenElectives = () => {
 
     return {
       ...course,
-      notes: sortNotesBeforePyqs(dedupeOeItems([...course.notes, ...matchedNotes])),
+      notes: sortNotesBeforePyqs(dedupeOeItems([
+        ...course.notes.filter(n => !isStaticItemDeleted('note', 'OE-III', n.url, deletedStaticItems)),
+        ...matchedNotes,
+      ])),
     };
   });
 
@@ -278,6 +281,18 @@ const EighthSemesterOpenElectives = () => {
       refreshNotes();
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const handleDeleteStaticNote = async (note: any, subjectName?: string) => {
+    if (!user || !isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', 'OE-III', note.url, note.title, subjectName || 'Open Elective-III', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
     }
   };
 
@@ -377,56 +392,12 @@ const EighthSemesterOpenElectives = () => {
               notes={subject.notes}
               gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
               renderCard={(note: any) => (
-                <div className={OE_NOTE_CARD_CLASS}>
-                  <OpenElectiveCardAccent />
-                  <div className="flex items-start justify-between gap-2 min-h-[24px] mb-3">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors shrink-0">
-                        <FileText className="h-4 w-4" />
-                      </div>
-                      {note.isCommunity && (
-                        <span className="inline-block text-[10px] font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 px-2 py-0.5 rounded">
-                          Verified Upload
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto shrink-0">
-                      {isPyqMaterial(note as any) && (
-                        <span className="inline-flex items-center text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 whitespace-nowrap">
-                          PYQs
-                        </span>
-                      )}
-                      <RecommendationBadge note={note} isOwner={isOwner} inline />
-                    </div>
-                  </div>
-                  <p className="text-sm font-semibold text-foreground leading-snug flex-1 mb-3">{note.title}</p>
-                  <div className="flex gap-2 pt-2.5 border-t border-slate-200/80 dark:border-slate-800 group-hover:border-emerald-300/70 dark:group-hover:border-emerald-700/60 mt-auto transition-colors">
-                    <button
-                      onClick={() => viewInBrowser(note.url)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-lg bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                      disabled={note.url === '#'}
-                    >
-                      <Eye className="h-3.5 w-3.5" /> View
-                    </button>
-                    <button
-                      onClick={() => handleDownload(note.url, note.title)}
-                      className="inline-flex items-center justify-center p-2 rounded-lg border border-foreground/20 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer text-foreground"
-                      title="Download PDF"
-                      disabled={note.url === '#'}
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                    </button>
-                    {note.isCommunity && isOwner && (
-                      <button
-                        onClick={() => handleDeleteCommunityNote(note.id, note.fileName, note.url)}
-                        className="inline-flex items-center justify-center py-2 px-3 rounded-lg border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors text-xs cursor-pointer"
-                        title="Delete Note"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <NoteResourceCard
+                  note={note}
+                  isOwner={isOwner}
+                  onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                  onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+                />
               )}
             />
           )}
