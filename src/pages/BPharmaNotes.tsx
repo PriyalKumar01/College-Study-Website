@@ -9,8 +9,7 @@ import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { SubjectShareButton } from '@/components/SubjectShareButton';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
-import { PdfCardBadge } from '@/components/PdfCardBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
@@ -20,7 +19,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useSelectedSubjectParam } from '@/hooks/useSelectedSubjectParam';
 import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
-import { attachDynamicPlaylists, extractDynamicSubjects, isPyqMaterial, sortNotesBeforePyqs } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isPyqMaterial, sortNotesBeforePyqs, deleteStaticItem, buildMergedRenamedMap, resolveRenamedSubject } from '@/lib/customSubjects';
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
@@ -52,6 +51,7 @@ const BPharmaNotes = () => {
     data: communityNotes,
     customSubjects: remoteCustomSubjects,
     deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
     syllabi,
     instructions,
     playlists: communityPlaylists,
@@ -75,6 +75,7 @@ const BPharmaNotes = () => {
   };
 
   const semSubjects = getSubjectsOnly('bpharma', activeSem);
+  const mergedRenamed = buildMergedRenamedMap(remoteRenamedSubjects || []);
   const dynamicSubs = extractDynamicSubjects(
     communityNotes,
     semSubjects.map(s => ({ id: s.name, name: s.name })),
@@ -90,7 +91,7 @@ const BPharmaNotes = () => {
   const baseSubjects = [
     ...semSubjects.map((s, i) => ({
       id: s.name,
-      name: s.name,
+      name: resolveRenamedSubject(s.name, mergedRenamed, 'bpharma', `BPHARMA-${activeSem}`),
       fullName: s.fullName || s.name,
       icon: SUBJECT_ICONS[i % SUBJECT_ICONS.length],
       isSpecial: false,
@@ -184,6 +185,18 @@ const BPharmaNotes = () => {
     }
   };
 
+  const handleDeleteStaticNote = async (note: any, subjectName?: string) => {
+    if (!user || !isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', `BPHARMA-${activeSem}`, note.url, note.title, subjectName || 'Notes', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
+    }
+  };
+
   const filteredSubjects = subjects.filter(sub => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
@@ -271,53 +284,13 @@ const BPharmaNotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-            renderCard={(note: any, index: number) => (
-              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                    <div className="flex items-start justify-between gap-2 mb-3 min-h-[26px]">
-                      <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                        {note.isCommunity && isOwner && (
-                          <button
-                            type="button"
-                            className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
-                            onClick={() => handleDeleteCommunityNote(note.id, note.fileName, note.url)}
-                            title="Delete material"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                        <PdfCardBadge />
-                        {note.isCommunity && (
-                          <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">
-                            Community
-                          </span>
-                        )}
-                      </div>
-                      <RecommendationBadge note={note} isOwner={isOwner} inline />
-                    </div>
-                    <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-4" title={note.title}>
-                      {note.title}
-                    </h3>
-                    {note.userName && (
-                      <p className="text-[10px] text-muted-foreground mb-3">Uploaded by: {note.userName}</p>
-                    )}
-                    <div className="flex gap-2 mt-auto">
-                      <button
-                        onClick={() => viewInBrowser(note.url)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                        disabled={note.url === '#'}
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
-                      <button
-                        onClick={() => smartDownload(note.url, note.title)}
-                        className="inline-flex items-center justify-center p-2 rounded border border-foreground/20 hover:bg-muted transition-colors cursor-pointer"
-                        disabled={note.url === '#'}
-                        title="Download PDF"
-                      >
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+              />
             )}
           />
           )}
