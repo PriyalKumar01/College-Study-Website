@@ -8,19 +8,22 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
+import { deleteNoteCompletely } from '@/lib/noteDeletion';
+import { useToast } from '@/hooks/use-toast';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { useAuth } from '@/contexts/AuthContext';
-import { mergeSubjectsWithDynamic } from '@/lib/customSubjects';
+import { mergeSubjectsWithDynamic, deleteStaticItem, isStaticItemDeleted } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 
 const MBANotes = () => {
   const navigate = useNavigate();
-  const { isOwner } = useAuth();
+  const { user, isOwner } = useAuth();
+  const { toast } = useToast();
   const [expandedSubjects, setExpandedSubjects] = useState<string[]>([]);
   const [expandedPlaylists, setExpandedPlaylists] = useState<string[]>([]);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
@@ -96,7 +99,7 @@ const MBANotes = () => {
       fullName: 'Business Communication',
       description: 'Effective communication in business',
       notes: [
-        { title: 'Handwritten Notes by Priyal Kumar', url: 'https://drive.google.uc?export=download&id=1IU2Sx7z1UWJkz4kDH7dXj8g7sKF6qJ6G' },
+        { title: 'Handwritten Notes by Priyal Kumar', url: 'https://drive.google.com/uc?export=download&id=1IU2Sx7z1UWJkz4kDH7dXj8g7sKF6qJ6G' },
         { title: 'Process of Business Communication', url: 'https://drive.google.com/uc?export=download&id=1lcZa_5W2Fivb-9UhvIyljuEE-H-UWtUa' },
         { title: 'Concept, Role & Purpose of Communication', url: 'https://drive.google.com/uc?export=download&id=1SvhC9kjWH7oDPw3K-kQih0Kwku8z1RSn' },
         { title: 'Classification of Communication', url: 'https://drive.google.com/uc?export=download&id=1zQ6y5xKO4y7ZNXTurQ8LmoHIuBgy7tWU' },
@@ -153,11 +156,14 @@ const MBANotes = () => {
     { title: 'End Sem PYQs (2024-25)', url: 'https://drive.google.com/uc?export=download&id=1Zj5gxZ82y_eJNyjItA0thc-XxIJaNN26', sem: '2nd' }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('mba', ['mba', 'MBA-1st Semester', 'MBA-2nd Semester', 'MBA-3rd Semester', 'MBA-4th Semester']);
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, renamedSubjects: remoteRenamedSubjects, deletedStaticItems, syllabi, instructions, refetch: refreshNotes } = useCommunityNotes('mba', ['mba', 'MBA-1st Semester', 'MBA-2nd Semester', 'MBA-3rd Semester', 'MBA-4th Semester']);
 
   const subjects = mergeSubjectsWithDynamic(staticSubjects, communityNotes, remoteCustomSubjects, {
     category: 'mba',
     semester: '1st Semester',
+    deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
+    deletedStaticItems,
     customMatcher: (cn, sub) =>
       cn.subject === sub.name ||
       cn.subject === (sub as any).fullName ||
@@ -167,18 +173,52 @@ const MBANotes = () => {
       id: m.id,
       title: m.title,
       url: m.file_url,
+      isCommunity: true,
       fileName: m.file_name,
+      uploadedBy: m.uploaded_by,
+      userName: m.user_name,
+      materialType: m.material_type,
     }),
   });
 
+  const handleDeleteCommunityNote = async (id: string, fileName?: string, fileUrl?: string) => {
+    if (!user || !isOwner) return;
+    if (!window.confirm('Delete this material from Cloudflare R2, database & all sections?')) return;
+    try {
+      await deleteNoteCompletely({ id, fileName, fileUrl });
+      toast({ title: 'Deleted', description: 'Material removed successfully.' });
+      refreshNotes();
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const handleDeleteStaticNote = async (note: any, subjectName?: string) => {
+    if (!user || !isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', 'MBA-1st Semester', note.url, note.title, subjectName || 'MBA Notes', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
+    }
+  };
+
   const allPyqs = [
-    ...pyqs,
+    ...pyqs
+      .filter(p => !isStaticItemDeleted('note', 'MBA-1st Semester', p.url, deletedStaticItems))
+      .map(p => ({ ...p, materialType: 'pyqs' })),
     ...(communityNotes || [])
       .filter(cn => cn.material_type === 'pyqs' || (cn.subject && cn.subject.toLowerCase().includes('pyq')))
       .map(cn => ({
         id: cn.id,
         title: cn.title,
         url: cn.file_url,
+        isCommunity: true,
+        fileName: cn.file_name,
+        userName: cn.user_name,
+        materialType: cn.material_type || 'pyqs',
         sem: cn.semester?.includes('2nd') ? '2nd' : '1st',
       }))
   ];
@@ -290,23 +330,14 @@ const MBANotes = () => {
                       <SortableNotesSection
                         scopeKey={`mba::${subject.id}`}
                         notes={subject.notes}
-                        gridClassName="grid gap-2 sm:grid-cols-2"
+                        gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                         renderCard={(note: any) => (
-                          <a
-                            href={note.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group h-full"
-                          >
-                            <span className="text-xs font-medium text-foreground line-clamp-1 flex-1">{note.title}</span>
-                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                              <RecommendationBadge note={note} inline />
-                              <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                                <Download className="h-3.5 w-3.5 text-foreground" />
-                                <ExternalLink className="h-3.5 w-3.5 text-foreground" />
-                              </div>
-                            </div>
-                          </a>
+                          <NoteResourceCard
+                            note={note}
+                            isOwner={isOwner}
+                            onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                            onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+                          />
                         )}
                       />
                     </div>
@@ -349,45 +380,32 @@ const MBANotes = () => {
                 <div className="mt-5 pt-5 border-t border-border space-y-6 animate-fade-in">
                   <div>
                     <h4 className="text-xs font-bold tracking-wider uppercase text-muted-foreground mb-3">1st Semester PYQs</h4>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {allPyqs.filter(p => p.sem === '1st').map((pyq, idx) => (
-                        <a
-                          key={idx}
-                          href={pyq.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-2 p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group"
-                        >
-                          <span className="text-xs font-medium text-foreground line-clamp-1 flex-1">{pyq.title}</span>
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                            <RecommendationBadge note={pyq} inline />
-                            <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                              <Download className="h-3.5 w-3.5 text-foreground" />
-                              <ExternalLink className="h-3.5 w-3.5 text-foreground" />
-                            </div>
-                          </div>
-                        </a>
+                        <NoteResourceCard
+                          key={(pyq as any).id || pyq.url || idx}
+                          note={pyq}
+                          isOwner={isOwner}
+                          onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                          onDeleteStatic={(n) => handleDeleteStaticNote(n, 'MBA 1st Sem PYQs')}
+                          defaultTypeLabel="PYQ"
+                        />
                       ))}
                     </div>
                   </div>
 
                   <div>
                     <h4 className="text-xs font-bold tracking-wider uppercase text-muted-foreground mb-3">2nd Semester PYQs</h4>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {allPyqs.filter(p => p.sem === '2nd').map((pyq, idx) => (
-                        <a
-                          key={idx}
-                          href={pyq.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between p-3 rounded-lg bg-card hover:bg-muted transition-all duration-200 border border-border group"
-                        >
-                          <span className="text-xs font-medium text-foreground line-clamp-1">{pyq.title}</span>
-                          <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                            <Download className="h-3.5 w-3.5 text-foreground" />
-                            <ExternalLink className="h-3.5 w-3.5 text-foreground" />
-                          </div>
-                        </a>
+                        <NoteResourceCard
+                          key={(pyq as any).id || pyq.url || idx}
+                          note={pyq}
+                          isOwner={isOwner}
+                          onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                          onDeleteStatic={(n) => handleDeleteStaticNote(n, 'MBA 2nd Sem PYQs')}
+                          defaultTypeLabel="PYQ"
+                        />
                       ))}
                     </div>
                   </div>
