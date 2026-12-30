@@ -10,7 +10,7 @@ import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { BranchInstructionsButton } from '@/components/BranchInstructionsButton';
-import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry } from '@/lib/customSubjects';
+import { attachDynamicPlaylists, extractDynamicSubjects, isSubjectDeleted, isOpenElectiveEntry, deleteStaticItem, isStaticItemDeleted, buildMergedRenamedMap, resolveRenamedSubject, buildBranchSubjects } from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -27,11 +27,12 @@ import { PlaylistModal } from '@/components/PlaylistModal';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { SortableNotesSection } from '@/components/SortableNotesSection';
 
 const FourthSemesterLFTNotes = () => {
   const navigate = useNavigate();
-  const { isOwner } = useAuth();
+  const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
   const [selectedSubject, setSelectedSubject] = useSelectedSubjectParam();
@@ -184,47 +185,22 @@ const FourthSemesterLFTNotes = () => {
     }
   ];
 
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', 'LFT-4th Semester');
-  const dynamicCustomSubjects = extractDynamicSubjects(communityNotes, staticSubjects, remoteCustomSubjects, { category: 'btech', semester: '4th Semester', branch: 'LFT' , deletedSubjects: remoteDeletedSubjects });
-  const allSubjectsWithDynamic: any[] = [...staticSubjects.filter(s => !isSubjectDeleted(s.name, 'btech', '4th Semester', 'LFT', remoteDeletedSubjects)), ...dynamicCustomSubjects];
-
-  const subjects: any[] = attachDynamicPlaylists(
-    allSubjectsWithDynamic.map((sub) => {
-      const playlistKey = sub.id as keyof typeof subjectPlaylists;
-      const basePl = (sub as any).playlists || subjectPlaylists[playlistKey] || { detailed: [], oneshot: [] };
-      return {
-    ...sub,
-    notes: [
-      ...sub.notes,
-      ...(communityNotes || [])
-        .filter((cn) => {
-          if ((sub as any).isSpecial) return false;
-          if (sub.id === 'pyqs' || sub.name.toLowerCase().includes('pyq') || sub.name.toLowerCase().includes('previous year')) {
-            if (isOpenElectiveEntry(cn)) return false;
-            return cn.material_type === 'pyqs' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          if (sub.id === 'assignments' || sub.name.toLowerCase().includes('assignment')) {
-            return cn.material_type === 'assignments' || matchesSubject(cn.subject, sub.name, sub.id);
-          }
-          return cn.subject === sub.name || cn.subject === sub.id || matchesSubject(cn.subject, sub.name, sub.id);
-        })
-        .map((cn) => ({
-          id: cn.id,
-          title: cn.title,
-          url: cn.file_url,
-          isCommunity: true,
-          fileName: cn.file_name,
-          uploadedBy: cn.uploaded_by,
-          userName: cn.user_name
-        }))
-    ],
-        playlists: {
-          detailed: [...(basePl.detailed || [])],
-          oneshot: [...(basePl.oneshot || [])],
-        },
-      };
-    }),
-    communityPlaylists
+  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes, renamedSubjects: remoteRenamedSubjects, deletedStaticItems } = useCommunityNotes('btech', 'LFT-4th Semester');
+  const subjects: any[] = buildBranchSubjects(
+    staticSubjects,
+    communityNotes,
+    remoteCustomSubjects,
+    {
+      category: 'btech',
+      semester: '4th Semester',
+      branch: 'LFT',
+      deletedSubjects: remoteDeletedSubjects,
+      renamedSubjects: remoteRenamedSubjects,
+      deletedStaticItems,
+      playlists: communityPlaylists,
+      subjectPlaylists,
+      isSpecialSubject: (sub: any) => Boolean(sub?.isSpecial),
+    }
   );
 
   useSubjectAutoScroll(subjects, (matched) => {
@@ -248,7 +224,19 @@ const FourthSemesterLFTNotes = () => {
 
   const syllabus = {
     title: '4th Sem LFT Syllabus',
-    url: '#'
+    url: ''
+  };
+
+  const handleDeleteStaticNote = async (note: any, subjectName?: string) => {
+    if (!isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', 'LFT-4th Semester', note.url, note.title, subjectName || 'Notes', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
+    }
   };
 
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
@@ -306,71 +294,13 @@ const FourthSemesterLFTNotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-            renderCard={(note: any, index: number) => (
-              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                    <RecommendationBadge note={note} />
-                    {note.isCommunity && isOwner && (
-                      <button
-                        className="absolute top-3 left-3 text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/20 p-1.5 rounded-lg transition-colors z-10"
-                        onClick={() => handleDeleteCommunityNote(note.id)}
-                        title="Delete material"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                    <div className={`flex items-center gap-2 mb-3 flex-wrap pr-24 sm:pr-28 ${note.isCommunity && isOwner ? "pl-9" : ""}`}>
-                      <PdfCardBadge />
-                      {note.isCommunity && (
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900/50">Community</span>
-                      )}
-                      {note.recommended && (
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-yellow-50 dark:bg-yellow-950/40 text-yellow-600 dark:text-yellow-500 px-2 py-0.5 rounded border border-yellow-200 dark:border-yellow-900/50">â­ Best</span>
-                      )}
-                    </div>
-                    <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-4">{note.title}</h3>
-                    {note.userName && (
-                      <p className="text-[10px] text-muted-foreground mb-3">Uploaded by: {note.userName}</p>
-                    )}
-                    <div className="flex gap-2">
-                      {note.isCommunity ? (
-                        <>
-<button
-                          onClick={() => viewInBrowser(note.url)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                          disabled={note.url === '#'}
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
-                        <button
-                          onClick={() => handleDownload(note.url, note.title)}
-                          className="inline-flex items-center justify-center p-2 rounded border border-foreground/20 hover:bg-muted transition-colors cursor-pointer"
-                          disabled={note.url === '#'}
-                          title="Download PDF"
-                        >
-                          <Download className="h-3.5 w-3.5 text-foreground" />
-                        </button>
-</>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => viewInBrowser(note.url)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                            disabled={note.url === '#'}
-                          >
-                            <Eye className="h-3.5 w-3.5" /> View
-                          </button>
-                          <button
-                            onClick={() => handleDownload(note.url, note.title)}
-                            className="inline-flex items-center justify-center p-2 rounded border border-foreground/20 hover:bg-muted transition-colors cursor-pointer"
-                            disabled={note.url === '#'}
-                            title="Download PDF"
-                          >
-                            <Download className="h-3.5 w-3.5 text-foreground" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!)}
+                onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+              />
             )}
           />
           )}
@@ -403,7 +333,7 @@ const FourthSemesterLFTNotes = () => {
           <p className="text-xs sm:text-sm opacity-60 mb-3">B.Tech. Leather & Fashion Tech — Comprehensive study materials and resources</p>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">LFT Department</span>
-            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{staticSubjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
+            <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">{subjects.filter(s => s.id !== 'pyqs' && s.id !== 'assignments').length} Core Subjects</span>
             <span className="text-xs font-semibold tracking-wider uppercase border border-background/30 px-3 py-1.5 rounded">4th Semester</span>
           </div>
             </div>
@@ -415,42 +345,6 @@ const FourthSemesterLFTNotes = () => {
                 year="2nd"
                 uploadedInstructions={instructions}
                 onRefresh={refreshNotes}
-                staticInstructions={(
-                  <div className="p-4 sm:p-5 rounded-2xl border border-primary/20 bg-primary/5 dark:bg-primary/10 space-y-2">
-                    <h3 className="text-base font-bold text-foreground mb-3">📚 Leather & Fashion 4th Semester — Important Instructions</h3>
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p><strong className="text-foreground">✨ Hi CSE/IT Juniors!</strong> A few important things to keep in mind as you progress through 4th semester — read carefully, this will genuinely help you.</p>
-            <p>• <strong className="text-foreground">Career Focus:</strong> Start building command in at least one domain — <strong className="text-foreground">Web Dev, App Dev (frontend/backend/both), AI/ML, or Cybersecurity.</strong> Participate in hackathons and contribute to open-source. These make learning exciting and your profile strong.</p>
-            <p>• <strong className="text-foreground">DSA is Non-Negotiable:</strong> As a CSE student, strong DSA in C++/Java is a must for placements. Most companies that visit campus are heavily DSA-focused — start early, be consistent.</p>
-            <p>• <strong className="text-foreground">Maintain CGPA:</strong> Companies keep a cutoff of <strong className="text-foreground">7 or 7.5 CGPA</strong> — no excuses below that. Those with <strong className="text-foreground">8.5+ are in a very safe zone</strong> — aim for 8+ minimum and maintain it till at least 6th semester.</p>
-            <p>• <strong className="text-foreground">DSUC:</strong> Quantum PDF + my notes + Programming PDF available on College Study Website are more than enough. Practice programs: Stack, Dijkstra, Insertion Sort, Selection Sort, Linear & Binary Search.</p>
-            <p>• <strong className="text-foreground">Computer Organisation (CO):</strong> IT students — Amit Sir's classes + write well. CSE students — Gate Smashers or Knowledge Gate OneShot (or both) + PYQs.</p>
-            <p>• <strong className="text-foreground">ItETiICT:</strong> Notes + PYQs are enough. Focus on IoT, Sensors, and OSI Model — remember the OSI layers using the trick below! 👇</p>
-            <p>• <strong className="text-foreground">Python Programming (PP):</strong> Pooja Ma'am's notes + PYQs + Quantum PDF — must go through before exam. For practicals: go through all important Python programs from the special PDF & lab file on the website. Exam has 2 programming questions — insertion/selection sort, linear & binary search (most important), Tower of Hanoi, etc.</p>
-            <p>• <strong className="text-foreground">Digital Electronics (DE):</strong> Question Bank on website + Vaibhav Jain playlist (best) + PYQs.</p>
-            <p>• <strong className="text-foreground">Maths-II (M2):</strong> Make a short formula sheet yourself while watching YouTube lectures. Solve PYQs. That's it.</p>
-            <p>• <strong className="text-foreground">Quantum PDFs:</strong> Wherever available, always go through them — they are genuinely very helpful in general preparation.</p>
-            <p>• <strong className="text-foreground">PP Practical Tip 😄:</strong> Odd roll no. students sit near odd roll no. friends, even near even — because odd and even students get different questions. Plan accordingly!</p>
-
-            {/* OSI Model Trick Image */}
-            <div className="mt-4 mb-2">
-              <p className="font-semibold text-foreground mb-2">🌐 OSI Model Trick — Easy Way to Remember All 7 Layers in Sequence:</p>
-              <div className="rounded-lg overflow-hidden border border-border max-w-lg bg-card">
-                <img
-                  src="/osi-model-trick.png"
-                  alt="OSI Model Easy Memory Trick by Priyal Kumar"
-                  className="w-full object-contain bg-white dark:invert"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                />
-              </div>
-              <p className="text-xs mt-1 text-muted-foreground italic">Trick by Priyal Kumar — Sequence: Application → Presentation → Session → Transport → Network → Data Link → Physical</p>
-            </div>
-
-            <p className="text-red-600 dark:text-red-400"><strong>⚠️ Important:</strong> Always maintain good presentation in exams — use 2 pens, underline important keywords, keep proper spacing after answers, and write sufficiently explained answers for better scoring. Cover every topic from the syllabus using playlists, notes, PYQs, YouTube, Google AI Mode, or any resource possible. Once every topic is understood properly, exams automatically become much easier.</p>
-            <p>✨ Best Wishes — <strong className="text-foreground">Priyal Kumar</strong></p>
-          </div>
-                  </div>
-                )}
               />
             </div>
           </div>
