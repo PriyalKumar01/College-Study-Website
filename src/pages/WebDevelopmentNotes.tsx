@@ -1,8 +1,8 @@
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { CollapsibleInstructionsBox } from '@/components/CollapsibleInstructionsBox';
 /** Web development full-stack learning notes and cheat sheets */
-import { PdfCardBadge } from '@/components/PdfCardBadge';
-import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
+import { deleteStaticItem, isStaticItemDeleted } from '@/lib/customSubjects';
 // Syllabus: full stack web development roadmap and project guides
 import { useCommunityNotes } from '@/hooks/useCommunityNotes';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,7 +21,7 @@ const WebDevelopmentNotes = () => {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
-  const { data: communityNotes, refetch: refreshNotes } = useCommunityNotes('webdev');
+  const { data: communityNotes, deletedStaticItems, refetch: refreshNotes } = useCommunityNotes('webdev');
 
   const handleDeleteCommunityNote = async (id: string, fileName: string) => {
     if (!user || !isOwner) return;
@@ -61,7 +61,7 @@ const WebDevelopmentNotes = () => {
   ];
 
   const allNotes: any[] = [
-    ...staticNotes,
+    ...staticNotes.filter(n => !isStaticItemDeleted('note', 'webdev', n.url, deletedStaticItems)),
     ...(communityNotes || []).map(cn => ({
       id: cn.id,
       title: cn.title,
@@ -69,9 +69,22 @@ const WebDevelopmentNotes = () => {
       isCommunity: true,
       fileName: cn.file_name,
       uploadedBy: cn.uploaded_by,
-      userName: cn.user_name
+      userName: cn.user_name,
+      materialType: cn.material_type,
     }))
   ];
+
+  const handleDeleteStaticNote = async (note: any) => {
+    if (!user || !isOwner || !note?.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem('note', 'webdev', note.url, note.title, 'Web Development Notes', user);
+    if (ok) {
+      toast({ title: 'Removed', description: `"${note.title}" removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: 'Error', description: 'Could not remove link.', variant: 'destructive' });
+    }
+  };
 
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
 
@@ -116,45 +129,12 @@ const WebDevelopmentNotes = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05, duration: 0.3 }}
             >
-              <div className="group border border-border bg-card hover:border-foreground/30 rounded-xl p-4 transition-all duration-300 hover:shadow-md flex flex-col h-full relative">
-                <RecommendationBadge note={note} isOwner={isOwner} />
-                <div className="flex items-center gap-2 mb-3 pr-20">
-                  <PdfCardBadge />
-                  {note.isCommunity && (
-                    <span className="text-[10px] font-bold tracking-wider uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50">Community</span>
-                  )}
-                </div>
-                <h3 className="font-semibold text-foreground text-sm leading-tight flex-1 mb-4">{note.title}</h3>
-                {note.userName && (
-                  <p className="text-[10px] text-muted-foreground mb-3">Uploaded by: {note.userName}</p>
-                )}
-                <div className="flex gap-2">
-                  <button
-                            onClick={() => viewInBrowser(note.url)}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                            disabled={note.url === '#'}
-                          >
-                            <Eye className="h-3.5 w-3.5" /> View
-                          </button>
-                          <button
-                            onClick={() => handleDownload(note.url, note.title)}
-                            className="inline-flex items-center justify-center p-2 rounded border border-foreground/20 hover:bg-muted transition-colors cursor-pointer"
-                            disabled={note.url === '#'}
-                            title="Download PDF"
-                          >
-                            <Download className="h-3.5 w-3.5 text-foreground" />
-                          </button>
-                          {note.isCommunity && isOwner && (
-                            <button
-                              onClick={() => handleDeleteCommunityNote(note.id, note.fileName || '')}
-                              className="inline-flex items-center justify-center p-2 rounded border border-red-200 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-                              title="Delete material"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                </div>
-              </div>
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName || '')}
+                onDeleteStatic={(n) => handleDeleteStaticNote(n)}
+              />
             </motion.div>
           ))}
         </div>
