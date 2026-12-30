@@ -57,13 +57,22 @@ import { SubjectShareButton } from '@/components/SubjectShareButton';
 import { useSubjectAutoScroll } from '@/hooks/useSubjectAutoScroll';
 import { smartDownload, viewInBrowser } from '@/lib/downloadUtils';
 import { RecommendationBadge } from '@/components/RecommendationBadge';
+import { NoteResourceCard } from '@/components/NoteResourceCard';
 import { deleteNoteCompletely } from '@/lib/noteDeletion';
 import { formatDisplayNoteTitle } from '@/utils/firstYearTitleUtils';
 import { PdfCardBadge } from '@/components/PdfCardBadge';
 import { BranchSyllabusCard } from '@/components/BranchSyllabusCard';
 import { SubjectSyllabusHeaderActions } from '@/components/SubjectSyllabusHeaderActions';
 import { SubjectPlaylistSection } from '@/components/SubjectPlaylistSection';
-import { attachDynamicPlaylists, extractDynamicSubjects } from '@/lib/customSubjects';
+import {
+  attachDynamicPlaylists,
+  buildMergedRenamedMap,
+  deleteStaticItem,
+  extractDynamicSubjects,
+  isStaticItemDeleted,
+  isSubjectDeleted,
+  resolveRenamedSubject,
+} from '@/lib/customSubjects';
 import { matchesSubject } from '@/utils/subjectMatcher';
 import { parseInstructionsPayload } from '@/components/admin/InstructionsEditorFields';
 
@@ -197,7 +206,17 @@ const FirstYearNotes = () => {
   };
 
   // Fetch community notes for all 1st year semester tags so no uploads are missed
-  const { data: communityNotes, customSubjects: remoteCustomSubjects, deletedSubjects: remoteDeletedSubjects, syllabi, instructions, playlists: communityPlaylists, refetch: refreshNotes } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
+  const {
+    data: communityNotes,
+    customSubjects: remoteCustomSubjects,
+    deletedSubjects: remoteDeletedSubjects,
+    renamedSubjects: remoteRenamedSubjects,
+    deletedStaticItems,
+    syllabi,
+    instructions,
+    playlists: communityPlaylists,
+    refetch: refreshNotes,
+  } = useCommunityNotes('btech', FIRST_YEAR_SEMESTER_TAGS);
 
 
   const staticSubjects: Subject[] = [
@@ -493,8 +512,8 @@ const FirstYearNotes = () => {
     {
       id: 'civil',
       code: 'DCE201',
-      name: 'Environmental Science & Engineering (EES / Civil)',
-      fullName: 'Environmental Science & Engineering / Civil Engineering Fundamentals',
+      name: 'Environmental and Ecological Sustainability (EES / Civil)',
+      fullName: 'Environmental and Ecological Sustainability / Environmental Science & Civil Engineering Fundamentals',
       category: 'engineering',
       icon: '🌱',
       color: 'bg-emerald-600',
@@ -808,10 +827,29 @@ const FirstYearNotes = () => {
 
   // Combine static and community notes + dynamic custom subjects
   const subjects: Subject[] = useMemo(() => {
-    const dynamicSubs: Subject[] = extractDynamicSubjects(allCommunityNotes, staticSubjects, remoteCustomSubjects, {
+    const renamedMap = buildMergedRenamedMap(remoteRenamedSubjects);
+    const activeStatic = staticSubjects
+      .filter(s => {
+        const resolved = resolveRenamedSubject(s.name, renamedMap);
+        return (
+          !isSubjectDeleted(s.name, 'btech', 'ALL-First Year (All Subjects)', 'ALL', remoteDeletedSubjects) &&
+          !isSubjectDeleted(resolved, 'btech', 'ALL-First Year (All Subjects)', 'ALL', remoteDeletedSubjects)
+        );
+      })
+      .map(s => ({
+        ...s,
+        name: resolveRenamedSubject(s.name, renamedMap),
+        notes: (s.notes || []).filter(
+          n => !isStaticItemDeleted('note', 'ALL-First Year (All Subjects)', n.url, deletedStaticItems)
+        ),
+      }));
+
+    const dynamicSubs: Subject[] = extractDynamicSubjects(allCommunityNotes, activeStatic, remoteCustomSubjects, {
       category: 'btech',
       semester: 'ALL-First Year (All Subjects)',
       branch: 'ALL',
+      deletedSubjects: remoteDeletedSubjects,
+      renamedSubjects: remoteRenamedSubjects,
     }).map(ds => ({
       id: ds.id,
       name: ds.name,
@@ -823,7 +861,7 @@ const FirstYearNotes = () => {
       notes: [],
     }));
 
-    const merged = [...staticSubjects, ...dynamicSubs].map(sub => {
+    const merged = [...activeStatic, ...dynamicSubs].map(sub => {
       const matchedCommunityNotes = allCommunityNotes
         .filter(cn => {
           const s = (cn.subject || '').toLowerCase().trim();
@@ -874,13 +912,16 @@ const FirstYearNotes = () => {
           materialType: cn.material_type
         }));
 
+      const existingUrls = new Set((sub.notes || []).map(n => n.url).filter(Boolean));
+      const uniqueCommunity = matchedCommunityNotes.filter(n => !existingUrls.has(n.url));
+
       return {
         ...sub,
-        notes: [...sub.notes, ...matchedCommunityNotes]
+        notes: [...sub.notes, ...uniqueCommunity]
       };
     });
     return attachDynamicPlaylists(merged, communityPlaylists);
-  }, [allCommunityNotes, remoteCustomSubjects, communityPlaylists]);
+  }, [allCommunityNotes, remoteCustomSubjects, remoteDeletedSubjects, remoteRenamedSubjects, deletedStaticItems, communityPlaylists]);
 
   useSubjectAutoScroll(subjects, (matched) => {
     if (matched.id) {
@@ -1116,6 +1157,25 @@ const FirstYearNotes = () => {
     }
   };
 
+  const handleDeleteStaticNote = async (note: NoteItem, subjectName?: string) => {
+    if (!user || !isOwner || !note.url) return;
+    if (!window.confirm(`Remove pre-existing Google Drive link "${note.title}" for all students?`)) return;
+    const ok = await deleteStaticItem(
+      'note',
+      'ALL-First Year (All Subjects)',
+      note.url,
+      note.title,
+      subjectName || 'Notes',
+      user
+    );
+    if (ok) {
+      toast({ title: "Removed", description: `"${note.title}" has been removed from this page.` });
+      refreshNotes();
+    } else {
+      toast({ title: "Failed to remove", description: "Please try again.", variant: 'destructive' });
+    }
+  };
+
   const handleDownload = (url: string, title: string) => smartDownload(url, title);
 
   // Exact 3 tabs as requested: All Subjects, Computing & Python, PYQs & Assignments
@@ -1204,73 +1264,14 @@ const FirstYearNotes = () => {
             notes={subject.notes}
             separatePyqs={!(subject.id === 'pyqs' || subject.name?.toLowerCase().includes('previous year') || subject.name?.toLowerCase().includes('pyq'))}
             gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-            renderCard={(note: any, index: number) => (
-              <div className="group border border-border bg-card hover:border-sky-300/80 hover:bg-sky-50/40 dark:hover:border-sky-800/80 dark:hover:bg-sky-950/20 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md hover:shadow-sky-500/5 flex flex-col justify-between gap-3 h-full relative">
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          {note.isCommunity && isOwner && (
-                            <button
-                              type="button"
-                              className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
-                              onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
-                              title="Delete material"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          <PdfCardBadge />
-                          {note.isCommunity && (
-                            <span className="text-[10px] font-bold tracking-wide uppercase bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 whitespace-nowrap">
-                              Community
-                            </span>
-                          )}
-                          {note.materialType && (
-                            <span className="text-[10px] font-bold tracking-wide uppercase bg-amber-500/10 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 whitespace-nowrap">
-                              {note.materialType === 'pyqs'
-                                ? 'PYQ'
-                                : note.materialType === 'assignments'
-                                  ? 'Assignment'
-                                  : note.materialType === 'book'
-                                    ? 'Book'
-                                    : note.materialType === 'practical_file'
-                                      ? 'Lab File'
-                                      : 'Notes'}
-                            </span>
-                          )}
-                        </div>
-                        <RecommendationBadge note={note} isOwner={isOwner} inline />
-                      </div>
-                      <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                        {formatDisplayNoteTitle(note.title)}
-                      </h3>
-                    </div>
-
-                    <div className="mt-auto pt-2.5 border-t border-border/60 space-y-2">
-                      {note.userName && (
-                        <p className="text-[10px] text-muted-foreground truncate">
-                          Uploaded by: {note.userName}
-                        </p>
-                      )}
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => viewInBrowser(note.url)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-md bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                          disabled={note.url === '#'}
-                        >
-                          <Eye className="h-3.5 w-3.5" /> View
-                        </button>
-                        <button
-                          onClick={() => handleDownload(note.url, note.title)}
-                          className="inline-flex items-center justify-center p-2 rounded-md border border-border hover:bg-muted transition-colors cursor-pointer"
-                          disabled={note.url === '#'}
-                          title="Download PDF"
-                        >
-                          <Download className="h-3.5 w-3.5 text-foreground" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+            renderCard={(note: any) => (
+              <NoteResourceCard
+                note={note}
+                isOwner={isOwner}
+                formatTitle={formatDisplayNoteTitle}
+                onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                onDeleteStatic={(n) => handleDeleteStaticNote(n, subject.name)}
+              />
             )}
           />
           )}
@@ -1612,56 +1613,19 @@ const FirstYearNotes = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredAssignmentNotes.map((note, index) => (
                 <motion.div
-                  key={note.id || index}
+                  key={note.id || note.url || index}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02, duration: 0.25 }}
                 >
-                  <div className="border border-border bg-card hover:border-amber-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          {note.isCommunity && isOwner && (
-                            <button
-                              type="button"
-                              className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
-                              onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
-                              title="Delete material"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          <PdfCardBadge />
-                          <span className="text-[10px] font-bold tracking-wide uppercase bg-muted text-muted-foreground px-1.5 py-0.5 rounded whitespace-nowrap">
-                            Assignment
-                          </span>
-                        </div>
-                        <RecommendationBadge note={note} isOwner={isOwner} inline />
-                      </div>
-
-                      <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                        {formatDisplayNoteTitle(note.title)}
-                      </h3>
-                    </div>
-
-                    <div className="flex gap-2 mt-auto pt-2.5 border-t border-border/60">
-                      <button
-                        onClick={() => viewInBrowser(note.url)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-md bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                        disabled={note.url === '#'}
-                      >
-                        <Eye className="h-3.5 w-3.5" /> View
-                      </button>
-                      <button
-                        onClick={() => handleDownload(note.url, note.title)}
-                        className="inline-flex items-center justify-center p-2 rounded-md border border-border hover:bg-muted transition-colors cursor-pointer"
-                        disabled={note.url === '#'}
-                        title="Download PDF"
-                      >
-                        <Download className="h-3.5 w-3.5 text-foreground" />
-                      </button>
-                    </div>
-                  </div>
+                  <NoteResourceCard
+                    note={note}
+                    isOwner={isOwner}
+                    defaultTypeLabel="Assignment"
+                    formatTitle={formatDisplayNoteTitle}
+                    onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                    onDeleteStatic={(n) => handleDeleteStaticNote(n, 'Assignments - All Subjects')}
+                  />
                 </motion.div>
               ))}
             </div>
@@ -1742,56 +1706,19 @@ const FirstYearNotes = () => {
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-4">
                             {group.items.map((note, idx) => (
                               <motion.div
-                                key={note.id || idx}
+                                key={note.id || note.url || idx}
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.02, duration: 0.2 }}
                               >
-                                <div className="border border-border bg-card hover:border-indigo-400/80 rounded-lg p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 h-full relative">
-                                  <div className="flex-1 flex flex-col">
-                                    <div className="flex items-start justify-between gap-2 mb-2.5 min-h-[26px]">
-                                      <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                                        {note.isCommunity && isOwner && (
-                                          <button
-                                            type="button"
-                                            className="inline-flex items-center justify-center text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-950/30 p-1 rounded-md border border-red-200/70 dark:border-red-900/50 transition-colors cursor-pointer shrink-0"
-                                            onClick={() => handleDeleteCommunityNote(note.id!, note.fileName, note.url)}
-                                            title="Delete material"
-                                          >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                          </button>
-                                        )}
-                                        <PdfCardBadge />
-                                        <span className="text-[10px] font-bold tracking-wide uppercase bg-red-500/10 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 whitespace-nowrap">
-                                          PYQ Paper
-                                        </span>
-                                      </div>
-                                      <RecommendationBadge note={note} isOwner={isOwner} inline />
-                                    </div>
-
-                                    <h4 className="font-semibold text-foreground text-sm leading-snug line-clamp-2" title={note.title}>
-                                      {formatDisplayNoteTitle(note.title)}
-                                    </h4>
-                                  </div>
-
-                                  <div className="flex gap-2 mt-auto pt-2.5 border-t border-border/60">
-                                    <button
-                                      onClick={() => viewInBrowser(note.url)}
-                                      className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider uppercase py-2 px-3 rounded-md bg-foreground text-background hover:opacity-85 transition-opacity cursor-pointer"
-                                      disabled={note.url === '#'}
-                                    >
-                                      <Eye className="h-3.5 w-3.5" /> View
-                                    </button>
-                                    <button
-                                      onClick={() => handleDownload(note.url, note.title)}
-                                      className="inline-flex items-center justify-center p-2 rounded-md border border-border hover:bg-muted transition-colors cursor-pointer"
-                                      disabled={note.url === '#'}
-                                      title="Download PDF"
-                                    >
-                                      <Download className="h-3.5 w-3.5 text-foreground" />
-                                    </button>
-                                  </div>
-                                </div>
+                                <NoteResourceCard
+                                  note={note}
+                                  isOwner={isOwner}
+                                  defaultTypeLabel="PYQ"
+                                  formatTitle={formatDisplayNoteTitle}
+                                  onDeleteCommunity={(n) => handleDeleteCommunityNote(n.id!, n.fileName, n.url)}
+                                  onDeleteStatic={(n) => handleDeleteStaticNote(n, 'Previous Year Questions (PYQs)')}
+                                />
                               </motion.div>
                             ))}
                           </div>
