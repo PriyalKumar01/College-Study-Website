@@ -16,11 +16,15 @@ const RENAMED_SUBJECTS_STORAGE_KEY = 'studyhub_renamed_subjects_v1';
 const DELETED_SUBJECTS_STORAGE_KEY = 'studyhub_deleted_subjects_v1';
 const DELETED_STATIC_ITEMS_STORAGE_KEY = 'studyhub_deleted_static_items_v1';
 
+export function normalizeSubjectText(raw: string): string {
+  return (raw || '').replace(/\s+/g, ' ').trim();
+}
+
 export function parseSubjectNameAndCode(
   raw: string,
   fallbackFullName?: string
 ): { name: string; code: string } {
-  const trimmed = (raw || '').trim();
+  const trimmed = normalizeSubjectText(raw);
   if (!trimmed) return { name: '', code: '' };
 
   // Format 1: "Subject Name -- CODE"
@@ -58,12 +62,12 @@ export function parseSubjectNameAndCode(
 }
 
 export function formatSubjectWithCode(name: string, code?: string): string {
-  const cleanName = (name || '').trim();
-  const cleanCode = (code || '').trim();
+  const cleanName = normalizeSubjectText(name);
+  const cleanCode = normalizeSubjectText(code || '');
   if (!cleanName) return '';
   if (!cleanCode) return cleanName;
   const parsed = parseSubjectNameAndCode(cleanName);
-  const base = parsed.name || cleanName;
+  const base = normalizeSubjectText(parsed.name || cleanName);
   if (base.toLowerCase().endsWith(`(${cleanCode.toLowerCase()})`)) {
     return base;
   }
@@ -198,15 +202,132 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
     curatedNotes: [],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
+  // ── 4th Semester Common Technology Subjects ──
+  {
+    id: 'mat',
+    canonicalName: 'Modern Analytical Techniques',
+    defaultCode: 'NCY 202',
+    aliases: [
+      'modern analytical techniques',
+      'modern analytical techniques (mat)',
+      'mat',
+      'ncy 202',
+    ],
+    branches: ['BE', 'CHE', 'LFT', 'OT', 'PL', 'PT'],
+    dbSemesters: [
+      'BE-4th Semester',
+      'CHE-4th Semester',
+      'LFT-4th Semester',
+      'OT-4th Semester',
+      'PL-4th Semester',
+      'PT-4th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+  {
+    id: 'conm',
+    canonicalName: 'Computer Oriented Numerical Methods',
+    defaultCode: 'NMA 204',
+    aliases: [
+      'computer oriented numerical methods',
+      'computer oriented numericals method',
+      'computer oriented numerical method',
+      'conm notes',
+      'conm',
+      'nma 204',
+    ],
+    branches: ['BE', 'CHE', 'LFT', 'OT', 'PL', 'PT', 'BSMS'],
+    dbSemesters: [
+      'BE-4th Semester',
+      'CHE-4th Semester',
+      'LFT-4th Semester',
+      'OT-4th Semester',
+      'PL-4th Semester',
+      'PT-4th Semester',
+      'BSMS-4th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+  {
+    id: 'hto',
+    canonicalName: 'Heat Transfer Operations',
+    defaultCode: 'NCT 202',
+    aliases: [
+      'heat transfer operations',
+      'heat transfer operation',
+      'heat transfer operations (hto)',
+      'process heat transfer',
+      'hto',
+      'pht',
+      'nct 202',
+      'nct 206',
+    ],
+    branches: ['BE', 'CHE', 'LFT', 'ME', 'OT', 'PL', 'PT'],
+    dbSemesters: [
+      'BE-4th Semester',
+      'CHE-4th Semester',
+      'LFT-4th Semester',
+      'ME-4th Semester',
+      'OT-4th Semester',
+      'PL-4th Semester',
+      'PT-4th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+  {
+    id: 'cet',
+    canonicalName: 'Chemical Engineering Thermodynamics',
+    defaultCode: 'NCT 204',
+    aliases: [
+      'chemical engineering thermodynamics',
+      'chemical engg. thermodynamics',
+      'chemical engg thermodynamics',
+      'cet',
+      'nct 204',
+    ],
+    branches: ['BE', 'LFT', 'OT', 'PL', 'PT'],
+    dbSemesters: [
+      'BE-4th Semester',
+      'LFT-4th Semester',
+      'OT-4th Semester',
+      'PL-4th Semester',
+      'PT-4th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
+  {
+    id: 'biochemistry-4th',
+    canonicalName: 'Biochemistry',
+    defaultCode: 'NBE 202',
+    aliases: [
+      'biochemistry',
+      'nbe 202',
+    ],
+    branches: ['BE', 'BT'],
+    dbSemesters: [
+      'BE-4th Semester',
+      'BT-4th Semester',
+    ],
+    curatedNotes: [],
+    curatedPlaylists: { detailed: [], oneshot: [] },
+  },
 ];
 
 export function findSharedCommonSubject(
-  subjectNameOrId: string
+  subjectNameOrId: string,
+  dbSemester?: string
 ): SharedCommonSubjectDef | undefined {
   if (!subjectNameOrId) return undefined;
   const base = getSubjectBaseName(subjectNameOrId);
-  const rawLower = subjectNameOrId.trim().toLowerCase();
-  return SHARED_COMMON_SUBJECTS.find(
+  const rawLower = normalizeSubjectText(subjectNameOrId).toLowerCase();
+  const candidates = dbSemester
+    ? SHARED_COMMON_SUBJECTS.filter((def) => def.dbSemesters.includes(dbSemester.trim()))
+    : SHARED_COMMON_SUBJECTS;
+  return candidates.find(
     (def) =>
       def.id === rawLower ||
       def.aliases.includes(base) ||
@@ -241,12 +362,16 @@ export function isRowMatchingSharedDefs(
   if (!row || !row.subject || !row.semester) return false;
   if (
     row.material_type === 'subject_deleted' ||
+    row.material_type === 'subject_renamed' ||
     row.material_type === 'subject_placeholder' ||
     row.material_type === 'static_syllabus_deleted' ||
     row.material_type === 'static_note_deleted' ||
-    row.material_type === 'syllabus' ||
     row.material_type === 'instructions'
   ) {
+    return false;
+  }
+  // Exclude overall branch-level syllabus; allow subject-specific syllabi to sync across linked branches
+  if (row.material_type === 'syllabus' && row.subject.trim().toLowerCase() === 'syllabus') {
     return false;
   }
   return sharedDefs.some((def) => {
@@ -339,6 +464,7 @@ export async function findSimilarSubjectsAcrossCatalog(
       .select('subject, semester, material_type, description, file_url')
       .eq('status', 'approved')
       .neq('material_type', 'subject_deleted')
+      .neq('material_type', 'subject_renamed')
       .neq('material_type', 'static_syllabus_deleted')
       .neq('material_type', 'static_note_deleted')
       .neq('material_type', 'syllabus')
@@ -502,6 +628,9 @@ export function getDbSemester(
   }
   if (category === 'bpharma') {
     return sem ? (sem.startsWith('BPHARMA-') ? sem : `BPHARMA-${sem}`) : 'bpharma';
+  }
+  if (category === 'bba') {
+    return sem ? (sem.startsWith('BBA-') ? sem : `BBA-${sem}`) : 'bba';
   }
   if (category === 'mba') {
     return sem ? (sem.startsWith('MBA-') ? sem : `MBA-${sem}`) : 'mba';
@@ -867,7 +996,7 @@ export async function saveCustomSubject(
   }
 }
 
-const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions', 'playlist', 'subject_deleted']);
+const RESERVED_SUBJECT_TYPES = new Set(['pyqs', 'assignments', 'syllabus', 'instructions', 'playlist', 'subject_deleted', 'subject_renamed']);
 
 const ALL_OE_COURSE_NAMES = new Set(
   [...ALL_OPEN_ELECTIVE_I_SUBJECTS, ...OPEN_ELECTIVE_II_SUBJECTS, ...OPEN_ELECTIVE_III_SUBJECTS].map((oe) => oe.name.trim().toLowerCase())
@@ -917,21 +1046,87 @@ function isReservedSubjectName(name: string): boolean {
   );
 }
 
+export function buildMergedRenamedMap(remoteRenamedRows?: any[]): Record<string, string> {
+  const merged: Record<string, string> = {};
+  const assignChain = (fromRaw: string, toRaw: string) => {
+    const from = normalizeSubjectText(fromRaw);
+    const to = normalizeSubjectText(toRaw);
+    if (!from || !to || from === to) return;
+    Object.keys(merged).forEach((k) => {
+      if (normalizeSubjectText(merged[k]).toLowerCase() === from.toLowerCase()) {
+        merged[k] = to;
+      }
+    });
+    merged[from] = to;
+  };
+
+  if (typeof window !== 'undefined') {
+    const localMap = getRenamedSubjectsMap();
+    Object.entries(localMap).forEach(([k, v]) => assignChain(k, v));
+  }
+
+  // Remote Supabase subject_renamed rows take precedence & sync across all devices
+  if (Array.isArray(remoteRenamedRows) && remoteRenamedRows.length > 0) {
+    const sorted = [...remoteRenamedRows].sort(
+      (a, b) => new Date(a?.uploaded_at || 0).getTime() - new Date(b?.uploaded_at || 0).getTime()
+    );
+    sorted.forEach((row) => {
+      if (row?.subject && row?.description) {
+        assignChain(String(row.subject), String(row.description));
+      }
+    });
+  }
+
+  return merged;
+}
+
+export function resolveRenamedSubject(
+  rawName: string,
+  renamedMap: Record<string, string>
+): string {
+  const normalized = normalizeSubjectText(rawName);
+  if (!normalized) return rawName;
+  if (renamedMap[rawName]) return renamedMap[rawName];
+  if (renamedMap[normalized]) return renamedMap[normalized];
+  const lower = normalized.toLowerCase();
+  const baseLower = getSubjectBaseName(normalized);
+  for (const [oldKey, newVal] of Object.entries(renamedMap)) {
+    const okNorm = normalizeSubjectText(oldKey).toLowerCase();
+    if (okNorm === lower) return newVal;
+    if (baseLower && okNorm === baseLower) return newVal;
+  }
+  return normalized;
+}
+
 // Extracts dynamic custom subjects created by owner or uploaded through community
 export function extractDynamicSubjects(
   communityNotes: any[] | undefined,
   staticSubjects: any[],
   customPlaceholders?: any[],
-  context?: { category: string; semester?: string; branch?: string; deletedSubjects?: any[] }
+  context?: {
+    category: string;
+    semester?: string;
+    branch?: string;
+    deletedSubjects?: any[];
+    renamedSubjects?: any[];
+  }
 ): any[] {
   const customMap = new Map<string, any>();
-  const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
   const remoteDeleted = context?.deletedSubjects || ((communityNotes as any)?.__deletedSubjects as any[] | undefined);
+  const remoteRenamed = context?.renamedSubjects || ((communityNotes as any)?.__renamedSubjects as any[] | undefined);
+  const renamedMap = buildMergedRenamedMap(remoteRenamed);
+
+  // Resolve static subject names through rename map BEFORE deduplicating dynamic subjects
+  // so renaming a static subject (e.g. Pigments Lab -> CONM LAB FILE) never leaves both cards!
+  const effectiveStaticSubjects = staticSubjects.map((sub) => {
+    const resolved = resolveRenamedSubject(sub.name, renamedMap);
+    return resolved !== sub.name ? { ...sub, name: resolved } : sub;
+  });
 
   const addCandidate = (rawSubject: string, description?: string) => {
-    const original = (rawSubject || '').trim();
+    const original = normalizeSubjectText(rawSubject || '');
     if (!original) return;
-    const resolvedName = renamedMap[original] || original;
+    const resolvedName = resolveRenamedSubject(original, renamedMap);
     if (isReservedSubjectName(resolvedName)) return;
     if (context?.category && isSubjectCrossCategoryMismatch(resolvedName, context.category)) return;
     if (
@@ -941,7 +1136,7 @@ export function extractDynamicSubjects(
       return;
     }
 
-    const isAlreadyStatic = staticSubjects.some(sub =>
+    const isAlreadyStatic = effectiveStaticSubjects.some((sub) =>
       matchesSubject(resolvedName, sub.name, sub.id) ||
       matchesSubject(original, sub.name, sub.id)
     );
@@ -959,6 +1154,12 @@ export function extractDynamicSubjects(
         notes: [],
         isCustom: true,
       });
+    } else {
+      // Prefer the entry that carries a course code if existing lacks one
+      const existing = customMap.get(key);
+      if (!parseSubjectNameAndCode(existing.name).code && parseSubjectNameAndCode(resolvedName).code) {
+        existing.name = resolvedName;
+      }
     }
   };
 
@@ -985,12 +1186,26 @@ export function extractDynamicSubjects(
     localSubs.forEach(ls => addCandidate(ls.name, ls.fullName));
   }
 
-  return Array.from(customMap.values());
+  // Final fuzzy deduplication pass among dynamic subjects themselves (e.g. "CONM" vs "CONM (NMA 204)")
+  const deduped: any[] = [];
+  for (const item of customMap.values()) {
+    const existingIdx = deduped.findIndex((d) => matchesSubject(item.name, d.name, d.id));
+    if (existingIdx === -1) {
+      deduped.push(item);
+    } else {
+      const existing = deduped[existingIdx];
+      if (!parseSubjectNameAndCode(existing.name).code && parseSubjectNameAndCode(item.name).code) {
+        deduped[existingIdx] = item;
+      }
+    }
+  }
+  return deduped;
 }
 
 export function attachDynamicPlaylists<T extends { id: string; name: string; playlists?: any; notes?: any[] }>(
   subjects: T[],
-  dynamicPlaylists?: any[]
+  dynamicPlaylists?: any[],
+  dbSemester?: string
 ): T[] {
   const safePlaylists = Array.isArray(dynamicPlaylists) ? dynamicPlaylists : [];
 
@@ -1006,9 +1221,11 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
         .filter(Boolean)
     );
 
-    // Inject curated notes & playlists for shared common subjects (e.g. Entrepreneurship across BSMS/BE/CHE/FT/LFT/PT/PL/OT)
+    // Inject curated notes & playlists for shared common subjects (scoped by dbSemester when provided)
     let nextNotes = sub.notes;
-    const sharedDef = findSharedCommonSubject(sub.name) || findSharedCommonSubject(sub.id);
+    const sharedDef =
+      findSharedCommonSubject(sub.name, dbSemester) ||
+      findSharedCommonSubject(sub.id, dbSemester);
     if (sharedDef) {
       const existingNotesArr = Array.isArray(sub.notes) ? sub.notes : [];
       const existingNoteUrls = new Set(existingNotesArr.map((n: any) => (n?.url || '').trim()).filter(Boolean));
@@ -1107,40 +1324,68 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
     branch?: string;
     playlists?: any[];
     deletedSubjects?: any[];
+    renamedSubjects?: any[];
+    deletedStaticItems?: any[];
     isSpecialSubject?: (sub: T) => boolean;
     customMatcher?: (cn: any, sub: T) => boolean;
     mapNote?: (cn: any) => any;
   }
 ): T[] {
   const remoteDeleted = options?.deletedSubjects || ((communityNotes as any)?.__deletedSubjects as any[] | undefined);
+  const remoteRenamed = options?.renamedSubjects || ((communityNotes as any)?.__renamedSubjects as any[] | undefined);
+  const remoteDeletedStatic = options?.deletedStaticItems || ((communityNotes as any)?.__deletedStaticItems as any[] | undefined);
+  const dbSem = options?.category ? getDbSemester(options.category, options.semester, options.branch) : undefined;
   const context = options?.category
-    ? { category: options.category, semester: options.semester, branch: options.branch, deletedSubjects: remoteDeleted }
+    ? {
+        category: options.category,
+        semester: options.semester,
+        branch: options.branch,
+        deletedSubjects: remoteDeleted,
+        renamedSubjects: remoteRenamed,
+      }
     : undefined;
+
+  const renamedMap = buildMergedRenamedMap(remoteRenamed);
+
+  // Filter out deleted static subjects and apply renames BEFORE matching/deduplicating dynamic subjects
+  const activeStatic = staticSubjects
+    .filter(sub => {
+      const resolved = resolveRenamedSubject(sub.name, renamedMap);
+      return (
+        !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch, remoteDeleted) &&
+        !isSubjectDeleted(resolved, options?.category, options?.semester, options?.branch, remoteDeleted)
+      );
+    })
+    .map(sub => {
+      const renamed = resolveRenamedSubject(sub.name, renamedMap);
+      const filteredNotes = Array.isArray(sub.notes)
+        ? sub.notes.filter(
+            (n: any) => !isStaticItemDeleted('note', dbSem || options?.semester || '', n?.url || '', remoteDeletedStatic)
+          )
+        : sub.notes;
+      return { ...sub, name: renamed, notes: filteredNotes };
+    });
 
   const dynamicSubs = extractDynamicSubjects(
     communityNotes,
-    staticSubjects,
+    activeStatic,
     customPlaceholders,
     context
   );
 
-  const renamedMap = typeof window !== 'undefined' ? getRenamedSubjectsMap() : {};
-
-  // Filter out deleted static subjects and apply renames
-  const activeStatic = staticSubjects
-    .filter(sub => !isSubjectDeleted(sub.name, options?.category, options?.semester, options?.branch, remoteDeleted))
-    .map(sub => {
-      const renamed = renamedMap[sub.name];
-      return renamed ? { ...sub, name: renamed } : sub;
-    });
-
-  // Also inject curated notes & playlists for shared common subjects (e.g. Entrepreneurship across BSMS/BE/CHE/FT/LFT/PT/PL/OT)
+  // Also inject curated notes & playlists for shared common subjects (scoped to dbSem when available)
   const combined = [...activeStatic, ...(dynamicSubs as unknown as T[])].map((sub) => {
-    const sharedDef = findSharedCommonSubject(sub.name) || findSharedCommonSubject(sub.id);
+    const sharedDef =
+      findSharedCommonSubject(sub.name, dbSem) ||
+      findSharedCommonSubject(sub.id, dbSem);
     if (!sharedDef) return sub;
     const existingNotes = Array.isArray(sub.notes) ? sub.notes : [];
     const existingUrls = new Set(existingNotes.map((n: any) => (n?.url || '').trim()).filter(Boolean));
-    const extraCurated = sharedDef.curatedNotes.filter((cn) => !existingUrls.has(cn.url.trim()));
+    const extraCurated = sharedDef.curatedNotes.filter(
+      (cn) =>
+        !existingUrls.has(cn.url.trim()) &&
+        !isStaticItemDeleted('note', dbSem || options?.semester || '', cn.url, remoteDeletedStatic)
+    );
     const existingPl = (sub as any).playlists || { detailed: [], oneshot: [] };
     const plDetailed = [...(existingPl.detailed || [])];
     const plOneshot = [...(existingPl.oneshot || [])];
@@ -1232,7 +1477,52 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
   });
 
   const resolvedPlaylists = options?.playlists || ((communityNotes as any)?.__playlists as any[] | undefined);
-  return attachDynamicPlaylists(mergedWithNotes, resolvedPlaylists);
+  return attachDynamicPlaylists(mergedWithNotes, resolvedPlaylists, dbSem);
+}
+
+/**
+ * Convenience helper for branch semester pages: applies remote + local renames to staticSubjects,
+ * filters deleted subjects & deleted static Google Drive notes, merges dynamic subjects,
+ * deduplicates URLs, preserves materialType & branchSemester, and attaches playlists.
+ */
+export function buildBranchSubjects<T extends { id: string; name: string; notes: any[]; playlists?: any }>(
+  staticSubjects: T[],
+  communityNotes: any[] | undefined,
+  remoteCustomSubjects: any[] | undefined,
+  options: {
+    category: string;
+    semester: string;
+    branch: string;
+    deletedSubjects?: any[];
+    renamedSubjects?: any[];
+    deletedStaticItems?: any[];
+    playlists?: any[];
+    subjectPlaylists?: Record<string, any>;
+    isSpecialSubject?: (sub: T) => boolean;
+  }
+): T[] {
+  const hydratedStatic = staticSubjects.map((sub) => {
+    const basePl = (sub as any).playlists || options.subjectPlaylists?.[sub.id] || { detailed: [], oneshot: [] };
+    return {
+      ...sub,
+      playlists: {
+        detailed: [...(basePl.detailed || [])],
+        oneshot: [...(basePl.oneshot || [])],
+        ...(basePl.workshop ? { workshop: [...basePl.workshop] } : {}),
+      },
+    };
+  });
+
+  return mergeSubjectsWithDynamic(hydratedStatic, communityNotes, remoteCustomSubjects, {
+    category: options.category,
+    semester: options.semester,
+    branch: options.branch,
+    playlists: options.playlists,
+    deletedSubjects: options.deletedSubjects,
+    renamedSubjects: options.renamedSubjects,
+    deletedStaticItems: options.deletedStaticItems,
+    isSpecialSubject: options.isSpecialSubject,
+  });
 }
 
 export async function deleteCustomSubject(
@@ -1253,52 +1543,125 @@ export function getRenamedSubjectsMap(): Record<string, string> {
 
 export async function saveRenamedSubject(
   oldName: string,
-  newName: string
+  newName: string,
+  context?: {
+    category?: string;
+    semester?: string;
+    branch?: string;
+    user?: any;
+  }
 ): Promise<void> {
   try {
-    const trimmedOld = oldName.trim();
-    const trimmedNew = newName.trim();
+    const trimmedOld = normalizeSubjectText(oldName);
+    const trimmedNew = normalizeSubjectText(newName);
     if (!trimmedOld || !trimmedNew || trimmedOld === trimmedNew) return;
 
-    // Save to localStorage (update chained renames too)
+    // 1. Save to localStorage (update chained renames too)
     const raw = localStorage.getItem(RENAMED_SUBJECTS_STORAGE_KEY);
     const map: Record<string, string> = raw ? JSON.parse(raw) : {};
     Object.keys(map).forEach(k => {
-      if (map[k] === trimmedOld) {
+      if (normalizeSubjectText(map[k]).toLowerCase() === trimmedOld.toLowerCase()) {
         map[k] = trimmedNew;
       }
     });
     map[trimmedOld] = trimmedNew;
     localStorage.setItem(RENAMED_SUBJECTS_STORAGE_KEY, JSON.stringify(map));
 
-    // Also update any custom subjects with this name
+    // 2. Also update any custom subjects with this name
     const customRaw = localStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY);
     if (customRaw) {
       const customParsed: Record<string, SubjectInfo[]> = JSON.parse(customRaw);
       Object.keys(customParsed).forEach(k => {
         customParsed[k] = customParsed[k].map(sub =>
-          sub.name === trimmedOld ? { ...sub, name: trimmedNew, fullName: trimmedNew } : sub
+          normalizeSubjectText(sub.name).toLowerCase() === trimmedOld.toLowerCase()
+            ? { ...sub, name: trimmedNew, fullName: trimmedNew }
+            : sub
         );
       });
       localStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(customParsed));
     }
 
-    // Sync with Supabase notes table if online
+    // 3. Sync with Supabase notes table + persist cross-device `subject_renamed` marker
     try {
-      await (supabase as any)
+      const dbSem = context?.semester
+        ? getDbSemester(context.category || 'btech', context.semester, context.branch)
+        : undefined;
+
+      let updateNotesQuery = (supabase as any)
         .from('notes')
         .update({ subject: trimmedNew })
-        .eq('subject', trimmedOld)
-        .neq('material_type', 'subject_placeholder');
-      await (supabase as any)
+        .eq('subject', oldName.trim())
+        .neq('material_type', 'subject_placeholder')
+        .neq('material_type', 'subject_renamed')
+        .neq('material_type', 'subject_deleted');
+      if (dbSem) {
+        updateNotesQuery = updateNotesQuery.eq('semester', dbSem);
+      }
+      await updateNotesQuery;
+
+      let updatePlaceholderQuery = (supabase as any)
         .from('notes')
         .update({
           subject: trimmedNew,
           title: `[SUBJECT] ${trimmedNew}`,
           description: trimmedNew,
         })
-        .eq('subject', trimmedOld)
+        .eq('subject', oldName.trim())
         .eq('material_type', 'subject_placeholder');
+      if (dbSem) {
+        updatePlaceholderQuery = updatePlaceholderQuery.eq('semester', dbSem);
+      }
+      await updatePlaceholderQuery;
+
+      // Update any existing chained subject_renamed markers pointing to oldName
+      if (dbSem) {
+        await (supabase as any)
+          .from('notes')
+          .update({ description: trimmedNew })
+          .eq('semester', dbSem)
+          .eq('material_type', 'subject_renamed')
+          .ilike('description', trimmedOld);
+      }
+
+      // Persist cross-device subject_renamed marker so EVERY device/browser applies the rename to static subjects
+      let currentUser = context?.user;
+      if (!currentUser) {
+        const { data: authData } = await supabase.auth.getUser();
+        currentUser = authData?.user ?? null;
+      }
+      if (currentUser && dbSem) {
+        const { data: existingMarker } = await supabase
+          .from('notes')
+          .select('id')
+          .eq('semester', dbSem)
+          .eq('material_type', 'subject_renamed')
+          .ilike('subject', trimmedOld)
+          .limit(1);
+
+        if (existingMarker && existingMarker.length > 0) {
+          await (supabase as any)
+            .from('notes')
+            .update({ description: trimmedNew })
+            .eq('id', existingMarker[0].id);
+        } else {
+          await supabase.from('notes').insert({
+            title: `[RENAMED_SUBJECT] ${trimmedOld}`.slice(0, 200),
+            subject: trimmedOld,
+            semester: dbSem,
+            material_type: 'subject_renamed',
+            file_url: '#',
+            file_name: 'subject.renamed',
+            description: trimmedNew,
+            status: 'approved',
+            approved: true,
+            approved_at: new Date().toISOString(),
+            uploaded_by: currentUser.id,
+            user_email: currentUser.email || 'admin@studyhub.com',
+            user_name: currentUser.user_metadata?.first_name || currentUser.email?.split('@')[0] || 'Owner',
+          });
+        }
+      }
+
       clearCachePrefix('notes');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('studyhub_notes_updated'));
