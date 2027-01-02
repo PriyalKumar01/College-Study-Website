@@ -1075,6 +1075,11 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     setUploadQueue(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
   };
 
+  const removeQueueItem = (id: string) => {
+    if (processingJobRef.current === id) return;
+    setUploadQueue(prev => prev.filter(q => !(q.id === id && (q.status === 'queued' || q.status === 'error'))));
+  };
+
   const processQueueItem = async (job: UploadQueueItem) => {
     const { payload } = job;
     updateQueueItem(job.id, { status: 'uploading', progress: 3, errorMessage: undefined });
@@ -3094,9 +3099,20 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                           {item.progress}%
                         </span>
                       ) : item.status === 'queued' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
-                          <Clock className="h-2.5 w-2.5" /> Queued
-                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                            <Clock className="h-2.5 w-2.5" /> Queued
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeQueueItem(item.id)}
+                            className="p-0.5 rounded text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            title="Remove from queue"
+                            aria-label={`Remove ${item.fileName} from queue`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
                       ) : item.status === 'done' ? (
                         <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                           <CheckCircle2 className="h-3 w-3" /> Done
@@ -3112,9 +3128,10 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setUploadQueue(prev => prev.filter(q => q.id !== item.id))}
-                            className="text-muted-foreground hover:text-foreground cursor-pointer"
+                            onClick={() => removeQueueItem(item.id)}
+                            className="p-0.5 rounded text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                             title="Dismiss"
+                            aria-label={`Dismiss ${item.fileName}`}
                           >
                             <X className="h-3 w-3" />
                           </button>
