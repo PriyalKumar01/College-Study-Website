@@ -101,8 +101,8 @@ export const BranchSyllabusCard = ({
       toast({ title: 'Invalid file', description: 'Only PDF files are accepted.', variant: 'destructive' });
       return;
     }
-    if (file.size > 20 * 1024 * 1024) {
-      toast({ title: 'File too large', description: 'Maximum file size is 20MB.', variant: 'destructive' });
+    if (!isOwner && file.size > 30 * 1024 * 1024) {
+      toast({ title: 'File too large', description: 'Maximum file size is 30MB.', variant: 'destructive' });
       return;
     }
 
@@ -385,7 +385,7 @@ export const BranchSyllabusCard = ({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Syllabus PDF (Max 20MB) *</Label>
+              <Label className="text-xs font-bold">Syllabus PDF ({isOwner ? 'No size limit' : 'Max 30MB'}) *</Label>
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className="border-2 border-dashed border-border hover:border-primary/60 rounded-xl p-5 text-center cursor-pointer transition-colors bg-background"

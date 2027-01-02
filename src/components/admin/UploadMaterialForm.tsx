@@ -986,6 +986,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     }
   };
 
+  const MAX_ADMIN_UPLOAD_BYTES = 30 * 1024 * 1024;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (selected) {
@@ -993,8 +995,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
         toast({ title: 'Invalid file', description: 'Only PDF files are accepted.', variant: 'destructive' });
         return;
       }
-      if (selected.size > 20 * 1024 * 1024) {
-        toast({ title: 'File too large', description: 'Maximum file size is 20MB.', variant: 'destructive' });
+      if (!isOwner && selected.size > MAX_ADMIN_UPLOAD_BYTES) {
+        toast({ title: 'File too large', description: 'Maximum file size is 30MB.', variant: 'destructive' });
         return;
       }
       setFile(selected);
@@ -1006,8 +1008,8 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
     setDragOver(false);
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile?.type === 'application/pdf') {
-      if (droppedFile.size > 20 * 1024 * 1024) {
-        toast({ title: 'File too large', description: 'Maximum file size is 20MB.', variant: 'destructive' });
+      if (!isOwner && droppedFile.size > MAX_ADMIN_UPLOAD_BYTES) {
+        toast({ title: 'File too large', description: 'Maximum file size is 30MB.', variant: 'destructive' });
         return;
       }
       setFile(droppedFile);
@@ -2890,7 +2892,7 @@ const UploadMaterialForm = ({ onUploadSuccess }: UploadMaterialFormProps) => {
 
           {/* File Upload Box */}
           <div className="space-y-1.5">
-            <Label className="text-xs sm:text-sm font-bold text-foreground">PDF File * (max 20MB)</Label>
+            <Label className="text-xs sm:text-sm font-bold text-foreground">PDF File * ({isOwner ? 'no size limit' : 'max 30MB'})</Label>
             <div
               className={`border-2 border-dashed rounded-lg p-4 sm:p-5 text-center transition-all duration-200 cursor-pointer ${
                 dragOver
