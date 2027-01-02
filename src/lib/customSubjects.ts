@@ -178,7 +178,11 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'LFT-5th Semester',
       'BT-5th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'Unit-1 Class Notes', url: 'https://drive.google.com/file/d/1o_qt4Fxs49Sozjgme6oA60zTII-sgNc8/view?usp=drivesdk' },
+      { title: 'Membranes & its Processes Fundamentals', url: 'https://drive.google.com/file/d/1JGXKFisxS4RgxZ0_5znlJQ8fpLgyTypr/view?usp=drivesdk' },
+      { title: 'Membrane Separation -Inro.', url: 'https://drive.google.com/file/d/1QqR4h6Q9Co9RdtWNa9tSEOCLwar1fsfc/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -201,7 +205,10 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PT-5th Semester',
       'CHE-5th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'CRE Notes (Part-1)', url: 'https://drive.google.com/file/d/1c7fQk_yJRZSXqGGCSc_QqC2stEnpbiBq/view?usp=drivesdk' },
+      { title: 'CRE Notes (Part-2)', url: 'https://drive.google.com/file/d/1HbnmK2R-ldt9h350knkPMQskvz5IKQtD/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   // ── 4th Semester Common Technology Subjects ──
@@ -224,7 +231,30 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PL-4th Semester',
       'PT-4th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'Differential Scanning Calorimetry Notes', url: 'https://drive.google.com/file/d/1wCEqN3tIifwtS_fv5qQl9LVKHykbuLD_/view?usp=drivesdk' },
+      { title: 'Chromatography Notes (Part-1)', url: 'https://drive.google.com/file/d/1iz4Cca_KWzuH7zRhpIBFfUAQ_6nF8NQC/view?usp=drivesdk' },
+      { title: 'Chromatography Notes (Part-2)', url: 'https://drive.google.com/file/d/1MRRbdlVurU5vDqABQSvfT1Q-G6oSH1lS/view?usp=drivesdk' },
+      { title: 'Thermogravimetric Analysis(TGA) Notes', url: 'https://drive.google.com/file/d/10KgYmaFJ7Z1zX6DQn41RFoW-OQu5SO9d/view?usp=drivesdk' },
+      { title: 'Working of TGA Notes', url: 'https://drive.google.com/file/d/1cVe0tAvH_VQt6oi7QBOe91Cut9eUclnj/view?usp=drivesdk' },
+      { title: 'DTA-Differential Thermal Analysis Notes', url: 'https://drive.google.com/file/d/1pSFNT94ho5YjNAH1S2ZNA76hETTuBfsg/view?usp=drivesdk' },
+      { title: 'Patentiometry & Conductometry Notes', url: 'https://drive.google.com/file/d/1mkXkhL6ua74tE8Ufo7uFxKPBha_ACFkb/view?usp=drivesdk' },
+      { title: 'X-ray Diffraction Notes', url: 'https://drive.google.com/file/d/1IWzSzhoYpm-SLShw-N3Xwz2E9OUSgahT/view?usp=drivesdk' },
+      { title: 'Basic Principles of Polarography Notes', url: 'https://drive.google.com/file/d/162B6Zu6l491A2HyXgr5GY6s4XC0nV3hA/view?usp=drivesdk' },
+      { title: 'IR/Vibrational Spectroscopy Notes', url: 'https://drive.google.com/file/d/18-4JVJ80esN9sMfHbjCsSDt_OO3XtMmQ/view?usp=drivesdk' },
+      { title: 'Mass Spectroscopy Notes', url: 'https://drive.google.com/file/d/1U0JBO8ZshIAiBcs_nJv0_kW04pWN-TwY/view?usp=drivesdk' },
+      { title: 'Basic Components Of Geo Chromatography Notes', url: 'https://drive.google.com/file/d/1RRRN9lKSRx394X5b3f2MSK8_i7d7tnfG/view?usp=drivesdk' },
+      { title: 'Liquid Chromatography Notes', url: 'https://drive.google.com/file/d/1YDHvaxeYZgwPtieALrq4oObI9QhYqlEv/view?usp=drivesdk' },
+      { title: 'Chromatography -Intro Notes', url: 'https://drive.google.com/file/d/1gjHkLBLXrZgUsWT0MfDPRsgW4qB8EBNi/view?usp=drivesdk' },
+      { title: 'Polarography pdf Notes', url: 'https://drive.google.com/file/d/1TusWFH_WUF1Hshs5ycVyw8RpdbLjFyHK/view?usp=drivesdk' },
+      { title: 'Gas Chromatography Notes', url: 'https://drive.google.com/file/d/1jh0Re_Uw31d1MQoQqT5evVrFDKaLweu5/view?usp=drivesdk' },
+      { title: 'Nuclear Magnetic Resonance Spectroscopy Notes', url: 'https://drive.google.com/file/d/1yTltHqKtOBREqS26UGayWzTyxaZhsFHM/view?usp=drivesdk' },
+      { title: 'NMR Spectroscopy including CMR Notes', url: 'https://drive.google.com/file/d/1zS_Wi7Ml2eHotb7sLNBMO77L-fLuhAAN/view?usp=drivesdk' },
+      { title: 'Polarography -DME/RPE Notes', url: 'https://drive.google.com/file/d/1-rAD72lQkObeS4K237E9UpzZJ2cugIWk/view?usp=drivesdk' },
+      { title: 'Scanning Electron Microscope Notes', url: 'https://drive.google.com/file/d/1hul-DR8eoWJEowV2jMqLDvqhasnz-ImU/view?usp=drivesdk' },
+      { title: 'TEM Notes (Part-1)', url: 'https://drive.google.com/file/d/1aq7Hc_i6RTgDP_acP8Cuf_8tAWC9v-wb/view?usp=drivesdk' },
+      { title: 'TEM Notes (Part-2)', url: 'https://drive.google.com/file/d/1njbs465mU1L2QVLznoqMYAlsETi9uMXe/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -249,7 +279,11 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PT-4th Semester',
       'BSMS-4th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'CONM Notes (Part-1)', url: 'https://drive.google.com/file/d/12e_ozWRloNzQ1sJdaJkZgkY_LzR-2pC9/view?usp=drivesdk' },
+      { title: 'CONM Notes (Part-2)', url: 'https://drive.google.com/file/d/1bKvMQvMpZz5IotvJ3uteQaxhnSFP-6Zl/view?usp=drivesdk' },
+      { title: 'CONM Notes(unit 1-5)', url: 'https://drive.google.com/file/d/18lnFb5NV00LsRkdAqk1MyBHyinOf19n7/view?usp=drivesdk', recommended: true },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -276,7 +310,17 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PL-4th Semester',
       'PT-4th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'Boiling Condensation Evaporator Notes', url: 'https://drive.google.com/file/d/1NN3lUUUI4vUfI0S3KnEqjFPUzPfe-TqB/view?usp=drivesdk' },
+      { title: 'Conduction Notes', url: 'https://drive.google.com/file/d/1nNHHP_VwytaZ8BRfhqHzZWaIc_zsv5Pq/view?usp=drivesdk' },
+      { title: 'Convection Notes', url: 'https://drive.google.com/file/d/1ovZoU-PzRqq1ZJ6WMra270wTZUTukg6j/view?usp=drivesdk' },
+      { title: 'Radiation Notes', url: 'https://drive.google.com/file/d/1PmROELGO0Zkcw_H_oZEa6v7_qVRxXhVE/view?usp=drivesdk' },
+      { title: 'Unsteady State Notes', url: 'https://drive.google.com/file/d/14VcXZmBdLY42veDvQWo2RgsicB529Pw0/view?usp=drivesdk' },
+      { title: 'HTO Unit 1 Notes', url: 'https://drive.google.com/file/d/1mw-W5Feapn5FOGTJqL_BsUXT5-YXyx8D/view?usp=drivesdk' },
+      { title: 'HTO Radiation Notes', url: 'https://drive.google.com/file/d/16QiPSJKpy4g0NEMn3w9_ct2CNP_U9b8F/view?usp=drivesdk' },
+      { title: 'HTO Boiling,Condensation,Evaporation Notes', url: 'https://drive.google.com/file/d/1crFm8mUX0x5JK7-QSTCB8pFt9yiM4dJ-/view?usp=drivesdk' },
+      { title: 'HTO Convection Notes', url: 'https://drive.google.com/file/d/1TUn0f5IbpNArApLyGeqJNUl_4lWVXZ92/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -298,7 +342,10 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PL-4th Semester',
       'PT-4th Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'Full CET Notes (Part-1)', url: 'https://drive.google.com/file/d/1zlfT4jBJLD4CRU_6ZBuxoFV9_K0uXetU/view?usp=drivesdk' },
+      { title: 'CET Full Notes (Part-2)', url: 'https://drive.google.com/file/d/1p7fsSI1WveZivltVvUwKI_zxyhB7m0Di/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -388,8 +435,28 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'OT-3rd Semester',
       'BSMS-3rd Semester',
     ],
-    curatedNotes: [],
-    curatedPlaylists: { detailed: [], oneshot: [] },
+    curatedNotes: [
+      { title: 'Complete Notes (Unit 1 to 5)', url: 'https://drive.google.com/file/d/1EZQ7WMY4EoS9kewXgqRp-dbkLFcsVx-J/view?usp=drivesdk' },
+      { title: 'Unit 1 C.F & PI Notes', url: 'https://drive.google.com/file/d/1_OfjdkVBUxb6352LJcCSqv_nKrjz4uSU/view?usp=drive_link' },
+      { title: 'Unit 2 Notes', url: 'https://drive.google.com/file/d/1_OSlf-B7K9TFC1LgA6yZDUH2sQL-RTy0/view?usp=drive_link' },
+      { title: 'Unit 3 Notes', url: 'https://drive.google.com/file/d/1_PtU2rwcwDjGnrBwBpTtSeohDrbvxDBa/view?usp=drive_link' },
+      { title: 'Mid Sem 2 Last Minute Revision', url: 'https://drive.google.com/file/d/1oGU5M62XSyErVp3qP4CrEj1v0t5FQqej/view?usp=drive_link' },
+      { title: 'Best Maths Chapter 1 & 2 Notes', url: 'https://drive.google.com/file/d/1_JfBOvZp84amQj6Mo7-KtwrARm1kTHUr/view?usp=drive_link' },
+      { title: 'Formula Sheet Unit 1', url: 'https://drive.google.com/file/d/1T6PERNwiIdoA0Vm2EGyIVwp9TlrG7IrX/view?usp=drive_link' },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Unit 1 Differential Equation- Fearless', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljW1pwNMiPFDvR6zCbA9kRyd&si=eKIFeUwcRRvEW-iy' },
+        { title: 'Unit 3 Laplace Transform - Fearless', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljWpJyo3QVVyY-o2xVCtxOfF&si=7l12sPrchJuFdEFB' },
+        { title: 'Fourier Series -Pradeep Giri Playlist', url: 'https://youtube.com/playlist?list=PLT3bOBUU3L9garIMWIqgAJ6wqBUe4ckFm&si=sULV2V8F8CxNfLU7' },
+        { title: 'Fourier Series - MKS Playlist', url: 'https://youtube.com/playlist?list=PLhSp9OSVmeyLke5_cby8i8ZhK8FHpw3qs&si=EXY9L4AxKVg58a-8' },
+        { title: 'Partial Diff. Eq.- MKS Playlist', url: 'https://youtube.com/playlist?list=PLhSp9OSVmeyJoNnAqghUK-Lit3qBgfa6o&si=RfESwXzHT7mFK_DG' },
+        { title: 'Partial Diff. Eq.- Gajendra Prohit', url: 'https://youtube.com/playlist?list=PLU6SqdYcYsfJljvy7Goi78EGwjPDQEnSw&si=dJ54yTQ9R4ZYmV7k', recommended: true },
+        { title: 'Appliaction of Fourier Transforms to BVP', url: 'https://youtube.com/playlist?list=PLhSp9OSVmeyJCwFXRDW8KmDlBFGRAxnAu&si=Vi9_HhLL2K5r15gn' },
+        { title: 'Complete Engg Math-II -By: Gajendra Prohit', url: 'https://youtube.com/playlist?list=PLU6SqdYcYsfKqa52m3wyMZb1KVWuZsA2T&si=MnC0WGH0egKRZkHx', recommended: true },
+      ],
+      oneshot: [],
+    },
   },
   {
     id: 'cpc',
@@ -411,7 +478,26 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PL-3rd Semester',
       'PT-3rd Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'CPC BOOK By-D.C. SIKDAR', url: 'https://drive.google.com/file/d/13MfTeTun6v9N6V23N900a4DCQslGVhLx/view?usp=drivesdk' },
+      { title: 'CPC BOOK PDF By- Richard', url: 'https://drive.google.com/file/d/1YVThx8aLj0LLrwrif1wxTMJ1exoHRfcU/view?usp=drivesdk' },
+      { title: 'CPC Imp. Notes', url: 'https://drive.google.com/file/d/1E4Im3I0DagUzRPz7-t2dzqdt3D6iozTA/view?usp=drivesdk' },
+      { title: 'CPC Notes', url: 'https://drive.google.com/file/d/1IlIEc5WezQ2HJqSzgyAS40bhfPuFB6JJ/view?usp=drivesdk' },
+      { title: 'CPC Class Ques.', url: 'https://drive.google.com/file/d/1D7sM9TggsJCuYrqHe9SSstIkIDBtRm9T/view?usp=drivesdk' },
+      { title: 'CPC Unit-1 Notes', url: 'https://drive.google.com/file/d/1xjEHt0QYO1inJEuOvaoFzvN8pQov5i2c/view?usp=drivesdk' },
+      { title: 'CPC Numerical Notes Plastic', url: 'https://drive.google.com/file/d/1zndHWn8Di_onzrLYqsXg6qQ8w_Mty5vc/view?usp=drivesdk' },
+      { title: 'CPC -Unit & Dimensions Notes', url: 'https://drive.google.com/file/d/1WaDMh8m02FyeO8nJGo36AlJhK914FfBh/view?usp=drivesdk' },
+      { title: 'CPC All Unit Practice Problem', url: 'https://drive.google.com/file/d/1SvFXHNktnf7e7hIAkRrc9fvxEZNhqEN7/view?usp=drivesdk' },
+      { title: 'CPC Theory Part PDF', url: 'https://drive.google.com/file/d/1RaOznhdQL9TSuup6Vw193FupiBclMkIB/view?usp=drivesdk' },
+      { title: 'CPC Unit-1,2 PYQs', url: 'https://drive.google.com/file/d/1TI77F8ycCA1gRXDMq6xaxo0uAhMB-KFc/view?usp=drivesdk' },
+      { title: 'CPC Unit-2 Notes', url: 'https://drive.google.com/file/d/1Bp_prijNXbbdXcN6Eqs-BhPWbtaWFOEU/view?usp=drivesdk' },
+      { title: 'CPC Unit-2,3,4 PYQs', url: 'https://drive.google.com/file/d/1xQ1qfqTyaesMtrhPvNHaGbcozj2Kf7Xn/view?usp=drivesdk' },
+      { title: 'CPC Unit-3 & 4 Notes', url: 'https://drive.google.com/file/d/1NixNyYKaq0gyU3GmZlBh6WmsiBnyQmUI/view?usp=drivesdk' },
+      { title: 'BEST CPC Notes -Unit Operations & Process', url: 'https://drive.google.com/file/d/1m2VrF8AnRiHrfdGY7eiX6fR8kqbR5kfF/view?usp=drivesdk' },
+      { title: 'Idial Gas Law Notes', url: 'https://drive.google.com/file/d/1CzzJqujElxsMlmvED5wM6g-IZ0Wm4FGv/view?usp=drivesdk' },
+      { title: 'CPC Full Handwritten Notes', url: 'https://drive.google.com/file/d/1mqfkuHUGZ9scJ5Erv8qFEXMfm5bXptZy/view?usp=drivesdk' },
+      { title: 'Numerical PDF', url: 'https://drive.google.com/file/d/13FFVHJVzOUg6H9r-gEvMyz8mHaxSH2S4/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -435,7 +521,32 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'PL-3rd Semester',
       'PT-3rd Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'FMMO BOOK By-R.K.Bansal', url: 'https://drive.google.com/file/d/1gUIEEQgB-gr2kzFVMUjjvaP3DBsH0fYA/view?usp=drivesdk' },
+      { title: 'FMMO Unit Operations-I BOOK', url: 'https://drive.google.com/file/d/1vGhqjvUuZpufXPTAT2f_zqULgTwGI2_K/view?usp=drivesdk' },
+      { title: 'Unit-1 PDF (Prof.)', url: 'https://drive.google.com/file/d/1sv5aeZzhBcru7YyyI22SiH0YMD2hh-Vz/view?usp=drivesdk' },
+      { title: 'Unit-1 Notes (BEST)', url: 'https://drive.google.com/file/d/1pBTj_SwMPldAp8SYxBtBEyGJ2IDUo85p/view?usp=drivesdk' },
+      { title: 'Unit-2 Notes (BEST)', url: 'https://drive.google.com/file/d/1ZRcG0KYOn1owZTAZgNwbf49bQZ4fX2dU/view?usp=drivesdk' },
+      { title: 'Unit-3 Notes (BEST)', url: 'https://drive.google.com/file/d/1U0pCF65tSsQFNAjvrGvtlxay6qbB1hMk/view?usp=drivesdk' },
+      { title: 'Unit-4 Notes (BEST)', url: 'https://drive.google.com/file/d/1IAKxwQTXgo08XTJ_dKHqqeu1hpoRm6aS/view?usp=drivesdk' },
+      { title: 'Unit-5 Notes (BEST)', url: 'https://drive.google.com/file/d/1AWr7NUjpJIdoMSPRCv1JFc55f6ZiF-hx/view?usp=drivesdk' },
+      { title: 'Complete FMMO Notes (NEW & BEST)', url: 'https://drive.google.com/file/d/1SJ3aWlJFH-zFs15mvyUz9r0MkM7XuLsL/view?usp=drivesdk' },
+      { title: 'FMMO Full Notes PDF (OLD)', url: 'https://drive.google.com/file/d/1G9NYplt56PH5BGzJObGRybQbPrYB1AOs/view?usp=drivesdk' },
+      { title: 'FMMO PYQS Solution PDF', url: 'https://drive.google.com/file/d/1W57HazGKgGCzYWW-zqAqa7PS5TDKZ8Fq/view?usp=drivesdk' },
+      { title: 'FMMO Unit-5 Diagram PDF', url: 'https://drive.google.com/file/d/1bcqck-B9HE1QPbR6JSgz1RnOn2na7cQq/view?usp=drivesdk' },
+      { title: 'Rotameter PDF', url: 'https://drive.google.com/file/d/1x9JM67WQ-7_ymlpnr7G4FFdxgoMMKIK-/view?usp=drivesdk' },
+      { title: 'Pump & Valves PDF', url: 'https://drive.google.com/file/d/1MzHpprRwR1j3EyToLPkL5HK-6pd6QLah/view?usp=drivesdk' },
+      { title: 'Size Reduction Equipments Notes', url: 'https://drive.google.com/file/d/1AIPD6fjZwYaFyCvHj8VQcVb0k62wkXEh/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Settling PDF', url: 'https://drive.google.com/file/d/1j9Qs-4MWG56ld5CreZGWTh6VRqKdizrH/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Screen Analysis PDF', url: 'https://drive.google.com/file/d/1BlYeGIH6WKgTAsCSS2nt_eS8Ce8hPWtq/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Rotameter PDF', url: 'https://drive.google.com/file/d/12cN4OntYDhyj7J5peP2Rb1AxjAFbn6QV/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Jaw Crusher PDF', url: 'https://drive.google.com/file/d/159Z5Hs2YQ2J6NE29ojo65iYhDNHKuGkm/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Reynolds PDF', url: 'https://drive.google.com/file/d/1W5EACqOzZfKF4ftkEMNJu7qAXPJOzLXn/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Bernoullis Theorem PDF', url: 'https://drive.google.com/file/d/1uUW8X5RnykpdJtanfKf7W0rrEgy93fgl/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Ball Mill PDF', url: 'https://drive.google.com/file/d/1o2qXKBm1iYYvLWB1lSUgIEfBicrY-7Pe/view?usp=drivesdk' },
+      { title: 'FMMO Lab Exp. -Roll Crusher PDF', url: 'https://drive.google.com/file/d/1U_9VVlvaAQv4t2GvAcJTvGAx0Zvrc-KS/view?usp=drivesdk' },
+      { title: 'FMMO Lab Manual PDF', url: 'https://drive.google.com/file/d/1SeTY3_cjBAXwRPJF-zcXmzir2subMH7Y/view?usp=drivesdk' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -454,8 +565,34 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'CSE-AIML-3rd Semester',
       'ET-3rd Semester',
     ],
-    curatedNotes: [],
-    curatedPlaylists: { detailed: [], oneshot: [] },
+    curatedNotes: [
+      { title: 'DE Complete Notes (BEST)', url: 'https://drive.google.com/file/d/1BUBUuMlABL7Uu-CxOa8_Q5tbFajxBI8t/view?usp=drivesdk', recommended: true },
+      { title: 'Full DE Notes - 5 Min. Engg.', url: 'https://drive.google.com/file/d/1LaApEGFI4z5n-6N54CtgmRwq7B03EZq5/view?usp=drivesdk', recommended: true },
+      { title: 'Question Bank (Chapter Wise)', url: 'https://drive.google.com/file/d/1ANtk5b6Sr6Q6LQLDELmjDsiLis77ThjI/view?usp=drive_link', recommended: true },
+      { title: 'DE Complete Lab File', url: 'https://drive.google.com/file/d/1-u7KbXNDxNQNw7g64PEbwfqE7FOhZmRb/view?usp=drive_link', recommended: true },
+      { title: 'Digital Circuit Book PDF', url: 'https://drive.google.com/uc?export=download&id=1M7-WFp832omjfPALcua0haNhY8-SBgv6' },
+      { title: 'Digital Design Book', url: 'https://drive.google.com/uc?export=download&id=1ws89s_RjCm6ze8z2K1jknxTkZtgZTCgF' },
+      { title: 'Digital Electronics Quantum PDF (Best)', url: 'https://drive.google.com/uc?export=download&id=1ksW_xMibmzUZRFScn3NenGzYYc2yxNS0', recommended: true },
+      { title: 'Semiconductor Material PDF', url: 'https://drive.google.com/uc?export=download&id=1P1X9JiJzdGg7FbEL3arfw4uTVISMcvbs' },
+      { title: 'MOS Logic Family', url: 'https://drive.google.com/uc?export=download&id=1Yy9cysGTwmRHwfZAsdRY6YI3sRIYwAlR' },
+      { title: 'Transistor Logic Circuit', url: 'https://drive.google.com/uc?export=download&id=1DqjPJwWjDvJ3ZBVFCQ3m6Nkg5I0XQp4l' },
+      { title: 'Modeling Styles in VHDL', url: 'https://drive.google.com/uc?export=download&id=18xcUAe-dJjmnYlbZ7JHbEcLYDAW4vw2S' },
+      { title: 'Binary Multiplier', url: 'https://drive.google.com/uc?export=download&id=1yApmfaL6yZybANtzaGWqMO2S1qp4DPNF' },
+      { title: 'Code Converter PDF', url: 'https://drive.google.com/uc?export=download&id=1D5fIC8AfZVwvh-Gd9N2-vqNeGV2fry51' },
+      { title: '2 Bit Magnitude Comparator', url: 'https://drive.google.com/uc?export=download&id=1P4Yu75WoAst1fhF9trgee_uqu-yel5Ik' },
+      { title: 'Implementation of MUX', url: 'https://drive.google.com/uc?export=download&id=1uyYZllDc2HKuu-Q98s8kj5_Ly_aq4shU' },
+      { title: 'Minimize Output Logical Expression (Assignment)', url: 'https://drive.google.com/uc?export=download&id=1FKVUTDtpTANotGo8gQQ4ul8uqv6oY0tI' },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Digital Electronics by-Vaibhav Jain (Best)', url: 'https://youtube.com/playlist?list=PL0c0N7xv8s06alYrdpsYjGXBs1IqIU8QS&si=YrMsDIvKhqS3pAjx', recommended: true },
+        { title: 'Digital Electronics by- Engg. Funda', url: 'https://youtube.com/playlist?list=PLgwJf8NK-2e7nYSG31YWEUfwgAp2uIOBY&si=gjuY7Q3o8GBTfdR3' },
+      ],
+      oneshot: [
+        { title: 'DE One Shot by- Knowledge Gate', url: 'https://youtu.be/pHNbm-4reIc?si=BAIqs2C-Ga8NRzPJ' },
+        { title: 'DE One Shot by- 5 Min. Engg.', url: 'https://youtu.be/9Tn9M98yER8?si=Mubongdz8rnHGTaz' },
+      ],
+    },
   },
   {
     id: 'emmi',
@@ -472,7 +609,11 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'EE-3rd Semester',
       'ET-3rd Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'Unit-1 Notes', url: 'https://drive.google.com/uc?export=download&id=122gY7moNtAZyisChZzdgtvkGI0dEHIux' },
+      { title: 'Unit-3 Notes', url: 'https://drive.google.com/uc?export=download&id=1wLj4vhrI_P-AY3yHWcjDo2bKbRXPY9jY' },
+      { title: 'Unit-4 & 5 Notes', url: 'https://drive.google.com/uc?export=download&id=1-L15l3RWjJfZYbIymeVjnwxSYevcDgGh' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   {
@@ -490,8 +631,21 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'EE-3rd Semester',
       'ET-3rd Semester',
     ],
-    curatedNotes: [],
-    curatedPlaylists: { detailed: [], oneshot: [] },
+    curatedNotes: [
+      { title: 'SSD Unit-1 & 2 Notes', url: 'https://drive.google.com/file/d/1X-NSopwUOC9A6BsD__AhnjmnFEg7TSkE/view?usp=drivesdk', recommended: true },
+      { title: 'SSD Unit- 2 (Rest Part) Notes', url: 'https://drive.google.com/file/d/16KAdJDK18p5DkKFfkKkdZZFGpDX37Eyz/view?usp=drivesdk' },
+      { title: 'SSD Unit-3 Notes', url: 'https://drive.google.com/file/d/1XTvScS9PfCq7Nmwfvbb6lmdLhINN7vt0/view?usp=drivesdk' },
+      { title: 'SSD Unit-4 Notes', url: 'https://drive.google.com/file/d/1HY1UPSAbC8ortyoHtNx1EiFAL6ik2fc_/view?usp=drivesdk' },
+      { title: 'SSD Unit-5 Notes', url: 'https://drive.google.com/file/d/1IpAE2s8LN6DkuHgQtx2EtATV6l3DoUr-/view?usp=drivesdk' },
+      { title: 'Microelectronic Circuit Book', url: 'https://drive.google.com/uc?export=download&id=1h-Xz0wo9m_tmzIUHI4a2GK1Wms5ICEqH' },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Analog Electronics Playlist', url: 'https://youtube.com/playlist?list=PLs5_Rtf2P2r5MplAOADz3fTWIyBZTkGbB&si=7kE-IzLhxTi_ZYd8', recommended: true },
+        { title: 'EDC Complete YouTube Playlist', url: 'https://youtube.com/playlist?list=PLs5_Rtf2P2r75okkE2V9oXbwJI-8m-63Q&si=1zgs2v-uAFM46ddP', recommended: true },
+      ],
+      oneshot: [],
+    },
   },
   {
     id: 'som',
@@ -507,7 +661,14 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'CE-3rd Semester',
       'ME-3rd Semester',
     ],
-    curatedNotes: [],
+    curatedNotes: [
+      { title: 'SOM Book-by RK Bansal', url: 'https://drive.google.com/uc?export=download&id=15ahuMSoS3b6XeNwK7WVxOQ93pk9ukMwx' },
+      { title: 'SOM lab Ques.', url: 'https://drive.google.com/uc?export=download&id=15aa0NBdtwFBJUaaK1tMdMM8GTxsDvlcL' },
+      { title: 'Unit-1, 2 & 3 Handwritten Notes', url: 'https://drive.google.com/uc?export=download&id=17blfHAcJBn3xuR72YyZEos8HpX4gah50' },
+      { title: 'Unit-4 Notes', url: 'https://drive.google.com/uc?export=download&id=1oKnyxO-KzRUuu2qFl21zgxyulHTxFZ0S' },
+      { title: 'Unit-5 Notes', url: 'https://drive.google.com/uc?export=download&id=1fJZ2clBRsX8t6hZoA_Sue85IueQzL25e' },
+      { title: 'Unit-1 pdf Notes', url: 'https://drive.google.com/uc?export=download&id=19bTcoGiDiYm6rtoXGe8IJvhgbCTc48h5' },
+    ],
     curatedPlaylists: { detailed: [], oneshot: [] },
   },
   // ── 3rd / 4th Semester Cross-Linked Common Subjects ──
@@ -548,8 +709,27 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'CE-4th Semester',
       'FT-4th Semester',
     ],
-    curatedNotes: [],
-    curatedPlaylists: { detailed: [], oneshot: [] },
+    curatedNotes: [
+      { title: 'Complete Notes (Unit 1 to 5)', url: 'https://drive.google.com/file/d/1FKODzWwkZ4NLUs4J53Jw6aE3qIkfV3NK/view?usp=drivesdk', recommended: true },
+      { title: 'Business Economics Book', url: 'https://drive.google.com/file/d/1XD2CnTGa8tpUzqLPlzzDnc1-P60wdAJO/view?usp=drive_link' },
+      { title: 'E&M Unit 1 (Part-1) Notes', url: 'https://drive.google.com/file/d/1UI4YbkhC7bbb7DpMtNgnciPCFV_c7FaL/view?usp=drive_link' },
+      { title: 'E&M Unit 1 (Part 2) Notes', url: 'https://drive.google.com/file/d/1UObid3Prm9I_JVbxPqaPSukSmQ8qyCV6/view?usp=drive_link' },
+      { title: 'Unit 1 (Elasticity Notes)', url: 'https://drive.google.com/file/d/1U8GWR590L9kRgbe5_fZ6t-myuUoXmqn8/view?usp=drive_link' },
+      { title: 'Complete Unit 2 Notes', url: 'https://drive.google.com/file/d/1UOd_TOHZeOayp-W0NeKdmnv2mXr7-or-/view?usp=drive_link' },
+      { title: 'Unit 3 (Part-1) Notes', url: 'https://drive.google.com/file/d/1UPKMYKBS5k96DWeB2xyVy1ix9gUBnF_o/view?usp=drive_link' },
+      { title: 'Unit 3 (Part-2) Notes', url: 'https://drive.google.com/file/d/1U_rmk9aE-Ge6cxrPqIBbNovw9kwXm56M/view?usp=drive_link' },
+      { title: 'Unit 4 Notes', url: 'https://drive.google.com/file/d/1oFpjOIShc09HqzTfaLGO9R8ARQh4JQb8/view?usp=drivesdk' },
+      { title: 'Unit 5 Notes', url: 'https://drive.google.com/file/d/1Bo3URn-WujyZCXYY5KuPQdL7itjztXyy/view?usp=drivesdk' },
+      { title: 'E&M Handwritten Notes', url: 'https://drive.google.com/file/d/1XANMyirw8Bb8Ks4m-R9jOtJ-0CncP5mQ/view?usp=drive_link' },
+      { title: 'Full Last Min. Revision Notes', url: 'https://drive.google.com/file/d/1Tv4l6-DNZygMKa-7AP73LvBki4L3QQcI/view?usp=drive_link' },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Economics and Management Complete (Best)', url: 'https://youtube.com/playlist?list=PLsh2FvSr3n7cjVNULjFnVvI_DMVoMYG9o&si=iQiHHTspvuH4MEOy', recommended: true },
+        { title: 'Economics and Management Advanced', url: 'https://youtube.com/playlist?list=PLaAhQ2ofZZRC1OFxHoa8qGyFHDgk7PyUN&si=5HtscWYDIA3f9qae' },
+      ],
+      oneshot: [],
+    },
   },
   {
     id: 'math3',
@@ -584,8 +764,36 @@ export const SHARED_COMMON_SUBJECTS: SharedCommonSubjectDef[] = [
       'FT-4th Semester',
       'BSMS-4th Semester',
     ],
-    curatedNotes: [],
-    curatedPlaylists: { detailed: [], oneshot: [] },
+    curatedNotes: [
+      { title: 'Complete Math-III Notes(Unit 1-5)', url: 'https://drive.google.com/file/d/1UNq-P8jCu1R0ucy2zXh1OID5ExaQcUL5/view?usp=drivesdk', recommended: true },
+      { title: 'BS Gerewal Math Book', url: 'https://drive.google.com/file/d/1WO6VBRte2_4ZdXbwuwLoA4PfjgSFdabL/view?usp=drive_link' },
+      { title: 'HK Das Math Book', url: 'https://drive.google.com/file/d/1WO_2jHYoYX_T9PoZHVVvts4WssiWRqPK/view?usp=drive_link' },
+      { title: 'Complete Unit-1,2 & 3 Notes', url: 'https://drive.google.com/file/d/1CE9GVSQI9YCq6iEZ25ASudXDyLHEL5tJ/view?usp=drive_link' },
+      { title: 'Unit 4 (Moment) Notes', url: 'https://drive.google.com/file/d/1R0KO9NqX0WFnSbuFqZMTxyol1KmIrC5T/view?usp=drive_link' },
+      { title: 'Unit 5 Notes', url: 'https://drive.google.com/file/d/1R0nue1eUT7kZXKeQnXJiZ6mZuijVoQ07/view?usp=drive_link' },
+      { title: 'Unit 4 Curve Fitting Notes', url: 'https://drive.google.com/file/d/1CEcIG1FTaeZdqRn53Fy-O8at9SGbmXX2/view?usp=drive_link' },
+      { title: 'Z-Transform Notes', url: 'https://drive.google.com/file/d/1_QbIn7C9i3M8E6HD_J3hNwgMORjrMEaj/view?usp=drive_link' },
+      { title: 'EM-III Residue Notes', url: 'https://drive.google.com/file/d/1_PeEnniPP66dRbwGRJiPzyjLTEs00jbX/view?usp=drive_link' },
+    ],
+    curatedPlaylists: {
+      detailed: [
+        { title: 'Fourier Integral Playlist by-Fearless (Best)', url: 'https://youtube.com/playlist?list=PLhSp9OSVmeyITz_e6F9YiyongjaCryasK&si=xhAnYIkAQTe5jAw-', recommended: true },
+        { title: 'Complex Variable (Complete Playlist) by-Fearless (Best)', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljVCPXMA2wwA9oIV3blxLLQ6&si=zRcZEv8D7dK-CP2M', recommended: true },
+        { title: 'Unit 3 Complex Integration Playlist By-Fearless (Best)', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljWlvUJ-YmjMsjkAANOagCk7&si=o7JtHhGSY40pDjWY', recommended: true },
+        { title: 'Unit 4 Curve Fitting, Correlation & Regression by-Gajendra Prohit (Best)', url: 'https://youtube.com/playlist?list=PLU6SqdYcYsfL1Mrdj7bs2A6bQOU7FMqKX&si=wFlWnVRj-HEH7qAw', recommended: true },
+        { title: 'Unit 5 Probability & Distribution Playlist by- MKS (Best)', url: 'https://youtube.com/playlist?list=PLhSp9OSVmeyLB62_-fT9VNbjRkDEzJzzp&si=FE8RI4spBCakwAgh', recommended: true },
+        { title: 'Laplace Transform & Fourier Series By-Pradeep Giri (Best)', url: 'https://youtube.com/playlist?list=PLT3bOBUU3L9jr5vb-zUd4GUFaexGDiRc9&si=uMG3aPDDGVRo_QOQ', recommended: true },
+        { title: 'Hypothesis Testing Playlist By-Fearless (Best)', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljWze2qPIgZv-CtBJYHEIvqa&si=yrKbGQpWpqNZeDwi', recommended: true },
+        { title: 'Engineering Mathematics-III General 1', url: 'https://youtube.com/playlist?list=PLNKD1qB9pptvgPP_zrKXa64SPYtKQpy-C&si=mOUPo8QHIhN5w9md' },
+        { title: 'Engineering Mathematics-III General 2', url: 'https://youtube.com/playlist?list=PL5Dqs90qDljVF5-HxU829qWUMRFwDAu3v&si=YqbaDiSVfO_BQrlN' },
+        { title: 'Engineering Mathematics-III General 3', url: 'https://youtube.com/playlist?list=PLT3bOBUU3L9ibhrkzWki0_tfrugS4rvnJ&si=fOLiA6fhcpYafFnO' },
+        { title: 'Engineering Mathematics-III General 6', url: 'https://youtube.com/playlist?list=PLT3bOBUU3L9iHqXEfSTmpmOpEkUmj-Qay&si=xiSCdE-W81UTMxg6' },
+        { title: 'Engineering Mathematics-III General 7', url: 'https://youtube.com/playlist?list=PLU6SqdYcYsfK_FysPwDqaoUKhTqms_aEg&si=4iqfG5zjBHpBMQU_' },
+      ],
+      oneshot: [
+        { title: 'Engineering Mathematics-III One Shot', url: 'https://youtu.be/_Hjp6aFJO40?si=L8tp3IgTfCBFhxEz' },
+      ],
+    },
   },
   // ── 5th & 6th Semester Common Subjects ──
   {
@@ -1537,10 +1745,27 @@ export function extractDynamicSubjects(
   return deduped;
 }
 
+export function canonicalMediaUrlKey(rawUrl?: string | null): string {
+  const url = (rawUrl || '').trim();
+  if (!url) return '';
+  if (url.includes('drive.google.com')) {
+    const dm = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (dm) return `gdrive:${dm[1]}`;
+  }
+  if (/youtu(?:\.be|be\.com)/i.test(url)) {
+    const lm = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+    if (lm) return `ytlist:${lm[1]}`;
+    const vm = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]v=([a-zA-Z0-9_-]+)/);
+    if (vm) return `ytvid:${vm[1]}`;
+  }
+  return url;
+}
+
 export function attachDynamicPlaylists<T extends { id: string; name: string; playlists?: any; notes?: any[] }>(
   subjects: T[],
   dynamicPlaylists?: any[],
-  dbSemester?: string
+  dbSemester?: string,
+  deletedStaticItems?: any[]
 ): T[] {
   const safePlaylists = Array.isArray(dynamicPlaylists) ? dynamicPlaylists : [];
 
@@ -1552,7 +1777,7 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
 
     const existingUrls = new Set(
       [...detailed, ...oneshot, ...(workshop || [])]
-        .map((p: any) => (p?.url || '').trim())
+        .map((p: any) => canonicalMediaUrlKey(p?.url))
         .filter(Boolean)
     );
 
@@ -1563,20 +1788,28 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
       findSharedCommonSubject(sub.id, dbSemester);
     if (sharedDef) {
       const existingNotesArr = Array.isArray(sub.notes) ? sub.notes : [];
-      const existingNoteUrls = new Set(existingNotesArr.map((n: any) => (n?.url || '').trim()).filter(Boolean));
-      const extraCurated = sharedDef.curatedNotes.filter((cn) => !existingNoteUrls.has(cn.url.trim()));
+      const existingNoteUrls = new Set(
+        existingNotesArr.map((n: any) => canonicalMediaUrlKey(n?.url)).filter(Boolean)
+      );
+      const extraCurated = sharedDef.curatedNotes.filter(
+        (cn) =>
+          !existingNoteUrls.has(canonicalMediaUrlKey(cn.url)) &&
+          !isStaticItemDeleted('note', dbSemester || '', cn.url, deletedStaticItems)
+      );
       if (extraCurated.length > 0) {
         nextNotes = [...existingNotesArr, ...extraCurated];
       }
       sharedDef.curatedPlaylists.detailed.forEach((p) => {
-        if (!existingUrls.has(p.url.trim())) {
-          existingUrls.add(p.url.trim());
+        const key = canonicalMediaUrlKey(p.url);
+        if (key && !existingUrls.has(key)) {
+          existingUrls.add(key);
           detailed.push(p);
         }
       });
       sharedDef.curatedPlaylists.oneshot.forEach((p) => {
-        if (!existingUrls.has(p.url.trim())) {
-          existingUrls.add(p.url.trim());
+        const key = canonicalMediaUrlKey(p.url);
+        if (key && !existingUrls.has(key)) {
+          existingUrls.add(key);
           oneshot.push(p);
         }
       });
@@ -1588,8 +1821,9 @@ export function attachDynamicPlaylists<T extends { id: string; name: string; pla
 
     matched.forEach((pl) => {
       const url = (pl.file_url || '').trim();
-      if (!url || existingUrls.has(url)) return;
-      existingUrls.add(url);
+      const key = canonicalMediaUrlKey(url);
+      if (!url || !key || existingUrls.has(key)) return;
+      existingUrls.add(key);
 
       const fileTag = (pl.file_name || '').toLowerCase();
       const desc = (pl.description || '').toLowerCase();
@@ -1715,21 +1949,29 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
       findSharedCommonSubject(sub.id, dbSem);
     if (!sharedDef) return sub;
     const existingNotes = Array.isArray(sub.notes) ? sub.notes : [];
-    const existingUrls = new Set(existingNotes.map((n: any) => (n?.url || '').trim()).filter(Boolean));
+    const existingUrls = new Set(existingNotes.map((n: any) => canonicalMediaUrlKey(n?.url)).filter(Boolean));
     const extraCurated = sharedDef.curatedNotes.filter(
       (cn) =>
-        !existingUrls.has(cn.url.trim()) &&
+        !existingUrls.has(canonicalMediaUrlKey(cn.url)) &&
         !isStaticItemDeleted('note', dbSem || options?.semester || '', cn.url, remoteDeletedStatic)
     );
     const existingPl = (sub as any).playlists || { detailed: [], oneshot: [] };
     const plDetailed = [...(existingPl.detailed || [])];
     const plOneshot = [...(existingPl.oneshot || [])];
-    const plUrls = new Set([...plDetailed, ...plOneshot].map((p: any) => (p?.url || '').trim()).filter(Boolean));
+    const plUrls = new Set([...plDetailed, ...plOneshot].map((p: any) => canonicalMediaUrlKey(p?.url)).filter(Boolean));
     sharedDef.curatedPlaylists.detailed.forEach((p) => {
-      if (!plUrls.has(p.url.trim())) plDetailed.push(p);
+      const key = canonicalMediaUrlKey(p.url);
+      if (key && !plUrls.has(key)) {
+        plUrls.add(key);
+        plDetailed.push(p);
+      }
     });
     sharedDef.curatedPlaylists.oneshot.forEach((p) => {
-      if (!plUrls.has(p.url.trim())) plOneshot.push(p);
+      const key = canonicalMediaUrlKey(p.url);
+      if (key && !plUrls.has(key)) {
+        plUrls.add(key);
+        plOneshot.push(p);
+      }
     });
     return {
       ...sub,
@@ -1812,7 +2054,7 @@ export function mergeSubjectsWithDynamic<T extends { id: string; name: string; n
   });
 
   const resolvedPlaylists = options?.playlists || ((communityNotes as any)?.__playlists as any[] | undefined);
-  return attachDynamicPlaylists(mergedWithNotes, resolvedPlaylists, dbSem);
+  return attachDynamicPlaylists(mergedWithNotes, resolvedPlaylists, dbSem, remoteDeletedStatic);
 }
 
 /**
