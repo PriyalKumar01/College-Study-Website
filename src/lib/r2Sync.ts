@@ -276,94 +276,146 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+async function requestR2Presign({
+  key,
+  contentType,
+  endpoints,
+}: {
+  key: string;
+  contentType: string;
+  endpoints: string[];
+}): Promise<{
+  activeEndpoint: string;
+  presignData: { uploadUrl: string; publicUrl: string; key: string; contentType?: string };
+}> {
+  let headers = await getAuthHeaders();
+  let lastErr = 'R2 presign endpoint unavailable or unauthorized';
+  let refreshedSession = false;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    for (const endpoint of endpoints) {
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'presign', key, contentType }),
+        });
+        const respType = resp.headers.get('content-type') || '';
+        if (!respType.includes('application/json')) continue;
+        const data = await resp.json();
+        if (resp.ok && data?.success && data?.uploadUrl && data?.publicUrl) {
+          return { activeEndpoint: endpoint, presignData: data };
+        }
+        if (resp.status === 401 && !refreshedSession) {
+          refreshedSession = true;
+          const { data: refreshData } = await supabase.auth.refreshSession().catch(() => ({ data: null }));
+          if (refreshData?.session?.access_token) {
+            headers = {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${refreshData.session.access_token}`,
+            };
+          }
+        }
+        lastErr = data?.error || `R2 presign failed (${resp.status})`;
+      } catch (err: any) {
+        lastErr = err?.message || 'R2 presign network error';
+      }
+    }
+    if (attempt < 2) {
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
+  }
+
+  throw new Error(lastErr);
+}
+
 export async function uploadFileDirectlyToR2({
   filePath,
   file,
   onProgress,
+  maxRetries = 3,
 }: {
   filePath: string;
   file: File;
   onProgress?: (percent: number) => void;
+  maxRetries?: number;
 }): Promise<{ publicUrl: string; key: string }> {
   const cleanPath = filePath.replace(/^\/+/, '');
   const key = cleanPath.startsWith('study-materials/') ? cleanPath : `study-materials/${cleanPath}`;
   const contentType = file.type || 'application/pdf';
-  const headers = await getAuthHeaders();
   const endpoints = ['/.netlify/functions/sync-r2', '/api/sync-r2'];
 
+  let lastDirectErr: Error = new Error('R2 direct PUT failed');
   let activeEndpoint: string | null = null;
-  let presignData: { uploadUrl: string; publicUrl: string; key: string } | null = null;
+  let finalPublicUrl = '';
+  let finalKey = key;
+  let finalContentType = contentType;
 
-  for (const endpoint of endpoints) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ action: 'presign', key, contentType }),
+      const presigned = await requestR2Presign({ key, contentType, endpoints });
+      activeEndpoint = presigned.activeEndpoint;
+      finalPublicUrl = presigned.presignData.publicUrl;
+      finalKey = presigned.presignData.key;
+      finalContentType = presigned.presignData.contentType || contentType;
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', presigned.presignData.uploadUrl, true);
+        xhr.timeout = 30 * 60 * 1000; // 30 minutes for very large owner PDFs
+        xhr.setRequestHeader('Content-Type', finalContentType);
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && event.total > 0) {
+            const pct = Math.min(95, Math.max(2, Math.round((event.loaded / event.total) * 95)));
+            onProgress?.(pct);
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            onProgress?.(95);
+            resolve();
+          } else {
+            const detail = (xhr.responseText || '').slice(0, 160).replace(/\s+/g, ' ').trim();
+            reject(new Error(`R2 direct PUT failed (${xhr.status})${detail ? `: ${detail}` : ''}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('R2 direct PUT blocked by CORS or network error'));
+        xhr.ontimeout = () => reject(new Error('R2 direct PUT timed out'));
+        xhr.send(file);
       });
-      const respType = resp.headers.get('content-type') || '';
-      if (!respType.includes('application/json')) continue;
-      const data = await resp.json();
-      if (resp.ok && data?.success && data?.uploadUrl && data?.publicUrl) {
-        activeEndpoint = endpoint;
-        presignData = data;
-        break;
+
+      return { publicUrl: finalPublicUrl, key: finalKey };
+    } catch (directErr: any) {
+      lastDirectErr = directErr instanceof Error ? directErr : new Error(String(directErr));
+      console.warn(`[uploadFileDirectlyToR2] Attempt ${attempt}/${maxRetries} failed:`, lastDirectErr.message);
+      if (attempt < maxRetries) {
+        onProgress?.(2);
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
       }
-    } catch {
-      // try next endpoint
     }
   }
 
-  if (!presignData || !activeEndpoint) {
-    throw new Error('R2 presign endpoint unavailable or unauthorized');
-  }
-
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('PUT', presignData!.uploadUrl, true);
-      xhr.setRequestHeader('Content-Type', contentType);
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable && event.total > 0) {
-          const pct = Math.min(95, Math.max(2, Math.round((event.loaded / event.total) * 95)));
-          onProgress?.(pct);
-        }
-      };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          onProgress?.(95);
-          resolve();
-        } else {
-          reject(new Error(`R2 direct PUT failed (${xhr.status})`));
-        }
-      };
-      xhr.onerror = () => reject(new Error('R2 direct PUT blocked by CORS or network error'));
-      xhr.ontimeout = () => reject(new Error('R2 direct PUT timed out'));
-      xhr.send(file);
+  const MAX_SERVER_UPLOAD_BYTES = 4.5 * 1024 * 1024;
+  if (activeEndpoint && file.size <= MAX_SERVER_UPLOAD_BYTES) {
+    const headers = await getAuthHeaders();
+    onProgress?.(35);
+    const buffer = await file.arrayBuffer();
+    const fileBase64 = arrayBufferToBase64(buffer);
+    onProgress?.(65);
+    const resp = await fetch(activeEndpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action: 'upload', key: finalKey, contentType: finalContentType, fileBase64 }),
     });
-
-    return { publicUrl: presignData.publicUrl, key: presignData.key };
-  } catch (directErr) {
-    const MAX_SERVER_UPLOAD_BYTES = 4.5 * 1024 * 1024;
-    if (file.size <= MAX_SERVER_UPLOAD_BYTES) {
-      onProgress?.(35);
-      const buffer = await file.arrayBuffer();
-      const fileBase64 = arrayBufferToBase64(buffer);
-      onProgress?.(65);
-      const resp = await fetch(activeEndpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ action: 'upload', key, contentType, fileBase64 }),
-      });
-      const respType = resp.headers.get('content-type') || '';
-      if (respType.includes('application/json')) {
-        const data = await resp.json();
-        if (resp.ok && data?.success && data?.publicUrl) {
-          onProgress?.(95);
-          return { publicUrl: data.publicUrl, key: data.key || key };
-        }
+    const respType = resp.headers.get('content-type') || '';
+    if (respType.includes('application/json')) {
+      const data = await resp.json();
+      if (resp.ok && data?.success && data?.publicUrl) {
+        onProgress?.(95);
+        return { publicUrl: data.publicUrl, key: data.key || finalKey };
       }
     }
-    throw directErr;
   }
+
+  throw lastDirectErr;
 }

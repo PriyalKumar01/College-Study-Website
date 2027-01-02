@@ -314,7 +314,7 @@ export async function createR2PresignedUpload({ key: rawKey, contentType = 'appl
       ContentType: safeContentType,
       CacheControl: 'public, max-age=31536000, immutable',
     }),
-    { expiresIn: 300 }
+    { expiresIn: 1800 }
   );
 
   return {
@@ -322,6 +322,7 @@ export async function createR2PresignedUpload({ key: rawKey, contentType = 'appl
     uploadUrl,
     publicUrl,
     key,
+    contentType: safeContentType,
   };
 }
 

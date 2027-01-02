@@ -84,6 +84,8 @@ export async function uploadFileWithProgress({
 }: UploadProgressOptions): Promise<{ filePath: string; publicUrl?: string; storage?: 'r2' | 'supabase' }> {
   // Primary path for study-materials: Upload directly to Cloudflare R2 so no Supabase Storage is used
   // and no manual "Cloudflare Sync" click is needed! Pending notes remain hidden until Owner approves.
+  // Supabase Free tier caps single objects at 50 MB, so never fall back to Supabase for files > 49 MB.
+  const SUPABASE_FALLBACK_MAX_BYTES = 49 * 1024 * 1024;
   if (bucket === 'study-materials') {
     try {
       const r2Result = await uploadFileDirectlyToR2({ filePath, file, onProgress });
@@ -92,7 +94,13 @@ export async function uploadFileWithProgress({
         publicUrl: r2Result.publicUrl,
         storage: 'r2',
       };
-    } catch (r2Err) {
+    } catch (r2Err: any) {
+      if (file.size > SUPABASE_FALLBACK_MAX_BYTES) {
+        const reason = r2Err?.message || 'Cloudflare R2 upload failed';
+        throw new Error(
+          `Cloudflare R2 upload failed after retries (${reason}). Files over 50 MB cannot fall back to Supabase Storage — please retry.`
+        );
+      }
       console.warn('[uploadFileWithProgress] Direct R2 upload unavailable, falling back to Supabase Storage:', r2Err);
     }
   }
