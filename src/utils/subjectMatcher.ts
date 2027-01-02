@@ -9,8 +9,9 @@
 function cleanStr(str: string): string {
   return (str || '')
     .toLowerCase()
-    .replace(/&/g, 'and')
+    .replace(/&/g, ' and ')
     .replace(/[()[\]{}_,.:\-/]/g, ' ')
+    .replace(/\bengg\b/g, 'engineering')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -46,7 +47,7 @@ const KNOWN_MAP: Record<string, string> = {
   'bsa': 'basic system analysis',
   'ssdc': 'solid state devices and circuit',
   'emmi': 'electrical machines and measurements instrumentation',
-  'eem': 'electrical engg materials',
+  'eem': 'electrical engineering materials',
   'eca': 'electronic circuit analysis',
   'emd': 'electrical machine design',
   'uet': 'utilization of electrical energy and traction',
@@ -65,6 +66,19 @@ const KNOWN_MAP: Record<string, string> = {
   'entrepreneurship notes': 'entrepreneurship',
   'entrepreneurship development': 'entrepreneurship',
   'entrepreneurship and startup': 'entrepreneurship',
+
+  // Common Engineering Mathematics & Economics abbreviations
+  'em i': 'engineering mathematics i',
+  'em 1': 'engineering mathematics 1',
+  'em ii': 'engineering mathematics ii',
+  'em 2': 'engineering mathematics 2',
+  'em iii': 'engineering mathematics iii',
+  'em 3': 'engineering mathematics 3',
+  'em iv': 'engineering mathematics iv',
+  'em 4': 'engineering mathematics 4',
+  'e and m': 'economics and management',
+  'som': 'strength of materials',
+  'ipc': 'instrumentation and process control',
 
   // Chemical / Polymer / Materials
   'itpc': 'introduction to polymer chemistry',
