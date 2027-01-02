@@ -314,7 +314,7 @@ export function matchesSubject(
 
   const stripFillerForAcronym = (s: string) =>
     s
-      .replace(/\b(notes|note|pdf|pdfs|material|materials)\b/g, ' ')
+      .replace(/\b(notes|note|pdf|pdfs)\b/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -326,13 +326,13 @@ export function matchesSubject(
   const acrCn = getMultiWordAcronym(baseCn);
   const acrName = getMultiWordAcronym(baseName);
 
-  if (cnTokenCount === 1 && acrBaseCn.length >= 2 && ((acrName && acrName === acrBaseCn) || containsWholeWords(baseName, acrBaseCn))) {
+  const isShortAcronymToken = (tok: string) =>
+    tok.length >= 2 && tok.length <= 6 && !['data', 'heat', 'mass', 'food', 'fuel', 'laws', 'math', 'maths', 'soil', 'wave', 'lab', 'labs', 'work', 'test', 'part', 'unit', 'info', 'case', 'real', 'java', 'oops', 'misc', 'core'].includes(tok);
+
+  if (cnTokenCount === 1 && acrBaseCn.length >= 2 && ((acrName && acrName === acrBaseCn) || (isShortAcronymToken(acrBaseCn) && containsWholeWords(baseName, acrBaseCn)))) {
     return true;
   }
-  if (nameTokenCount === 1 && acrBaseName.length >= 2 && ((acrCn && acrCn === acrBaseName) || containsWholeWords(baseCn, acrBaseName))) {
-    return true;
-  }
-  if (cleanId && !cleanId.includes(' ') && acrCn && acrCn === cleanId) {
+  if (nameTokenCount === 1 && acrBaseName.length >= 2 && ((acrCn && acrCn === acrBaseName) || (isShortAcronymToken(acrBaseName) && containsWholeWords(baseCn, acrBaseName)))) {
     return true;
   }
 
