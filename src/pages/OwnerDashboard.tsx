@@ -37,6 +37,7 @@ import { syncContributorCount } from '@/lib/contributorSync';
 import { fetchAllReportedIssues, markIssueAsFixed, deleteReportedIssue, ReportedIssue } from '@/lib/reportedIssuesService';
 import { fetchAllContactRequests, markContactRequestResolved, deleteContactRequest, ContactRequest } from '@/lib/contactRequestsService';
 import CloudflareSyncModal from '@/components/admin/CloudflareSyncModal';
+import EditMaterialModal from '@/components/admin/EditMaterialModal';
 import { getPendingR2SyncNotes } from '@/lib/r2Sync';
 import { deleteNoteCompletely, rejectNoteAndPurgeStorage, isPurgedFileUrl } from '@/lib/noteDeletion';
 
@@ -1327,55 +1328,9 @@ const OwnerDashboard = () => {
 
   // Edit Study Material / Contribution state
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
-  const [editMatTitle, setEditMatTitle] = useState('');
-  const [editMatSubject, setEditMatSubject] = useState('');
-  const [editMatSemester, setEditMatSemester] = useState('');
-  const [editMatType, setEditMatType] = useState<string>('notes');
-  const [editMatDesc, setEditMatDesc] = useState('');
-  const [savingMaterial, setSavingMaterial] = useState(false);
 
   const handleOpenEditMaterial = (m: Material) => {
     setEditingMaterial(m);
-    setEditMatTitle(m.title || '');
-    setEditMatSubject(m.subject || '');
-    setEditMatSemester(m.semester || '');
-    setEditMatType(m.material_type || 'notes');
-    setEditMatDesc(m.description || '');
-  };
-
-  const handleSaveMaterial = async () => {
-    if (!editingMaterial) return;
-    if (!editMatTitle.trim()) {
-      toast({ title: 'Title required', description: 'Please enter a title for the material.', variant: 'destructive' });
-      return;
-    }
-    setSavingMaterial(true);
-    try {
-      const { error } = await supabase
-        .from('notes')
-        .update({
-          title: editMatTitle.trim(),
-          subject: editMatSubject.trim() || editingMaterial.subject,
-          semester: editMatSemester.trim() || editingMaterial.semester,
-          material_type: editMatType,
-          description: editMatDesc.trim() || null,
-        })
-        .eq('id', editingMaterial.id);
-
-      if (error) throw error;
-      toast({ title: 'Material Updated ✅', description: 'Study material details updated successfully.' });
-      clearCachePrefix('notes');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('studyhub_notes_updated'));
-      }
-      setEditingMaterial(null);
-      fetchPendingMaterials();
-      fetchAllMaterials();
-    } catch (err: any) {
-      toast({ title: 'Error saving material', description: err.message, variant: 'destructive' });
-    } finally {
-      setSavingMaterial(false);
-    }
   };
   const [isLoadingIssues, setIsLoadingIssues] = useState(false);
   const [issueFilter, setIssueFilter] = useState<'all' | 'pending' | 'fixed'>('all');
@@ -5726,97 +5681,14 @@ const OwnerDashboard = () => {
   </Dialog>
 
   {/* Edit Study Material / Contribution Modal */}
-  <Dialog open={editingMaterial !== null} onOpenChange={(open) => { if (!open) setEditingMaterial(null); }}>
-    <DialogContent className="max-w-lg w-[95vw] bg-card text-foreground border border-border p-6 rounded-2xl shadow-2xl">
-      <DialogTitle className="text-lg font-bold flex items-center gap-2 border-b border-border pb-3">
-        <Pencil className="h-5 w-5 text-primary" /> Edit Study Material / Contribution
-      </DialogTitle>
-      <DialogDescription className="text-xs text-muted-foreground pt-1">
-        Update the title, subject, semester, or description for this submission.
-      </DialogDescription>
-      {editingMaterial && (
-        <div className="space-y-4 py-2">
-          <div>
-            <Label className="text-xs font-semibold">Title *</Label>
-            <Input
-              value={editMatTitle}
-              onChange={e => setEditMatTitle(e.target.value)}
-              placeholder="Material Title"
-              className="mt-1 text-sm"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <Label className="text-xs font-semibold">Subject</Label>
-              <Input
-                value={editMatSubject}
-                onChange={e => setEditMatSubject(e.target.value)}
-                placeholder="Subject Name"
-                className="mt-1 text-sm"
-              />
-            </div>
-            <div>
-              <Label className="text-xs font-semibold">Semester / Tag</Label>
-              <Input
-                value={editMatSemester}
-                onChange={e => setEditMatSemester(e.target.value)}
-                placeholder="e.g. 5th Semester"
-                className="mt-1 text-sm"
-              />
-            </div>
-          </div>
-          <div>
-            <Label className="text-xs font-semibold">Material Type</Label>
-            <Select value={['notes', 'pyqs', 'assignments', 'book', 'practical_file', 'syllabus', 'instructions'].includes(editMatType) ? editMatType : (editMatType || 'notes')} onValueChange={setEditMatType}>
-              <SelectTrigger className="mt-1 text-xs">
-                <SelectValue placeholder="Type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="notes">Notes</SelectItem>
-                <SelectItem value="pyqs">PYQs</SelectItem>
-                <SelectItem value="assignments">Assignments</SelectItem>
-                <SelectItem value="book">Book</SelectItem>
-                <SelectItem value="practical_file">Practical File</SelectItem>
-                <SelectItem value="syllabus">Syllabus</SelectItem>
-                <SelectItem value="instructions">Instructions</SelectItem>
-                {!['notes', 'pyqs', 'assignments', 'book', 'practical_file', 'syllabus', 'instructions'].includes(editMatType) && editMatType && (
-                  <SelectItem value={editMatType}>{editMatType}</SelectItem>
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label className="text-xs font-semibold">Description (optional)</Label>
-            <Textarea
-              value={editMatDesc}
-              onChange={e => setEditMatDesc(e.target.value)}
-              placeholder="Description..."
-              rows={3}
-              className="mt-1 text-xs resize-none"
-            />
-          </div>
-          <div className="flex gap-2 justify-end pt-2 border-t border-border">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setEditingMaterial(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleSaveMaterial}
-              disabled={savingMaterial || !editMatTitle.trim()}
-              className="bg-primary text-primary-foreground font-bold"
-            >
-              {savingMaterial ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
-              Save Changes
-            </Button>
-          </div>
-        </div>
-      )}
-    </DialogContent>
-  </Dialog>
+  <EditMaterialModal
+    material={editingMaterial}
+    onClose={() => setEditingMaterial(null)}
+    onSaved={() => {
+      fetchPendingMaterials();
+      fetchAllMaterials();
+    }}
+  />
 
         {/* Cloudflare R2 Sync Modal */}
         <CloudflareSyncModal
